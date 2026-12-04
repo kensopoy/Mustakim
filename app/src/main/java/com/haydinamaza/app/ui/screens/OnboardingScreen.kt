@@ -61,6 +61,8 @@ fun OnboardingScreen(
     onSelectReminderMinutes: (Int) -> Unit = {},
     onSetCalculationMethod: (CalculationMethod) -> Unit = {},
     onSetSoundMode: (NotificationSoundMode) -> Unit = {},
+    onSelectAdhanIndex: (Int) -> Unit = {},
+    onToggleQuranReminder: (Boolean) -> Unit = {},
     onSetVolume: (Float) -> Unit = {},
     onSetAppearance: (Float, Boolean) -> Unit = { _, _ -> },
     onSetZikirReminder: (ZikirPeriod, Boolean, Int, Int) -> Unit = { _, _, _, _ -> },

@@ -711,4 +711,38 @@ class AppPreferencesRepository(private val context: Context) {
         }
         return list.sortedByDescending { it.dateKey }
     }
+
+    private fun parseQuranBookmarksJson(raw: String): List<QuranBookmark> = runCatching {
+        val arr = org.json.JSONArray(raw)
+        buildList {
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                add(
+                    QuranBookmark(
+                        id = obj.optString("id"),
+                        mushafType = obj.optString("mushafType", "KELIME_MEALI"),
+                        page = obj.optInt("page", 1),
+                        surahName = obj.optString("surahName", ""),
+                        note = obj.optString("note", ""),
+                        createdAt = obj.optString("createdAt", "")
+                    )
+                )
+            }
+        }
+    }.getOrDefault(emptyList())
+
+    private fun encodeQuranBookmarksJson(list: List<QuranBookmark>): String {
+        val arr = org.json.JSONArray()
+        list.forEach { b ->
+            arr.put(JSONObject().apply {
+                put("id", b.id)
+                put("mushafType", b.mushafType)
+                put("page", b.page)
+                put("surahName", b.surahName)
+                put("note", b.note)
+                put("createdAt", b.createdAt)
+            })
+        }
+        return arr.toString()
+    }
 }

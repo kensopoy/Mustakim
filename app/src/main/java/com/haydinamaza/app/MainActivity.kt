@@ -684,7 +684,6 @@ private fun HaydiNamazaRoot(
                     onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
                     onOpenZikirmatik = { navController.navigate(Routes.ZIKIRMATIK) },
                     onOpenWomen = { navController.navigate(Routes.WOMEN) },
-                    onOpenQuran = { navController.navigate(Routes.QURAN) },
                     onMarkQuranReadToday = { scope.launch { vm.prefsRepo.markQuranReadToday() } },
                     onSetQuickSoundMode = { mode -> scope.launch { vm.prefsRepo.setAppSoundQuickMode(mode) } },
                     flashFridayCard = flashFridayCard,
@@ -762,7 +761,6 @@ private fun HaydiNamazaRoot(
                     onOpenQibla = { navController.navigate(Routes.QIBLA) },
                     onOpenLibrary = { navController.navigate(Routes.LIBRARY) },
                     onOpenWomen = { navController.navigate(Routes.WOMEN) },
-                    onOpenQuran = { navController.navigate(Routes.QURAN) },
                     onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                     onOpenHelp = { navController.navigate(Routes.HELP) }
@@ -869,7 +867,7 @@ private fun HaydiNamazaRoot(
         }
         if (isAlertPlaying) {
             Button(
-                onClick = { AlertSilenceManager.silenceAll(context) },
+                onClick = { AlertSilenceManager.silenceAll(null) },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626), contentColor = Color.White),
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
