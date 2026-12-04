@@ -65,7 +65,7 @@ class QuranMotivationReceiver : BroadcastReceiver() {
                                     "Sevgili Kardeşim, Virdlerini Aksatma" to "Birkaç gündür Kur'an-ı Kerim'den uzak kaldın. Günde birkaç ayet bile olsa kalbine şifâ, gönlüne nûr olur; haydi bugün virdine dönelim.",
                                     "Kur'an Kalbin Baharıdır" to "$diffDays gündür tilâvetin yarım kaldı. Az da olsa devamlı olan amel Allah katında çok kıymetlidir; bugün bir sayfa ile gönlünü aydınlat.",
                                     "Virdin Seni Bekliyor Kardeşim" to "Dünya meşgalesi arasında Kur'an'a vakit ayırmayı unutmayalım. Birkaç dakikalık tilâvetle gününe bereket ve huzur kat.",
-                                    "Ruhuna Şifâ Vakti" to "$diffDays gündür Mushaf'ı açmadın. "Kur'an müminler için şifâ ve rahmettir" müjdesini hatırla, bugün birkaç ayetle istikametini tazele.",
+                                    "Ruhuna Şifâ Vakti" to "$diffDays gündür Mushaf'ı açmadın. «Kur'an müminler için şifâ ve rahmettir» müjdesini hatırla, bugün birkaç ayetle istikametini tazele.",
                                     "Az da Olsa Devam Edelim" to "Virdine ara verdiğin $diffDays gün oldu. Kalbin pasını silen Kelâmullah ile bugün yeniden buluşmaya ne dersin?"
                                 )
                                 val pick = warnPool[(System.currentTimeMillis() / 86_400_000L).toInt().mod(warnPool.size)]

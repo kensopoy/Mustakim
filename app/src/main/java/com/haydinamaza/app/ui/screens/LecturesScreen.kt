@@ -129,7 +129,7 @@ object TevhidLectureFeedStore {
                 }
                 sp.edit().putString(KEY_VIDEOS_JSON, arr.toString()).apply()
             }
-            videos to playlists
+            videos to playlists.toList()
         }.getOrElse {
             getCachedVideos(context) to emptyList()
         }
@@ -138,7 +138,7 @@ object TevhidLectureFeedStore {
     fun getCachedVideos(context: Context): List<LectureVideoItem> = runCatching {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_VIDEOS_JSON, "[]") ?: "[]"
         val arr = JSONArray(raw)
-        buildList {
+        buildList<LectureVideoItem> {
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
                 add(
