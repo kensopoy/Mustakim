@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/notif_exp_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/ne_city"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:text="Akyazı"
+            android:textColor="#CBD5E1"
+            android:textSize="13dp" />
+
+        <TextView
+            android:id="@+id/ne_hijri"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="25 Cemaziyelahir 1448"
+            android:textColor="#CBD5E1"
+            android:textSize="13dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/ne_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="ÖĞLEYE KALAN"
+        android:textColor="#CBD5E1"
+        android:textSize="13dp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/ne_countdown"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="4 sa 16 dk"
+        android:textColor="#FFFFFF"
+        android:textSize="26dp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/ne_gregorian"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="4 Aralık 2026"
+        android:textColor="#94A3B8"
+        android:textSize="14dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="2dp">
+            <TextView android:id="@+id/ne_n0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="İmsak" android:textColor="#E2E8F0" android:textSize="14dp" />
+            <TextView android:id="@+id/ne_t0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:paddingEnd="14dp" android:text="06:27" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+            <TextView android:id="@+id/ne_n1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Güneş" android:textColor="#E2E8F0" android:textSize="14dp" />
+            <TextView android:id="@+id/ne_t1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="07:58" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="2dp">
+            <TextView android:id="@+id/ne_n2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Öğle" android:textColor="#E2E8F0" android:textSize="14dp" />
+            <TextView android:id="@+id/ne_t2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:paddingEnd="14dp" android:text="12:53" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+            <TextView android:id="@+id/ne_n3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="İkindi" android:textColor="#E2E8F0" android:textSize="14dp" />
+            <TextView android:id="@+id/ne_t3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="15:16" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingVertical="2dp">
+            <TextView android:id="@+id/ne_n4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Akşam" android:textColor="#E2E8F0" android:textSize="14dp" />
+            <TextView android:id="@+id/ne_t4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:paddingEnd="14dp" android:text="17:37" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+            <TextView android:id="@+id/ne_n5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Yatsı" android:textColor="#E2E8F0" android:textSize="14dp" />
+            <TextView android:id="@+id/ne_t5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:text="19:03" android:textColor="#FFFFFF" android:textSize="14dp" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

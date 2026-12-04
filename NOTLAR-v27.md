@@ -1,0 +1,5 @@
+- "Seçme Zil Sesi" (özel zil sesi) seçeneğine tıklandığında sistem dosya yöneticisi (ses dosyası seçici) açılsın ve kullanıcı cihazından özel ses seçebilsin.
+- [Gelecek / Kur'an Bölümü Notu] Kur'an bölümü eklendiğinde kategori kartlarının renk tonları birbirinden farklı, yumuşak pastel tonlarda olsun (ör. Kur'an yeşil pastel, Dernek/Kitaplık farklı pastel tonlarda), ancak seçili uygulama temasıyla da uyumlu görünsün.
+- "Bildirim ve Zil Sesi Tercihi" başlığı/ismini "Ezan ve Bildirim Sesi Tercihi" olarak değiştir (hem kurulum ekranı hem ses ayarları).
+- Ezanlar için "Kısa Ezan" ve "Uzun Ezan" seçenek butonları ekle; `ezanlar.zip` içindeki ses dosyalarını projeye dahil et.
+- "Seçili Sesi Dinle / Test Et" (ve varsa "Seçili Uyarıyı Dinle / Test Et") buton metnini "Ezan/Uyarıyı Test Et" olarak değiştir.

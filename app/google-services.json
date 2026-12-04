@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "178744778353",
+    "project_id": "haydinamaza-cde16",
+    "storage_bucket": "haydinamaza-cde16.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:178744778353:android:11efc9962fd4a381de85d0",
+        "android_client_info": {
+          "package_name": "com.haydinamaza.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASKuvfJ7N-kSAVOaQgNsNyFIP2oWMBkpc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
