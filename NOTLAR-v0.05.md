@@ -1,4 +1,4 @@
-# Haydi Namaza! — v28 İçin Alınan Notlar
+# Müstakim — v0.05 İçin Alınan Notlar
 
 - **Cuma Günü "Öğle" Yerine "Cuma Vakti" İfadesi:** Cuma günleri ana ekranda, geri sayımda, bildirimlerde ("Öğle Vakti Girdi" / "Öğleye Kalan") ve widget'larda "Öğle" / "Öğlen" yerine **"Cuma Vakti"** (ör. *"Cuma Vakti"*, *"Cuma Vaktine Kalan"*, *"Cuma Vakti Girdi"*) şeklinde gösterilecek.
 - **Seçmeli Zil Sesi Kaldırılması:** Hem kurulum ekranından (`OnboardingScreen`) hem de ses ayarlarından (`AdhanNotificationsScreen`) **"Seçmeli Zil Sesi"** seçeneği kaldırılacak.
@@ -29,3 +29,24 @@
 - **Farklı Cihaz & Ekran Uyumluluğu (`1001741264.jpg`, `1001741265.jpg`, Redmi Note 13 Pro / HyperOS 2 / Android 15):**
   - Açılış ekranındaki (`SplashScreenView`) *"Tevhid ve Sünnet İlimlerini Yayma Derneği"* alt başlığı sola yaslı kalmayacak, `TextAlign.Center` ile tam ortalanacak.
   - Farklı ekran yoğunlukları ve sistem yazı ölçeklerinde taşma/kayma olmaması için `LocalDensity` / `fontScale` uyumluluğu ve kart/buton hizalamaları gözden geçirilecek.
+- **Diğer Ekranı Kategori Kutuları Eşit Yükseklik & Hizalama (`1001741763.jpg`):** `TwoColumnIconGrid` içindeki tüm kategori kutuları eşit sabit yükseklikte (`height(124.dp)`) olacak ve `"Yeni"` rozeti içeriği aşağı itip kutu boyunu bozmayacak şekilde kartın sağ üst köşesine yerleştirilecek.
+- **Yatay Widget Sayaç Formatı & Boşluk Düzeltmesi (`1001741787.jpg`, `1001741789.jpg`):**
+  - Sol üstteki *"İmsaka: 11 saat"* / *"İmsaka: 10 sa 55 dk"* metni yerine yalnızca **`10:54:15`** (veya `SS:DD`) şeklinde net dijital sayaç gösterilecek.
+  - Üst satır ile vakitler arasındaki boşluk (`marginTop` / `paddingVertical`) daraltılarak alttaki saatlerin (`19:03`) alt çerçeveye değmesi/kesilmesi önlenecek ve sol/sağ kenar boşluğu yuvarlak köşeye değmeyecek şekilde (`12dp`) ayarlanacak.
+- **Tam Kur'an Dinle Ekranı (Tüm 244+ Kâri & 114 Sure):** `Kur'an Dinle (Test)` ekranı tam **Kur'an Dinle** bölümüne dönüştürülecek (`mp3quran.net` v3'teki tüm kâriler eksiksiz listelenecek, kâri arama, harf/favori filtresi, kâriye ait kıraat/mushaf seçimi, sure arama ve tam oynatıcı kontrolleri).
+- **Yeni Uygulama İkonu (`1001741812.png` — Yazısız Amblem):** Yüklenen `1001741812.png` görselinin altındaki *"Müstakim"* yazısı kırpılarak yalnızca üstteki mavi kubbe/amblem kısmı alınacak; tüm `mipmap-*` (`ic_launcher.png`, `ic_launcher_round.png`) ve `ic_launcher_foreground.png` uygulama ikonları bu yeni amblemle üretilecek.
+- **Kurulum & Ayarlar Özel MP3 / WAV Dosya Yöneticisi Düzeltmesi:** `OnboardingScreen` içinde `CUSTOM_AUDIO` seçildiğinde `OpenDocument` dosya yöneticisi hiç bağlı değildi; hem kurulum ekranında hem de ses ayarlarında "Özel MP3 / WAV" seçilince doğrudan dosya yöneticisi açılarak `.mp3`/`.wav` seçilebilecek.
+- **Cuma Günü Hatırlatıcısı Ayarı & Perşembe Akşam → Cuma Akşam Penceresi:** Ana sayfadaki Cuma Sünnetleri kartı yalnızca Perşembe Akşam ezanından Cuma Akşam ezanına kadar görünecek; Ayarlar altında da kullanıcı isteğine bağlı **"Cuma Günü Hatırlatıcısı"** aç/kapa menüsü yer alacak.
+- **Widget & Bildirimlerde Sol Logo Kaldırma + Tüm Yazıları Ortalama:** Widget ve bildirim tasarımlarındaki sol logo tamamen kaldırılacak; widget içindeki tüm yazılar sağ ve soldan eşit mesafeyle ortalanacak.
+- **Otomatik Güncelleme Popup'ı Yerine Sağ Üst Kırmızı İndirme İkonu:** Yeni sürüm çıktığında ekrana otomatik uyarı penceresi açılmayacak; bunun yerine ana ekranın sağ üst köşesinde **kırmızı indirme ikonu** görünecek (tıklanınca yenilikler + indirme açılacak, güncellenince ikon kaybolacak).
+- **Kur'an & Kategori Kartlarında Lacivert Ton Farkları:** Çok renkli/rengarenk pastel tonlardan vazgeçilip uygulamanın koyu lacivert kimliğine uygun **hafif lacivert (slate/indigo/navy) tonları** kullanılacak; her kategori ve Mushaf kartı birbirinden ince bir lacivert ton farkıyla ayrılacak.
+- **"Yeni" (Yeşil Rozet) Sağ Üst Köşe & Tek Tıkla Kaybolma:** Kategori kutularındaki yeşil `"Yeni"` rozeti kutunun sağ üst köşesinde uyumlu şekilde konumlanacak ve `seenNewBadges` üzerinden takip edilerek (`quran_audio` dahil) bir kere tıklandığında hemen kaybolacak.
+- **Ayarlar'da "Kur'an-ı Kerim Okumaya Teşvik Et" & Arka Plan Açılma Oranı Hesabı:**
+  - Ayarlar ve Bildirimler altına **"Kur'an-ı Kerim Okumaya Teşvik Et"** aç/kapa seçeneği eklenecek.
+  - Kur'an bölümünün açılma/okuma sıklığına göre arka planda hesaplama yapılacak: 2–3+ gün açılıp okunmadığında *"Sevgili Kardeşim, Virdlerini Aksatma"* gibi nazik uyarı bildirimleri; sık ve düzenli okuma yapıldığında ise *"Rabbim Bu Amellerini Kabûl Etsin"* / *"Allah Virdlerini Kabûl Eylesin"* gibi tebrik bildirimleri gönderilecek.
+  - Onaylanan 5 Uyarı & 5 Tebrik metni `QuranMotivationReceiver.kt` içine eklenecek (*"Sevgili Kardeşim, Virdlerini Aksatma"*, *"Rabbim Bu Amellerini Kabûl Etsin!"*, *"Allah Virdlerini Kabûl Eylesin!"* vb.).
+- **Zikirler İçinde Taybe / Guraba Yazılarının Kaldırılması:** `ExtraZikirCollections.kt` / `ZikirCatalog.kt` içindeki *"Taybe"* / *"Guraba"* yazıları kaldırılacak, yalnızca başlıklar ve zikir içerikleri kalacak.
+- **Zikirleri Tek Kategori Altında Açılır Yapma:** Zikirler sekmesinde kategoriler tek bir ana başlık/kategori altında toplanacak ve tıklandığında alt kategoriler/zikirler açılacak.
+- **Zikirler Ekranı Düzeni:**
+  - *"Zikrin Faziletleri (Ayet ve Hadisler)"* bölümü Zikirler sekmesinin **en başına** taşınacak.
+  - Zikirlerin en altındaki *"Gün İçi Zikir ve Fazilet Hatırlatıcısı"* bölümü Zikirler ekranından kaldırılacak (yalnızca Ayarlar içinde yer alacak).

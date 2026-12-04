@@ -273,6 +273,8 @@ data class AppPreferences(
     val quranLastReadDate: String = "",
     val quranStreakDays: Int = 0,
     val quranReminderEnabled: Boolean = true,
+    val fridaySunnahReminderEnabled: Boolean = true,
+    val quranOpenCount: Int = 0,
     val quranLastMushafType: String = "KELIME_MEALI",
     val quranLastPage: Int = 1,
     val quranBookmarks: List<QuranBookmark> = emptyList(),
@@ -359,8 +361,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 4,
-        versionName = "0.04",
+        versionCode = 5,
+        versionName = "0.05",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

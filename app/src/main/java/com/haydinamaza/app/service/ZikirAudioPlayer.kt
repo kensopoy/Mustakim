@@ -3,14 +3,11 @@ package com.haydinamaza.app.service
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.os.Bundle
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import android.widget.Toast
 import com.haydinamaza.app.model.ZikirListenLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Locale
 
 data class ZikirPlaybackState(
     val activeZikirId: String? = null,
@@ -23,25 +20,11 @@ class ZikirAudioPlayer(context: Context) {
 
     private val appContext = context.applicationContext
     private var mediaPlayer: MediaPlayer? = null
-    private var tts: TextToSpeech? = null
-    private var isTtsReady = false
 
     private val _state = MutableStateFlow(ZikirPlaybackState())
     val state: StateFlow<ZikirPlaybackState> = _state.asStateFlow()
 
-    private var currentArabic: String = ""
-    private var currentLatin: String = ""
-    private var currentTurkish: String = ""
-    private var currentLanguage: ZikirListenLanguage = ZikirListenLanguage.ARABIC
     private var currentVolume: Float = 0.85f
-
-    init {
-        tts = TextToSpeech(appContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                isTtsReady = true
-            }
-        }
-    }
 
     fun playZikir(
         zikirId: String,
@@ -60,25 +43,19 @@ class ZikirAudioPlayer(context: Context) {
             return
         }
         stop()
-        currentArabic = arabicText
-        currentLatin = transliterationFallback
-        currentTurkish = turkishMeaning
-        currentLanguage = language
         currentVolume = volume.coerceIn(0.1f, 1f)
-        _state.value = ZikirPlaybackState(
-            activeZikirId = zikirId,
-            activeLanguage = language,
-            remainingRepeats = repeats.coerceAtLeast(1),
-            isSpeaking = true
-        )
-
         val rawResId = resolveRawResId(zikirId, language)
         if (rawResId != 0) {
+            _state.value = ZikirPlaybackState(
+                activeZikirId = zikirId,
+                activeLanguage = language,
+                remainingRepeats = repeats.coerceAtLeast(1),
+                isSpeaking = true
+            )
             playRawOnce(rawResId)
-        } else if (isTtsReady) {
-            speakTtsOnce()
         } else {
             _state.value = ZikirPlaybackState()
+            Toast.makeText(appContext, "Bu zikir için kayıtlı erkek ses dosyası bulunmuyor.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,7 +81,7 @@ class ZikirAudioPlayer(context: Context) {
         runCatching {
             val mp = MediaPlayer.create(appContext, resId)
             if (mp == null) {
-                if (isTtsReady) speakTtsOnce() else _state.value = ZikirPlaybackState()
+                _state.value = ZikirPlaybackState()
                 return
             }
             mediaPlayer = mp
@@ -134,80 +111,22 @@ class ZikirAudioPlayer(context: Context) {
             mp.start()
         }.onFailure {
             releasePlayer()
-            if (isTtsReady) speakTtsOnce() else _state.value = ZikirPlaybackState()
+            _state.value = ZikirPlaybackState()
         }
-    }
-
-    private fun speakTtsOnce() {
-        val engine = tts ?: run {
-            stop()
-            return
-        }
-        val trLocale = Locale("tr", "TR")
-        val arLocale = Locale("ar", "SA")
-        val (_, textToSpeak) = when (currentLanguage) {
-            ZikirListenLanguage.ARABIC -> {
-                val res = engine.setLanguage(arLocale)
-                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    engine.setLanguage(trLocale)
-                    trLocale to currentLatin
-                } else {
-                    arLocale to currentArabic
-                }
-            }
-            ZikirListenLanguage.LATIN -> {
-                engine.setLanguage(trLocale)
-                trLocale to currentLatin
-            }
-            ZikirListenLanguage.TURKISH -> {
-                engine.setLanguage(trLocale)
-                trLocale to currentTurkish
-            }
-        }
-        engine.setPitch(0.75f)
-        engine.setSpeechRate(0.88f)
-        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) {
-                val cur = _state.value
-                val nextRep = cur.remainingRepeats - 1
-                if (cur.isSpeaking && nextRep > 0) {
-                    _state.value = cur.copy(remainingRepeats = nextRep)
-                    speakTtsOnce()
-                } else {
-                    _state.value = ZikirPlaybackState()
-                }
-            }
-            @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) {
-                _state.value = ZikirPlaybackState()
-            }
-        })
-        val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, currentVolume)
-        }
-        engine.speak(textToSpeak, TextToSpeech.QUEUE_FLUSH, params, "zikir_tts_${_state.value.activeZikirId}")
     }
 
     private fun releasePlayer() {
-        runCatching {
-            mediaPlayer?.stop()
-        }
-        runCatching {
-            mediaPlayer?.release()
-        }
+        runCatching { mediaPlayer?.stop() }
+        runCatching { mediaPlayer?.release() }
         mediaPlayer = null
     }
 
     fun stop() {
         releasePlayer()
-        runCatching { tts?.stop() }
         _state.value = ZikirPlaybackState()
     }
 
     fun shutdown() {
         stop()
-        runCatching { tts?.shutdown() }
-        tts = null
     }
 }

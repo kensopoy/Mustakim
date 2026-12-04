@@ -63,6 +63,8 @@ fun OnboardingScreen(
     onSetSoundMode: (NotificationSoundMode) -> Unit = {},
     onSelectAdhanIndex: (Int) -> Unit = {},
     onToggleQuranReminder: (Boolean) -> Unit = {},
+    onToggleFridaySunnah: (Boolean) -> Unit = {},
+    onPickCustomAudio: (String, String) -> Unit = { _, _ -> },
     onSetVolume: (Float) -> Unit = {},
     onSetAppearance: (Float, Boolean) -> Unit = { _, _ -> },
     onSetZikirReminder: (ZikirPeriod, Boolean, Int, Int) -> Unit = { _, _, _, _ -> },
@@ -90,6 +92,26 @@ fun OnboardingScreen(
     var showCityPicker by remember { mutableStateOf(false) }
     var showFridayDialog by remember { mutableStateOf(false) }
     var showOverlayGuideDialog by remember { mutableStateOf(false) }
+    var permGuideTitle by remember { mutableStateOf<String?>(null) }
+    var permGuideBody by remember { mutableStateOf("") }
+    var permGuideAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    val audioPickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val displayName = runCatching {
+                context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+            }.getOrNull() ?: uri.lastPathSegment ?: "Özel Ses"
+            onPickCustomAudio(uri.toString(), displayName)
+            Toast.makeText(context, "Seçilen ses: $displayName", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     DisposableEffect(Unit) {
         onDispose { onStopAudio() }
@@ -180,6 +202,25 @@ fun OnboardingScreen(
     DisposableEffect(step) {
         if (step == 4) sensorManager.start()
         onDispose { sensorManager.stop() }
+    }
+
+    if (permGuideTitle != null) {
+        AlertDialog(
+            onDismissRequest = { permGuideTitle = null },
+            containerColor = c.cardBg,
+            title = { Text(permGuideTitle!!, color = c.gold, fontWeight = FontWeight.Bold) },
+            text = { Text(permGuideBody, color = c.textPrimary, fontSize = 14.sp, lineHeight = 20.sp) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val act = permGuideAction
+                        permGuideTitle = null
+                        act?.invoke()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold)
+                ) { Text("Tamam", fontWeight = FontWeight.Bold) }
+            }
+        )
     }
 
     if (showFridayDialog) {
@@ -352,23 +393,57 @@ fun OnboardingScreen(
                                 title = "Arka Plan Bildirim Uyumluluğu",
                                 granted = ignoringBattery,
                                 onClick = {
-                                    runCatching {
-                                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                                            data = Uri.parse("package:${context.packageName}")
+                                    permGuideTitle = "Arka Plan Bildirim İzni"
+                                    permGuideBody = "Açılan ekranda lütfen KISITLAMA YOK SEÇİN."
+                                    permGuideAction = {
+                                        runCatching {
+                                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                                data = Uri.parse("package:${context.packageName}")
+                                            }
+                                            context.startActivity(intent)
                                         }
-                                        context.startActivity(intent)
                                     }
                                 }
                             )
                             Spacer(Modifier.height(8.dp))
                             PermissionStepButton(
-                                title = "Tüm Uygulamaların Üzerinde Göster (Zorunlu)",
+                                title = "Tüm Uygulamaların Üzerinde Göster",
                                 granted = hasOverlayPerm,
                                 onClick = {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                        runCatching {
-                                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-                                            context.startActivity(intent)
+                                    permGuideTitle = "Üzerinde Gösterme İzni"
+                                    permGuideBody = "Açılan listeden SADECE MÜSTAKİM UYGULAMASINI SEÇİN."
+                                    permGuideAction = {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                            runCatching {
+                                                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                                                context.startActivity(intent)
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            PermissionStepButton(
+                                title = "Kilit Ekranında Gösterme İzni",
+                                granted = false,
+                                onClick = {
+                                    permGuideTitle = "Kilit Ekranı & Diğer İzinler"
+                                    permGuideBody = "Diğer İzinler > Kilit Ekranında Görüntüleme, Açılır Pencereleri Gösterme, Ana Ekran Kısa Yolları ve diğer her şeye izin verebilirsiniz."
+                                    permGuideAction = {
+                                        val opened = runCatching {
+                                            val miui = Intent("miui.intent.action.APP_PERM_EDITOR").apply {
+                                                setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                                                putExtra("extra_pkgname", context.packageName)
+                                            }
+                                            context.startActivity(miui)
+                                        }.isSuccess
+                                        if (!opened) {
+                                            runCatching {
+                                                val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                                }
+                                                context.startActivity(fallback)
+                                            }
                                         }
                                     }
                                 }
@@ -480,6 +555,19 @@ fun OnboardingScreen(
                                     colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFF10B981))
                                 )
                             }
+                            HorizontalDivider(color = c.divider, modifier = Modifier.padding(vertical = 8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Cuma Günü Sünnetleri ve Faziletleri", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                                    Text("Perşembe akşamından Cuma akşamına kadar ana sayfada göster ve hatırlat", color = c.textSecondary, fontSize = 11.5.sp)
+                                }
+                                Spacer(Modifier.width(8.dp))
+                                Switch(
+                                    checked = prefs.fridaySunnahReminderEnabled,
+                                    onCheckedChange = onToggleFridaySunnah,
+                                    colors = SwitchDefaults.colors(checkedThumbColor = c.onGold, checkedTrackColor = c.gold)
+                                )
+                            }
                         }
                     }
 
@@ -499,11 +587,17 @@ fun OnboardingScreen(
                             Spacer(Modifier.height(6.dp))
                             Text("Ezan ve Bildirim Sesi Tercihi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Spacer(Modifier.height(4.dp))
-                            NotificationSoundMode.entries.forEach { mode ->
+                            NotificationSoundMode.entries.filter { it != NotificationSoundMode.RINGTONE }.forEach { mode ->
+                                val extra = if (mode == NotificationSoundMode.CUSTOM_AUDIO && prefs.customAudioUri.isNotBlank()) " (${prefs.customAudioName})" else ""
                                 OnboardingRadioRow(
-                                    label = mode.displayName,
+                                    label = mode.displayName + extra,
                                     selected = prefs.notificationSoundMode == mode,
-                                    onClick = { onSetSoundMode(mode) }
+                                    onClick = {
+                                        onSetSoundMode(mode)
+                                        if (mode == NotificationSoundMode.CUSTOM_AUDIO) {
+                                            audioPickerLauncher.launch(arrayOf("audio/mpeg", "audio/wav", "audio/x-wav", "audio/*"))
+                                        }
+                                    }
                                 )
                             }
                             if (prefs.notificationSoundMode == NotificationSoundMode.SHORT_ADHAN || prefs.notificationSoundMode == NotificationSoundMode.LONG_ADHAN) {
@@ -655,12 +749,7 @@ fun OnboardingScreen(
                                         .padding(10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.logo_tevhid_sunnet),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(32.dp).clip(CircleShape)
-                                    )
-                                    Spacer(Modifier.width(10.dp))
+
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("Örnek Widget Önizleme", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                                         Text("Öğle namazına 1 saat 12 dk kaldı", color = c.goldLight, fontSize = 11.5.sp)
@@ -960,7 +1049,15 @@ fun OnboardingScreen(
                 if (canSkip) {
                     Spacer(Modifier.height(4.dp))
                     OutlinedButton(
-                        onClick = onFinish,
+                        onClick = {
+                            if (!acceptedLegalTerms) {
+                                step = 4
+                                android.widget.Toast.makeText(context, "Devam etmek için Telif Hakları onayını işaretleyin.", android.widget.Toast.LENGTH_SHORT).show()
+                            } else {
+                                android.widget.Toast.makeText(context, "Bilgileriniz kaydedilmez veya 3. kişiler ile paylaşılmaz.", android.widget.Toast.LENGTH_LONG).show()
+                                onFinish()
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         border = BorderStroke(1.dp, c.goldBorder)
                     ) {
@@ -991,7 +1088,10 @@ fun OnboardingScreen(
                 }
                 Button(
                     onClick = {
-                        if (step < 4) step++ else onFinish()
+                        if (step < 4) step++ else {
+                            android.widget.Toast.makeText(context, "Bilgileriniz kaydedilmez veya 3. kişiler ile paylaşılmaz.", android.widget.Toast.LENGTH_LONG).show()
+                            onFinish()
+                        }
                     },
                     enabled = canAdvance,
                     modifier = Modifier.weight(1.5f).defaultMinSize(minHeight = 48.dp),

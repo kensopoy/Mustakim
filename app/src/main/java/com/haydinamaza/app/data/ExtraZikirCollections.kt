@@ -6,7 +6,7 @@ object ExtraZikirCollections {
     val featuredTopCategories: List<ZikirCategory> = listOf(
         ZikirCategory(
             id = "taybe_morning",
-            title = "Sabah Zikirleri (Taybe / Guraba)",
+            title = "Sabah Zikirleri",
             arabicTitle = "أَذْكَارُ الصَّبَاحِ",
             items = listOf(
         ZikirItem(
@@ -15,7 +15,7 @@ object ExtraZikirCollections {
             arabicText = "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
             transliteration = "Allâhu lâ ilâhe illâ huvel hayyul kayyûm, lâ te'huzuhû sinetun velâ nevm...",
             turkishMeaning = "Allah, Kendisinden başka hak ilah olmayan, Hayy (diri) ve Kayyum'dur. Kendisine ne uyku gelir ne de uyuklama. Göklerde ve yerde ne varsa O'nundur... O yücedir, büyüktür.",
-            sourceCitation = "Bakara Sûresi: 255 • Sabah-Akşam Zikirleri (Guraba/Taybe, s.6-7)",
+            sourceCitation = "Bakara Sûresi: 255 • Sabah-Akşam Zikirleri",
             targetCount = 1
         ),
         ZikirItem(
@@ -24,7 +24,7 @@ object ExtraZikirCollections {
             arabicText = "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
             transliteration = "Kul huvallâhu ehad... Kul eûzu birabbil felak... Kul eûzu birabbin nâs...",
             turkishMeaning = "De ki: O Allah birdir... Yaratıklarının şerrinden tan yerini ağartan Rabbe sığınırım... İnsanların Rabbi, hükümdarı ve ilahı olan Allah'a sığınırım.",
-            sourceCitation = "İhlâs, Felak, Nâs Sûreleri • Sabah-Akşam Zikirleri (Guraba/Taybe, s.8-10)",
+            sourceCitation = "İhlâs, Felak, Nâs Sûreleri • Sabah-Akşam Zikirleri",
             targetCount = 3
         ),
         ZikirItem(
@@ -139,7 +139,7 @@ object ExtraZikirCollections {
         ),
         ZikirCategory(
             id = "taybe_evening",
-            title = "Akşam Zikirleri (Taybe / Guraba)",
+            title = "Akşam Zikirleri",
             arabicTitle = "أَذْكَارُ الْمَسَاءِ",
             items = listOf(
         ZikirItem(
@@ -148,7 +148,7 @@ object ExtraZikirCollections {
             arabicText = "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...",
             transliteration = "Allâhu lâ ilâhe illâ huvel hayyul kayyûm... (Âyete'l-Kürsî 1x, İhlâs-Felak-Nâs 3x)",
             turkishMeaning = "Akşamları Âyete'l-Kürsî 1 kere; İhlâs, Felak ve Nâs sûreleri 3'er kere okunur.",
-            sourceCitation = "Sabah-Akşam Zikirleri (Guraba/Taybe, s.29-33)",
+            sourceCitation = "Sabah-Akşam Zikirleri",
             targetCount = 1
         ),
         ZikirItem(

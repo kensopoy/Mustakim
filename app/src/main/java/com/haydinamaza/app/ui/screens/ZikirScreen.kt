@@ -312,11 +312,43 @@ private fun CategoriesListView(
         }
     }
 
+    var categoriesExpanded by remember { mutableStateOf(false) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
+        item {
+            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAllVirtues) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Zikrin Faziletleri — Ayet ve Sahih Hadisler", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("${ZikirCatalog.virtueReminders.size} ayet ve sahih hadis • Sesli dinle", color = c.textSecondary, fontSize = 12.sp)
+                    }
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                }
+            }
+        }
+        item {
+            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { categoriesExpanded = !categoriesExpanded }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Category, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Zikir Kategorileri (${filteredCategories.size})", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(if (categoriesExpanded) "Kapatmak için dokunun" else "Tüm zikir başlıklarını açmak için dokunun", color = c.textSecondary, fontSize = 12.sp)
+                    }
+                    Icon(
+                        imageVector = if (categoriesExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = c.gold
+                    )
+                }
+            }
+        }
         item {
             OutlinedTextField(
                 value = searchQuery,
@@ -389,7 +421,7 @@ private fun CategoriesListView(
             }
         }
 
-        items(filteredCategories, key = { it.id }) { cat ->
+        items(if (categoriesExpanded || normQ.isNotEmpty()) filteredCategories else emptyList(), key = { it.id }) { cat ->
             val done = cat.items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount }
             val allChecked = cat.items.isNotEmpty() && cat.items.all { it.id in prefs.selectedZikirIds }
             GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectCategory(cat) }) {
@@ -463,36 +495,7 @@ private fun CategoriesListView(
             }
         }
 
-        item {
-            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAllVirtues) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Zikrin Faziletleri — Ayet ve Sahih Hadisler", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text("${ZikirCatalog.virtueReminders.size} ayet ve sahih hadis • Doğal sesli dinle", color = c.textSecondary, fontSize = 12.sp)
-                    }
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
-                }
-            }
-        }
-        item {
-            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenVirtueSettings) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Gün İçi Zikir & Fazilet Hatırlatıcısı", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        Text(
-                            text = if (prefs.zikirVirtueEnabled) "Her ${prefs.zikirVirtueIntervalHours} saatte bir sahih sünnet uyarısı" else "Kapalı",
-                            color = c.textSecondary,
-                            fontSize = 12.sp
-                        )
-                    }
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
-                }
-            }
-        }
+
     }
 }
 

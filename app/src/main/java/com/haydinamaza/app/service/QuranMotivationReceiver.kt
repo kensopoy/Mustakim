@@ -44,17 +44,33 @@ class QuranMotivationReceiver : BroadcastReceiver() {
                     var title: String? = null
                     var body: String? = null
 
-                    if (lastStr == todayStr && prefs.quranStreakDays >= 3) {
-                        title = "Bravo! ${prefs.quranStreakDays} Gün Üst Üste Kur'an Virdi"
-                        body = "Maşallah, virdine güzel devam ediyorsun! Allah kalbine nur, ömrüne bereket versin."
+                    if ((lastStr == todayStr && prefs.quranStreakDays >= 2) || prefs.quranOpenCount >= 3) {
+                        val praisePool = listOf(
+                            "Rabbim Bu Amellerini Kabûl Etsin!" to "Maşallah, ${prefs.quranStreakDays.coerceAtLeast(1)} gündür virdine güzelce devam ediyorsun. Allah tilâvetini dergâhında makbul, ömrünü bereketli eylesin.",
+                            "Allah Virdlerini Kabûl Eylesin!" to "Kur'an-ı Kerim ile meşguliyetin ne güzel! Rabbim okuduğun her harfi nûr, kalbine sekînet ve hidayet kılsın.",
+                            "Maşallah, İstikamet Üzeresin!" to "${prefs.quranStreakDays.coerceAtLeast(1)} günlük Kur'an serinle gönlünü Kelâmullah ile şenlendiriyorsun. Allah sevabını kat kat arttırsın, virdini daim eylesin.",
+                            "Ne Güzel Bir Meşgale!" to "Kur'an'la hemhâl olduğun bu güzel günler için Rabbimize hamdolsun. Allah seni Kur'an'ın ahlâkıyla ahlâklandırsın, amellerini kabûl buyursun.",
+                            "Gönlüne Nûr, Ömrüne Bereket!" to "Düzenli tilâvetinle güzel bir örneklik sergiliyorsun. Rabbim Kur'an'ı dünya ve ahirette sana şefaatçi eylesin."
+                        )
+                        val pick = praisePool[(System.currentTimeMillis() / 86_400_000L).toInt().mod(praisePool.size)]
+                        title = pick.first
+                        body = pick.second
                     } else if (lastStr.isNotBlank() && lastStr != todayStr) {
                         val lastDate = runCatching { fmt.parse(lastStr) }.getOrNull()
                         val todayDate = runCatching { fmt.parse(todayStr) }.getOrNull()
                         if (lastDate != null && todayDate != null) {
                             val diffDays = TimeUnit.MILLISECONDS.toDays(todayDate.time - lastDate.time).toInt()
                             if (diffDays >= 2) {
-                                title = "$diffDays Gündür Kur'an Okumadın"
-                                body = "Günde birkaç ayet bile olsa kalbine şifa ve huzur olur. Haydi bugün virdine dönelim!"
+                                val warnPool = listOf(
+                                    "Sevgili Kardeşim, Virdlerini Aksatma" to "Birkaç gündür Kur'an-ı Kerim'den uzak kaldın. Günde birkaç ayet bile olsa kalbine şifâ, gönlüne nûr olur; haydi bugün virdine dönelim.",
+                                    "Kur'an Kalbin Baharıdır" to "$diffDays gündür tilâvetin yarım kaldı. Az da olsa devamlı olan amel Allah katında çok kıymetlidir; bugün bir sayfa ile gönlünü aydınlat.",
+                                    "Virdin Seni Bekliyor Kardeşim" to "Dünya meşgalesi arasında Kur'an'a vakit ayırmayı unutmayalım. Birkaç dakikalık tilâvetle gününe bereket ve huzur kat.",
+                                    "Ruhuna Şifâ Vakti" to "$diffDays gündür Mushaf'ı açmadın. "Kur'an müminler için şifâ ve rahmettir" müjdesini hatırla, bugün birkaç ayetle istikametini tazele.",
+                                    "Az da Olsa Devam Edelim" to "Virdine ara verdiğin $diffDays gün oldu. Kalbin pasını silen Kelâmullah ile bugün yeniden buluşmaya ne dersin?"
+                                )
+                                val pick = warnPool[(System.currentTimeMillis() / 86_400_000L).toInt().mod(warnPool.size)]
+                                title = pick.first
+                                body = pick.second
                             }
                         }
                     }

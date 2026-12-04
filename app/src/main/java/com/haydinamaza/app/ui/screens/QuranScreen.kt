@@ -16,6 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.haydinamaza.app.data.QuranCatalog
 import com.haydinamaza.app.model.AppPreferences
+import com.haydinamaza.app.viewmodel.QuranDownloadState
 import com.haydinamaza.app.model.QuranBookmark
 import com.haydinamaza.app.model.QuranMushafType
 import com.haydinamaza.app.model.QuranReadingTheme
@@ -187,6 +189,10 @@ private suspend fun downloadMushafPdf(
 @Composable
 fun QuranScreen(
     prefs: AppPreferences,
+    downloadState: QuranDownloadState = QuranDownloadState(),
+    initialOpenMushaf: QuranMushafType? = null,
+    onConsumedInitialOpen: () -> Unit = {},
+    onStartBackgroundDownload: (QuranMushafType, String) -> Unit = { _, _ -> },
     onBack: () -> Unit,
     onSaveProgress: (String, Int) -> Unit,
     onMarkReadToday: () -> Unit,
@@ -200,6 +206,12 @@ fun QuranScreen(
     val context = LocalContext.current
 
     var selectedMushaf by remember { mutableStateOf<QuranMushafType?>(null) }
+    LaunchedEffect(initialOpenMushaf) {
+        if (initialOpenMushaf != null) {
+            selectedMushaf = initialOpenMushaf
+            onConsumedInitialOpen()
+        }
+    }
     var activePdfPageIndex by remember { mutableIntStateOf(0) }
     var hubTab by remember { mutableStateOf(QuranHubTab.SURAHS) }
     var searchQuery by remember { mutableStateOf("") }
@@ -221,6 +233,8 @@ fun QuranScreen(
             mushaf = selectedMushaf!!,
             initialPdfPageIndex = activePdfPageIndex,
             prefs = prefs,
+            downloadState = downloadState,
+            onStartBackgroundDownload = onStartBackgroundDownload,
             onBack = {
                 selectedMushaf = null
                 refreshTick++
@@ -307,7 +321,7 @@ fun QuranScreen(
                                     Text(statusTitle, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                                     Text(
                                         text = when {
-                                            daysSinceLastRead == 0 -> "Bugünkü okuman kaydedildi. Allah bereketini arttırsın."
+                                            daysSinceLastRead == 0 -> "Bugünkü okuman kaydedildi. Allah Virdlerini Kabûl Eylesin."
                                             daysSinceLastRead >= 2 -> "Günde birkaç ayet bile olsa kalbine şifa olur. Haydi devam edelim!"
                                             else -> "Düzenli okuma takibi ve hatırlatmalar senin için açık."
                                         },
@@ -393,11 +407,11 @@ fun QuranScreen(
                 }
 
                 val mushafCards = listOf(
-                    Triple(QuranMushafType.MEDINE_MUSHAFI, Color(0xFF06B6D4), Icons.Filled.MenuBook),
-                    Triple(QuranMushafType.HAFIZ_OSMAN, Color(0xFFF59E0B), Icons.Filled.HistoryEdu),
-                    Triple(QuranMushafType.TECVIDLI_MEDINE, Color(0xFFEC4899), Icons.Filled.Palette),
-                    Triple(QuranMushafType.TURKCE_MUSHAF, Color(0xFF6366F1), Icons.Filled.AutoStories),
-                    Triple(QuranMushafType.KELIME_MEALI, Color(0xFF10B981), Icons.Filled.Translate)
+                    Triple(QuranMushafType.MEDINE_MUSHAFI, Color(0xFF2B4C7E), Icons.Filled.MenuBook),
+                    Triple(QuranMushafType.HAFIZ_OSMAN, Color(0xFF34568B), Icons.Filled.HistoryEdu),
+                    Triple(QuranMushafType.TECVIDLI_MEDINE, Color(0xFF23406E), Icons.Filled.Palette),
+                    Triple(QuranMushafType.TURKCE_MUSHAF, Color(0xFF3D5E94), Icons.Filled.AutoStories),
+                    Triple(QuranMushafType.KELIME_MEALI, Color(0xFF1E3A5F), Icons.Filled.Translate)
                 )
 
                 items(mushafCards) { (type, pastelAccent, icon) ->
@@ -649,6 +663,8 @@ private fun QuranReaderView(
     mushaf: QuranMushafType,
     initialPdfPageIndex: Int,
     prefs: AppPreferences,
+    downloadState: QuranDownloadState,
+    onStartBackgroundDownload: (QuranMushafType, String) -> Unit,
     onBack: () -> Unit,
     onSwitchMushaf: (QuranMushafType, Int) -> Unit,
     onSaveProgress: (String, Int) -> Unit,
@@ -672,12 +688,14 @@ private fun QuranReaderView(
         }
     }
 
-    var localReady by remember(mushaf) { mutableStateOf(hasPdf) }
-    var isDownloading by remember(mushaf) { mutableStateOf(false) }
-    var downloadProgress by remember(mushaf) { mutableFloatStateOf(0f) }
-    var downloadedBytes by remember(mushaf) { mutableLongStateOf(0L) }
-    var totalBytes by remember(mushaf) { mutableLongStateOf(-1L) }
-    var downloadError by remember(mushaf) { mutableStateOf<String?>(null) }
+    var localReady by remember(mushaf, downloadState.completedMushaf) {
+        mutableStateOf(hasPdf || isMushafAvailable(context, mushaf.assetFileName))
+    }
+    val isDownloading = downloadState.isDownloading && downloadState.activeMushaf == mushaf
+    val downloadProgress = downloadState.progress
+    val downloadedBytes = downloadState.downloadedBytes
+    val totalBytes = downloadState.totalBytes
+    val downloadError = if (downloadState.activeMushaf == mushaf) downloadState.error else null
     var downloadUrl by remember(mushaf) { mutableStateOf(getSavedMushafUrl(context, mushaf)) }
     var showUrlDialog by remember { mutableStateOf(false) }
     var urlInput by remember(downloadUrl) { mutableStateOf(downloadUrl) }
@@ -804,26 +822,8 @@ private fun QuranReaderView(
                         } else {
                             Button(
                                 onClick = {
-                                    isDownloading = true
-                                    downloadError = null
-                                    downloadProgress = 0f
-                                    downloadedBytes = 0L
-                                    totalBytes = -1L
-                                    scope.launch {
-                                        val dest = File(context.filesDir, mushaf.assetFileName)
-                                        val res = downloadMushafPdf(downloadUrl, dest) { frac, dl, tot ->
-                                            downloadProgress = frac
-                                            downloadedBytes = dl
-                                            totalBytes = tot
-                                        }
-                                        isDownloading = false
-                                        res.onSuccess {
-                                            localReady = true
-                                            Toast.makeText(context, "${mushaf.title} indirildi ve cihaza kaydedildi!", Toast.LENGTH_SHORT).show()
-                                        }.onFailure { err ->
-                                            downloadError = err.message ?: "İndirme başarısız oldu."
-                                        }
-                                    }
+                                    onStartBackgroundDownload(mushaf, downloadUrl)
+                                    Toast.makeText(context, "İndirme arka planda başladı; diğer bölümlerde dolaşabilirsiniz.", Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold)
@@ -1224,23 +1224,24 @@ private fun QuranReaderView(
                     tonalElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 8.dp, vertical = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        IconButton(onClick = onBack, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Filled.ArrowBack, contentDescription = "Geri", tint = c.gold, modifier = Modifier.size(20.dp))
-                        }
-
-                        // SURE Dropdown Pill
-                        Column {
-                            Text("SURE", color = c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+                        // Satır 1: Geri + SURE + CÜZ + SAYFA
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
+                                Icon(Icons.Filled.ArrowBack, contentDescription = "Geri", tint = c.gold, modifier = Modifier.size(20.dp))
+                            }
                             Row(
                                 modifier = Modifier
+                                    .weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(c.cardElevated)
                                     .border(1.dp, c.goldBorder, RoundedCornerShape(10.dp))
@@ -1251,33 +1252,21 @@ private fun QuranReaderView(
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("${currentSurah.number}. ${currentSurah.nameTr}", color = c.textPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.width(4.dp))
+                                Text("SURE: ${currentSurah.number}. ${currentSurah.nameTr}", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(16.dp))
                             }
-                        }
-
-                        // CÜZ Dropdown Pill
-                        Column {
-                            Text("CÜZ", color = c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
                             Row(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(c.cardElevated)
                                     .border(1.dp, c.goldBorder, RoundedCornerShape(10.dp))
                                     .clickable { showJuzPicker = true }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    .padding(horizontal = 9.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("${currentJuz.number}", color = c.textPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.width(4.dp))
-                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(16.dp))
+                                Text("Cüz ${currentJuz.number}", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(15.dp))
                             }
-                        }
-
-                        // SAYFA Pill
-                        Column {
-                            Text("SAYFA", color = c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
@@ -1287,101 +1276,105 @@ private fun QuranReaderView(
                                         jumpInput = currentMushafPage.toString()
                                         showJumpDialog = true
                                     }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("$currentMushafPage", color = c.textPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                Text("S.$currentMushafPage", color = c.gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             }
                         }
 
-                        // Mushaf | Metin + Meal Geçiş Hapı
+                        // Satır 2: Mushaf | Metin + Meal + 4 Sağ Aksiyon İkonu (Tamamı Ekranda Görünür)
                         Row(
-                            modifier = Modifier
-                                .padding(top = 12.dp)
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(c.cardElevated)
-                                .border(1.dp, c.goldBorder.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
-                                .padding(3.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(15.dp))
-                                    .background(if (!isMealMode) c.gold else Color.Transparent)
-                                    .clickable {
-                                        if (isMealMode) onSwitchMushaf(QuranMushafType.MEDINE_MUSHAFI, currentMushafPage)
-                                    }
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(c.cardElevated)
+                                    .border(1.dp, c.goldBorder.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
+                                    .padding(3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Filled.MenuBook, contentDescription = null, tint = if (!isMealMode) c.onGold else c.textSecondary, modifier = Modifier.size(14.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Mushaf", color = if (!isMealMode) c.onGold else c.textPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(15.dp))
+                                        .background(if (!isMealMode) c.gold else Color.Transparent)
+                                        .clickable {
+                                            if (isMealMode) onSwitchMushaf(QuranMushafType.MEDINE_MUSHAFI, currentMushafPage)
+                                        }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = if (!isMealMode) c.onGold else c.textSecondary, modifier = Modifier.size(13.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Mushaf", color = if (!isMealMode) c.onGold else c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(15.dp))
+                                        .background(if (isMealMode) c.gold else Color.Transparent)
+                                        .clickable {
+                                            if (!isMealMode) onSwitchMushaf(QuranMushafType.KELIME_MEALI, currentMushafPage)
+                                        }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Filled.Subject, contentDescription = null, tint = if (isMealMode) c.onGold else c.textSecondary, modifier = Modifier.size(13.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Metin + Meal", color = if (isMealMode) c.onGold else c.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                }
                             }
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(15.dp))
-                                    .background(if (isMealMode) c.gold else Color.Transparent)
-                                    .clickable {
-                                        if (!isMealMode) onSwitchMushaf(QuranMushafType.KELIME_MEALI, currentMushafPage)
-                                    }
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Filled.Subject, contentDescription = null, tint = if (isMealMode) c.onGold else c.textSecondary, modifier = Modifier.size(14.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Metin + Meal", color = if (isMealMode) c.onGold else c.textPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
 
-                        // Sağdaki Aksiyon İkonları (Okuma Modu, Yer İmi, Takip/Takvim, Tam Ekran)
-                        Row(modifier = Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = {
-                                    val nextTheme = when (readingTheme) {
-                                        QuranReadingTheme.LIGHT -> QuranReadingTheme.SEPIA
-                                        QuranReadingTheme.SEPIA -> QuranReadingTheme.DARK
-                                        QuranReadingTheme.DARK -> QuranReadingTheme.LIGHT
-                                    }
-                                    onSetReadingTheme(nextTheme.key)
-                                    Toast.makeText(context, "Okuma Modu: ${nextTheme.label}", Toast.LENGTH_SHORT).show()
-                                },
-                                modifier = Modifier.size(34.dp)
-                            ) {
-                                Icon(
-                                    imageVector = when (readingTheme) {
-                                        QuranReadingTheme.LIGHT -> Icons.Filled.LightMode
-                                        QuranReadingTheme.SEPIA -> Icons.Filled.FilterVintage
-                                        QuranReadingTheme.DARK -> Icons.Filled.DarkMode
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = {
+                                        val nextTheme = when (readingTheme) {
+                                            QuranReadingTheme.LIGHT -> QuranReadingTheme.SEPIA
+                                            QuranReadingTheme.SEPIA -> QuranReadingTheme.DARK
+                                            QuranReadingTheme.DARK -> QuranReadingTheme.LIGHT
+                                        }
+                                        onSetReadingTheme(nextTheme.key)
+                                        Toast.makeText(context, "Okuma Modu: ${nextTheme.label}", Toast.LENGTH_SHORT).show()
                                     },
-                                    contentDescription = "Okuma Modu",
-                                    tint = c.gold,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    if (existingBookmark != null) {
-                                        onRemoveBookmark(existingBookmark.id)
-                                        Toast.makeText(context, "Yer imi kaldırıldı", Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        showBookmarkDialog = true
-                                    }
-                                },
-                                modifier = Modifier.size(34.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (existingBookmark != null) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                                    contentDescription = "Yer İmi",
-                                    tint = c.gold,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                            }
-                            IconButton(onClick = { showStreakDialog = true }, modifier = Modifier.size(34.dp)) {
-                                Icon(Icons.Filled.DateRange, contentDescription = "Okuma Takibi", tint = c.gold, modifier = Modifier.size(19.dp))
-                            }
-                            IconButton(onClick = { isFullscreen = true }, modifier = Modifier.size(34.dp)) {
-                                Icon(Icons.Filled.Fullscreen, contentDescription = "Tam Ekran", tint = c.gold, modifier = Modifier.size(20.dp))
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = when (readingTheme) {
+                                            QuranReadingTheme.LIGHT -> Icons.Filled.LightMode
+                                            QuranReadingTheme.SEPIA -> Icons.Filled.FilterVintage
+                                            QuranReadingTheme.DARK -> Icons.Filled.DarkMode
+                                        },
+                                        contentDescription = "Okuma Modu",
+                                        tint = c.gold,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                IconButton(
+                                    onClick = {
+                                        if (existingBookmark != null) {
+                                            onRemoveBookmark(existingBookmark.id)
+                                            Toast.makeText(context, "Yer imi kaldırıldı", Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            showBookmarkDialog = true
+                                        }
+                                    },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (existingBookmark != null) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
+                                        contentDescription = "Yer İmi",
+                                        tint = c.gold,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                IconButton(onClick = { showStreakDialog = true }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Filled.DateRange, contentDescription = "Okuma Takibi", tint = c.gold, modifier = Modifier.size(18.dp))
+                                }
+                                IconButton(onClick = { isFullscreen = true }, modifier = Modifier.size(32.dp)) {
+                                    Icon(Icons.Filled.Fullscreen, contentDescription = "Tam Ekran", tint = c.gold, modifier = Modifier.size(19.dp))
+                                }
                             }
                         }
                     }
@@ -1401,6 +1394,24 @@ private fun QuranReaderView(
                         }
                     )
                     .clipToBounds()
+                    .pointerInput(currentPageIdx) {
+                        var totalDrag = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { totalDrag = 0f },
+                            onHorizontalDrag = { _, dragAmount ->
+                                if (scale <= 1.05f) totalDrag += dragAmount
+                            },
+                            onDragEnd = {
+                                if (scale <= 1.05f) {
+                                    if (totalDrag < -70f && totalPages > 0 && currentPageIdx < totalPages - 1) {
+                                        currentPageIdx++
+                                    } else if (totalDrag > 70f && currentPageIdx > 0) {
+                                        currentPageIdx--
+                                    }
+                                }
+                            }
+                        )
+                    }
                     .pointerInput(currentPageIdx) {
                         detectTransformGestures { _, pan, zoom, _ ->
                             val newScale = (scale * zoom).coerceIn(1f, 4f)
@@ -1462,35 +1473,39 @@ private fun QuranReaderView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(c.cardBg)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OutlinedButton(
                         onClick = { if (currentPageIdx > 0) currentPageIdx-- },
                         enabled = currentPageIdx > 0,
                         border = BorderStroke(1.dp, c.goldBorder),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
-                        Text("Önceki", color = c.textPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = c.gold, modifier = Modifier.size(17.dp))
+                        Text("Önceki", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
 
                     Text(
-                        text = "${mushaf.title} • $currentMushafPage / 604",
+                        text = "${mushaf.title} • $currentMushafPage/604",
                         color = c.gold,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        fontSize = 11.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f)
                     )
 
                     OutlinedButton(
                         onClick = { if (currentPageIdx < totalPages - 1) currentPageIdx++ },
                         enabled = totalPages > 0 && currentPageIdx < totalPages - 1,
                         border = BorderStroke(1.dp, c.goldBorder),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Text("Sonraki", color = c.textPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                        Text("Sonraki", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold, modifier = Modifier.size(17.dp))
                     }
                 }
             }

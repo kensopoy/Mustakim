@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity() {
 
     private val pendingPopupFlow = MutableStateFlow<ZikirPopupData?>(null)
     private val pendingTabFlow = MutableStateFlow<String?>(null)
+    private val pendingVideoIdFlow = MutableStateFlow<String?>(null)
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (AlertSilenceManager.isPlayingFlow.value &&
@@ -116,10 +117,13 @@ class MainActivity : ComponentActivity() {
             val isTestingAdhan by vm.isTestingAdhan.collectAsState()
             val popupData by pendingPopupFlow.collectAsState()
             val initialTab by pendingTabFlow.collectAsState()
+            val initialVideoId by pendingVideoIdFlow.collectAsState()
+            val quranDownload by vm.quranDownload.collectAsState()
             val scope = rememberCoroutineScope()
 
             var reopenOnboarding by remember { mutableStateOf(false) }
             var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
+            var showUpdateDialog by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
                 availableUpdate = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_CODE)
@@ -216,16 +220,24 @@ class MainActivity : ComponentActivity() {
                                 zikirPlayback = zikirPlayback,
                                 locationStatus = locationStatus,
                                 isTestingAdhan = isTestingAdhan,
+                                hasAvailableUpdate = availableUpdate != null,
+                                onClickUpdateIcon = { showUpdateDialog = true },
+                                quranDownload = quranDownload,
+                                onStartMushafDownload = { m, u -> vm.startMushafDownload(m, u) },
+                                onClearMushafNotice = { vm.clearQuranDownloadNotice() },
+                                initialVideoId = initialVideoId,
                                 initialTab = if (openWidgetsAfterOnboarding) "widgets" else initialTab,
                                 onConsumedTabNav = {
                                     openWidgetsAfterOnboarding = false
                                     pendingTabFlow.value = null
+                                    pendingVideoIdFlow.value = null
                                 },
                                 onCheckUpdateNow = {
                                     scope.launch {
                                         val upd = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_CODE)
                                         if (upd != null) {
                                             availableUpdate = upd
+                                            showUpdateDialog = true
                                         } else {
                                             android.widget.Toast.makeText(this@MainActivity, "Uygulamanız güncel (v${BuildConfig.VERSION_NAME}).", android.widget.Toast.LENGTH_SHORT).show()
                                         }
@@ -237,11 +249,11 @@ class MainActivity : ComponentActivity() {
                     }
 
 
-                    availableUpdate?.let { upd ->
+                    if (showUpdateDialog) availableUpdate?.let { upd ->
                         val ctx = androidx.compose.ui.platform.LocalContext.current
                         var confirmedNotes by remember(upd.versionCode) { mutableStateOf(false) }
                         AlertDialog(
-                            onDismissRequest = { availableUpdate = null },
+                            onDismissRequest = { showUpdateDialog = false },
                             containerColor = LocalHaydiColors.current.cardBg,
                             title = {
                                 Text(
@@ -285,7 +297,7 @@ class MainActivity : ComponentActivity() {
                                             runCatching {
                                                 ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(upd.apkUrl)))
                                             }
-                                            availableUpdate = null
+                                            showUpdateDialog = false
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = LocalHaydiColors.current.gold, contentColor = LocalHaydiColors.current.onGold)
@@ -297,7 +309,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             },
                             dismissButton = {
-                                TextButton(onClick = { availableUpdate = null }) {
+                                TextButton(onClick = { showUpdateDialog = false }) {
                                     Text("Sonra", color = LocalHaydiColors.current.textSecondary)
                                 }
                             }
@@ -570,6 +582,12 @@ private fun HaydiNamazaRoot(
     zikirPlayback: com.haydinamaza.app.service.ZikirPlaybackState,
     locationStatus: String?,
     isTestingAdhan: Boolean,
+    hasAvailableUpdate: Boolean = false,
+    onClickUpdateIcon: () -> Unit = {},
+    quranDownload: com.haydinamaza.app.viewmodel.QuranDownloadState = com.haydinamaza.app.viewmodel.QuranDownloadState(),
+    onStartMushafDownload: (com.haydinamaza.app.model.QuranMushafType, String) -> Unit = { _, _ -> },
+    onClearMushafNotice: () -> Unit = {},
+    initialVideoId: String? = null,
     initialTab: String?,
     onConsumedTabNav: () -> Unit = {},
     onCheckUpdateNow: () -> Unit = {},
@@ -582,6 +600,7 @@ private fun HaydiNamazaRoot(
 
     var showVirtueDialogFromZikir by remember { mutableStateOf(false) }
     var flashFridayCard by remember { mutableStateOf(false) }
+    var pendingOpenMushaf by remember { mutableStateOf<com.haydinamaza.app.model.QuranMushafType?>(null) }
 
     LaunchedEffect(initialTab) {
         when (initialTab) {
@@ -708,7 +727,9 @@ private fun HaydiNamazaRoot(
                     onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                     onOpenPrayerTimes = { navigateTopLevel(Routes.TIMES) },
-                    onOpenQuran = { navController.navigate(Routes.QURAN) },
+                    onOpenQuran = { scope.launch { vm.prefsRepo.incrementQuranOpenCount() }; navController.navigate(Routes.QURAN) },
+                    hasAvailableUpdate = hasAvailableUpdate,
+                    onClickUpdateIcon = onClickUpdateIcon,
                     onOpenQibla = { navController.navigate(Routes.QIBLA) },
                     onOpenLibrary = { navigateTopLevel(Routes.LIBRARY) },
                     onOpenZikir = { navigateTopLevel(Routes.ZIKIR) },
@@ -766,6 +787,10 @@ private fun HaydiNamazaRoot(
             composable(Routes.QURAN) {
                 QuranScreen(
                     prefs = prefs,
+                    downloadState = quranDownload,
+                    initialOpenMushaf = pendingOpenMushaf,
+                    onConsumedInitialOpen = { pendingOpenMushaf = null },
+                    onStartBackgroundDownload = onStartMushafDownload,
                     onBack = { goBack() },
                     onSaveProgress = { mushafType, page -> scope.launch { vm.prefsRepo.setQuranProgress(mushafType, page) } },
                     onMarkReadToday = { scope.launch { vm.prefsRepo.markQuranReadToday() } },
@@ -792,7 +817,7 @@ private fun HaydiNamazaRoot(
                     enabledSections = prefs.enabledSections,
                     seenNewBadges = prefs.seenNewBadges,
                     onMarkBadgeSeen = { key -> scope.launch { vm.prefsRepo.markNewBadgeSeen(key) } },
-                    onOpenQuran = { navController.navigate(Routes.QURAN) },
+                    onOpenQuran = { scope.launch { vm.prefsRepo.incrementQuranOpenCount() }; navController.navigate(Routes.QURAN) },
                     onOpenQuranAudioTest = { navController.navigate(Routes.QURAN_AUDIO_TEST) },
                     onOpenQibla = { navController.navigate(Routes.QIBLA) },
                     onOpenLibrary = { navController.navigate(Routes.LIBRARY) },
@@ -812,7 +837,7 @@ private fun HaydiNamazaRoot(
             }
 
             composable(Routes.LECTURES) {
-                LecturesScreen(onBack = { goBack() })
+                LecturesScreen(initialVideoId = initialVideoId, onBack = { goBack() })
             }
 
             composable(Routes.NOTIFICATIONS) {
@@ -899,6 +924,34 @@ private fun HaydiNamazaRoot(
                     onCheckUpdate = onCheckUpdateNow,
                     onRestartOnboarding = onReopenOnboarding
                 )
+            }
+        }
+        quranDownload.completedMushaf?.let { doneMushaf ->
+            Surface(
+                color = Color(0xFF10B981),
+                shape = RoundedCornerShape(16.dp),
+                shadowElevation = 6.dp,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("${doneMushaf.title} Başarıyla İndirildi", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            pendingOpenMushaf = doneMushaf
+                            onClearMushafNotice()
+                            navigateTopLevel(Routes.QURAN)
+                        }
+                    ) {
+                        Text("Göster", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    }
+                }
             }
         }
         if (isAlertPlaying) {

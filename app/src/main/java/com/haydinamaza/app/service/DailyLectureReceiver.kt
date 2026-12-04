@@ -33,9 +33,12 @@ class DailyLectureReceiver : BroadcastReceiver() {
 
                 if (canNotify) {
                     HaydiFirebaseMessagingService.ensureChannel(appCtx)
+                    val cachedVideos = com.haydinamaza.app.ui.screens.TevhidLectureFeedStore.getCachedVideos(appCtx)
+                    val randomVideo = if (cachedVideos.isNotEmpty()) cachedVideos.random() else null
                     val openIntent = Intent(appCtx, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
                         putExtra(AdhanScheduler.EXTRA_OPEN_TAB, "lectures")
+                        if (randomVideo != null) putExtra("extra_video_id", randomVideo.videoId)
                     }
                     val pi = PendingIntent.getActivity(
                         appCtx,

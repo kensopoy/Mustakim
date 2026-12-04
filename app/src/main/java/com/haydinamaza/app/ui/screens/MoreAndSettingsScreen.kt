@@ -160,16 +160,26 @@ fun MoreScreen(
                             "Kur'an-ı Kerim",
                             icon = Icons.Filled.MenuBook,
                             showNewBadge = "quran" !in seenNewBadges,
-                            pastelTint = Color(0xFF10B981)
+                            pastelTint = Color(0xFF1E3A5F)
                         ) {
                             onMarkBadgeSeen("quran")
                             onOpenQuran()
                         }
                     )
                 }
-                add(GridTileItem("Kur'an Dinle (Test)", icon = Icons.Filled.Headphones, showNewBadge = true, pastelTint = Color(0xFF14B8A6), onClick = onOpenQuranAudioTest))
+                add(
+                    GridTileItem(
+                        "Kur'an Dinle",
+                        icon = Icons.Filled.Headphones,
+                        showNewBadge = "quran_audio" !in seenNewBadges,
+                        pastelTint = Color(0xFF1B436B)
+                    ) {
+                        onMarkBadgeSeen("quran_audio")
+                        onOpenQuranAudioTest()
+                    }
+                )
                 if (AppSection.QIBLA.key in enabledSections) {
-                    add(GridTileItem("Kıble Bulma", iconRes = R.drawable.ic_salah_qibla, pastelTint = Color(0xFF06B6D4), onClick = onOpenQibla))
+                    add(GridTileItem("Kıble Bulma", iconRes = R.drawable.ic_salah_qibla, pastelTint = Color(0xFF16324F), onClick = onOpenQibla))
                 }
                 if (AppSection.LIBRARY.key in enabledSections) {
                     add(
@@ -177,7 +187,7 @@ fun MoreScreen(
                             "Kitaplık",
                             iconRes = R.drawable.ic_salah_dua_book,
                             showNewBadge = "library" !in seenNewBadges,
-                            pastelTint = Color(0xFFF59E0B)
+                            pastelTint = Color(0xFF233B5D)
                         ) {
                             onMarkBadgeSeen("library")
                             onOpenLibrary()
@@ -185,13 +195,13 @@ fun MoreScreen(
                     )
                 }
                 if (AppSection.WOMEN.key in enabledSections) {
-                    add(GridTileItem("Kadınlar İçin", icon = Icons.Filled.MenuBook, pastelTint = Color(0xFFEC4899), onClick = onOpenWomen))
+                    add(GridTileItem("Kadınlar İçin", icon = Icons.Filled.MenuBook, pastelTint = Color(0xFF273859), onClick = onOpenWomen))
                 }
                 if (AppSection.CALENDAR.key in enabledSections) {
-                    add(GridTileItem("Dini Takvim", iconRes = R.drawable.ic_salah_calendar, pastelTint = Color(0xFF6366F1), onClick = onOpenCalendar))
+                    add(GridTileItem("Dini Takvim", iconRes = R.drawable.ic_salah_calendar, pastelTint = Color(0xFF1D3557), onClick = onOpenCalendar))
                 }
-                add(GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = Color(0xFF64748B), onClick = onOpenSettings))
-                add(GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = Color(0xFF3B82F6), onClick = onOpenHelp))
+                add(GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = Color(0xFF1E293B), onClick = onOpenSettings))
+                add(GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = Color(0xFF193252), onClick = onOpenHelp))
             }
 
             TwoColumnIconGrid(
@@ -423,6 +433,8 @@ fun SettingsScreen(
     onSetVirtueReminder: (Boolean, Int, ZikirNotificationDisplayMode, Boolean) -> Unit,
     onSetPeriodicVoiceZikir: (Boolean, Int) -> Unit = { _, _ -> },
     onSetDailyLecture: (Boolean) -> Unit = {},
+    onToggleQuranReminder: (Boolean) -> Unit = {},
+    onToggleFridaySunnah: (Boolean) -> Unit = {},
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetAppearance: (Float, Boolean) -> Unit,
     onSetVolume: (Float) -> Unit,
@@ -848,7 +860,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v0.04)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Müstakim (v0.05)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }
@@ -920,10 +932,7 @@ fun SettingsScreen(
                 GridTileItem("Vakit Bildirimleri", icon = Icons.Filled.Notifications) { onOpenNotifications() },
                 GridTileItem("Ses Ayarları", icon = Icons.Filled.VolumeUp) { showAudioDialog = true },
                 GridTileItem("Görünür Sekmeler", icon = Icons.Filled.ViewModule) { showSectionsDialog = true },
-                GridTileItem("Sabah & Akşam Zikri", icon = Icons.Filled.NightsStay) { showZikirReminderDialog = true },
-                GridTileItem("Fazilet Hatırlatıcı", icon = Icons.Filled.AutoAwesome) { showVirtueDialog = true },
-                GridTileItem("Sesli Zikir Hatırlatıcı", icon = Icons.Filled.RecordVoiceOver) { showPeriodicVoiceDialog = true },
-                GridTileItem("Cuma Sünnetleri", icon = Icons.Filled.EventAvailable) { showFridayDialog = true },
+                GridTileItem("Hatırlatıcılar", icon = Icons.Filled.NotificationsActive) { showZikirReminderDialog = true },
                 GridTileItem("Yardım & Görüş", icon = Icons.Filled.HelpOutline) { onOpenHelp() },
                 GridTileItem("Kurulum Sihirbazı", icon = Icons.Filled.Tune) { onRestartOnboarding() },
                 GridTileItem("Güncelleme Kontrol", icon = Icons.Filled.SystemUpdate) { onCheckUpdate() },

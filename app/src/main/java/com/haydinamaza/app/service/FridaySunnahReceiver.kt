@@ -32,7 +32,7 @@ class FridaySunnahReceiver : BroadcastReceiver() {
                     ContextCompat.checkSelfPermission(appCtx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                 } else true
 
-                if (isFriday && prefs.appSoundQuickMode != AppSoundQuickMode.SILENT_ALL && canNotify) {
+                if (isFriday && prefs.fridaySunnahReminderEnabled && prefs.appSoundQuickMode != AppSoundQuickMode.SILENT_ALL && canNotify) {
                     AdhanScheduler.createNotificationChannels(appCtx)
                     val openIntent = Intent(appCtx, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP

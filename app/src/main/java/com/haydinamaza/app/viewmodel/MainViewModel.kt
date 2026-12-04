@@ -21,6 +21,16 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
+data class QuranDownloadState(
+    val activeMushaf: com.haydinamaza.app.model.QuranMushafType? = null,
+    val progress: Float = 0f,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = -1L,
+    val isDownloading: Boolean = false,
+    val completedMushaf: com.haydinamaza.app.model.QuranMushafType? = null,
+    val error: String? = null
+)
+
 data class HomeUiState(
     val todayTimes: DailyPrayerTimes,
     val currentPrayer: PrayerName,
@@ -92,6 +102,85 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _isTestingAdhan = MutableStateFlow(false)
     val isTestingAdhan: StateFlow<Boolean> = _isTestingAdhan.asStateFlow()
+
+    private val _quranDownload = MutableStateFlow(QuranDownloadState())
+    val quranDownload: StateFlow<QuranDownloadState> = _quranDownload.asStateFlow()
+
+    fun startMushafDownload(mushaf: com.haydinamaza.app.model.QuranMushafType, urlStr: String) {
+        if (_quranDownload.value.isDownloading) return
+        _quranDownload.value = QuranDownloadState(activeMushaf = mushaf, isDownloading = true)
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val dest = java.io.File(getApplication<Application>().filesDir, mushaf.assetFileName)
+            val tmp = java.io.File(dest.parentFile, dest.name + ".tmp")
+            val res = runCatching {
+                var currentUrl = urlStr
+                var conn: java.net.HttpURLConnection
+                var redirects = 0
+                while (true) {
+                    conn = (java.net.URL(currentUrl).openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 20000
+                        readTimeout = 45000
+                        instanceFollowRedirects = false
+                        setRequestProperty("User-Agent", "Mustakim-Android")
+                    }
+                    val code = conn.responseCode
+                    if (code in 300..399 && redirects < 5) {
+                        val loc = conn.getHeaderField("Location") ?: break
+                        conn.disconnect()
+                        currentUrl = java.net.URL(java.net.URL(currentUrl), loc).toString()
+                        redirects++
+                    } else break
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    conn.disconnect()
+                    error("Sunucu hatası (HTTP $code)")
+                }
+                val total = conn.contentLengthLong
+                conn.inputStream.use { input ->
+                    tmp.outputStream().use { output ->
+                        val buf = ByteArray(64 * 1024)
+                        var dl = 0L
+                        var read: Int
+                        var lastUi = 0L
+                        while (input.read(buf).also { read = it } != -1) {
+                            output.write(buf, 0, read)
+                            dl += read
+                            val now = System.currentTimeMillis()
+                            if (now - lastUi >= 150L) {
+                                lastUi = now
+                                val frac = if (total > 0) (dl.toFloat() / total).coerceIn(0f, 1f) else -1f
+                                _quranDownload.value = _quranDownload.value.copy(
+                                    progress = frac,
+                                    downloadedBytes = dl,
+                                    totalBytes = total
+                                )
+                            }
+                        }
+                    }
+                }
+                conn.disconnect()
+                if (dest.exists()) dest.delete()
+                if (!tmp.renameTo(dest)) {
+                    tmp.copyTo(dest, overwrite = true)
+                    tmp.delete()
+                }
+                dest
+            }
+            res.onSuccess {
+                _quranDownload.value = QuranDownloadState(completedMushaf = mushaf)
+            }.onFailure { err ->
+                _quranDownload.value = QuranDownloadState(
+                    activeMushaf = mushaf,
+                    error = err.message ?: "İndirme başarısız oldu."
+                )
+            }
+        }
+    }
+
+    fun clearQuranDownloadNotice() {
+        _quranDownload.value = _quranDownload.value.copy(completedMushaf = null, error = null)
+    }
 
     init {
         viewModelScope.launch {

@@ -32,7 +32,9 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             WidgetUpdater.updateAll(context.applicationContext)
             return
         }
-        val prayerName = intent.getStringExtra(AdhanScheduler.EXTRA_PRAYER_NAME) ?: "Namaz"
+        val rawPrayerName = intent.getStringExtra(AdhanScheduler.EXTRA_PRAYER_NAME) ?: "Namaz"
+        val isFriday = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
+        val prayerName = if (isFriday && rawPrayerName == "Öğle") "Cuma Vakti" else rawPrayerName
         val isReminder = intent.getBooleanExtra(AdhanScheduler.EXTRA_IS_REMINDER, false)
         val remMin = intent.getIntExtra(AdhanScheduler.EXTRA_REMINDER_MINUTES, 10)
         val isSunrise = intent.getBooleanExtra(AdhanScheduler.EXTRA_IS_SUNRISE, false)

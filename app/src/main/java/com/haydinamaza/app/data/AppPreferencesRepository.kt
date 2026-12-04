@@ -86,6 +86,8 @@ class AppPreferencesRepository(private val context: Context) {
         val QURAN_LAST_READ_DATE = stringPreferencesKey("quran_last_read_date")
         val QURAN_STREAK_DAYS = intPreferencesKey("quran_streak_days")
         val QURAN_REMINDER_ENABLED = booleanPreferencesKey("quran_reminder_enabled")
+        val FRIDAY_SUNNAH_REMINDER = booleanPreferencesKey("friday_sunnah_reminder")
+        val QURAN_OPEN_COUNT = intPreferencesKey("quran_open_count")
         val QURAN_LAST_MUSHAF_TYPE = stringPreferencesKey("quran_last_mushaf_type")
         val QURAN_LAST_PAGE = intPreferencesKey("quran_last_page")
         val QURAN_BOOKMARKS_JSON = stringPreferencesKey("quran_bookmarks_json")
@@ -180,6 +182,8 @@ class AppPreferencesRepository(private val context: Context) {
                 quranLastReadDate = p[Keys.QURAN_LAST_READ_DATE] ?: "",
                 quranStreakDays = p[Keys.QURAN_STREAK_DAYS] ?: 0,
                 quranReminderEnabled = p[Keys.QURAN_REMINDER_ENABLED] ?: true,
+                fridaySunnahReminderEnabled = p[Keys.FRIDAY_SUNNAH_REMINDER] ?: true,
+                quranOpenCount = p[Keys.QURAN_OPEN_COUNT] ?: 0,
                 quranLastMushafType = p[Keys.QURAN_LAST_MUSHAF_TYPE] ?: "KELIME_MEALI",
                 quranLastPage = (p[Keys.QURAN_LAST_PAGE] ?: 1).coerceAtLeast(1),
                 quranBookmarks = parseQuranBookmarksJson(p[Keys.QURAN_BOOKMARKS_JSON] ?: "[]"),
@@ -524,6 +528,23 @@ class AppPreferencesRepository(private val context: Context) {
 
     suspend fun setQuranReminderEnabled(enabled: Boolean) {
         context.dataStore.edit { it[Keys.QURAN_REMINDER_ENABLED] = enabled }
+    }
+
+    suspend fun setFridaySunnahReminderEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.FRIDAY_SUNNAH_REMINDER] = enabled }
+    }
+
+    suspend fun incrementQuranOpenCount() {
+        context.dataStore.edit {
+            it[Keys.QURAN_OPEN_COUNT] = (it[Keys.QURAN_OPEN_COUNT] ?: 0) + 1
+        }
+    }
+
+    suspend fun completeOnboardingAtomic(versionCode: Int) {
+        context.dataStore.edit {
+            it[Keys.LAST_SEEN_VERSION_CODE] = versionCode
+            it[Keys.ONBOARDING_DONE] = true
+        }
     }
 
     suspend fun setQuranProgress(mushafType: String, page: Int) {

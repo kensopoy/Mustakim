@@ -60,6 +60,8 @@ fun HomeScreen(
     onOpenZikirmatik: () -> Unit,
     onOpenWomen: () -> Unit = {},
     onOpenQuran: () -> Unit = {},
+    hasAvailableUpdate: Boolean = false,
+    onClickUpdateIcon: () -> Unit = {},
     onMarkQuranReadToday: () -> Unit = {},
     onSetQuickSoundMode: (AppSoundQuickMode) -> Unit = {},
     flashFridayCard: Boolean = false,
@@ -162,6 +164,20 @@ fun HomeScreen(
                                 }
                             )
                         }
+                    }
+                }
+                if (hasAvailableUpdate) {
+                    Spacer(Modifier.width(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFDC2626).copy(alpha = 0.18f))
+                            .border(1.4.dp, Color(0xFFEF4444), CircleShape)
+                            .clickable(onClick = onClickUpdateIcon),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelleme Mevcut", tint = Color(0xFFEF4444), modifier = Modifier.size(20.dp))
                     }
                 }
                 Spacer(Modifier.width(6.dp))
@@ -448,14 +464,24 @@ fun HomeScreen(
                 if (AppSection.CALENDAR.key in prefs.enabledSections) add(Triple(R.drawable.ic_salah_calendar, "Dini Takvim", onOpenCalendar))
             }
             if (shortcutItems.isNotEmpty()) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    shortcutItems.forEach { (iconRes, label, action) ->
-                        ShortcutTile(iconRes, label, Modifier.weight(1f), action)
+                    shortcutItems.chunked(3).forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowItems.forEach { (iconRes, label, action) ->
+                                ShortcutTile(iconRes, label, Modifier.weight(1f), action)
+                            }
+                            repeat(3 - rowItems.size) {
+                                Spacer(Modifier.weight(1f))
+                            }
+                        }
                     }
                 }
             }
