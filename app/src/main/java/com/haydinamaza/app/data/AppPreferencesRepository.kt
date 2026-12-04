@@ -74,6 +74,7 @@ class AppPreferencesRepository(private val context: Context) {
         val ZIKIR_ARCHIVE_JSON = stringPreferencesKey("zikir_archive_json")
         val SELECTED_ZIKIR_IDS_JSON = stringPreferencesKey("selected_zikir_ids_json")
         val WIDGET_OPACITY = floatPreferencesKey("widget_opacity")
+        val WIDGET_FONT_SCALE = floatPreferencesKey("widget_font_scale")
         val PERIODIC_VOICE_ZIKIR_ENABLED = booleanPreferencesKey("periodic_voice_zikir_enabled")
         val PERIODIC_VOICE_ZIKIR_MINUTES = intPreferencesKey("periodic_voice_zikir_minutes")
         val DAILY_LECTURE_ENABLED = booleanPreferencesKey("daily_lecture_enabled")
@@ -156,7 +157,7 @@ class AppPreferencesRepository(private val context: Context) {
                 zikirmatikSoundEnabled = p[Keys.ZIKIRMATIK_SOUND] ?: true,
                 zikirVirtueEnabled = p[Keys.ZIKIR_VIRTUE_ENABLED] ?: true,
                 zikirVirtueIntervalHours = p[Keys.ZIKIR_VIRTUE_HOURS] ?: 3,
-                zikirVirtueDisplayMode = p[Keys.ZIKIR_VIRTUE_DISPLAY_MODE]?.let { runCatching { ZikirNotificationDisplayMode.valueOf(it) }.getOrNull() } ?: ZikirNotificationDisplayMode.CENTER_POPUP,
+                zikirVirtueDisplayMode = p[Keys.ZIKIR_VIRTUE_DISPLAY_MODE]?.let { runCatching { ZikirNotificationDisplayMode.valueOf(it) }.getOrNull() } ?: ZikirNotificationDisplayMode.TOP_BANNER,
                 zikirVirtueAutoSpeak = p[Keys.ZIKIR_VIRTUE_AUTO_SPEAK] ?: false,
                 zikirShowArabic = p[Keys.ZIKIR_SHOW_ARABIC] ?: true,
                 zikirShowTransliteration = p[Keys.ZIKIR_SHOW_LATIN] ?: true,
@@ -167,6 +168,7 @@ class AppPreferencesRepository(private val context: Context) {
                 zikirArchive = parseArchiveJson(p[Keys.ZIKIR_ARCHIVE_JSON] ?: "{}"),
                 selectedZikirIds = parseStringSetJson(p[Keys.SELECTED_ZIKIR_IDS_JSON] ?: "[]"),
                 widgetOpacity = (p[Keys.WIDGET_OPACITY] ?: 0.90f).coerceIn(0.15f, 1.0f),
+                widgetFontScale = (p[Keys.WIDGET_FONT_SCALE] ?: 1.0f).coerceIn(0.80f, 1.50f),
                 periodicVoiceZikirEnabled = p[Keys.PERIODIC_VOICE_ZIKIR_ENABLED] ?: false,
                 periodicVoiceZikirMinutes = p[Keys.PERIODIC_VOICE_ZIKIR_MINUTES] ?: 30,
                 dailyLectureSuggestionEnabled = p[Keys.DAILY_LECTURE_ENABLED] ?: false,
@@ -374,7 +376,7 @@ class AppPreferencesRepository(private val context: Context) {
     suspend fun setZikirVirtueReminder(
         enabled: Boolean,
         intervalHours: Int,
-        displayMode: ZikirNotificationDisplayMode = ZikirNotificationDisplayMode.CENTER_POPUP,
+        displayMode: ZikirNotificationDisplayMode = ZikirNotificationDisplayMode.TOP_BANNER,
         autoSpeak: Boolean = false
     ) {
         context.dataStore.edit {
@@ -565,6 +567,10 @@ class AppPreferencesRepository(private val context: Context) {
 
     suspend fun setWidgetOpacity(opacity: Float) {
         context.dataStore.edit { it[Keys.WIDGET_OPACITY] = opacity.coerceIn(0.15f, 1.0f) }
+    }
+
+    suspend fun setWidgetFontScale(scale: Float) {
+        context.dataStore.edit { it[Keys.WIDGET_FONT_SCALE] = scale.coerceIn(0.80f, 1.50f) }
     }
 
     suspend fun setAppAudioVolume(volume: Float) {

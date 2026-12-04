@@ -8,11 +8,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,11 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.haydinamaza.app.R
 import com.haydinamaza.app.data.AppPreferencesRepository
 import com.haydinamaza.app.ui.components.GoldCard
 import com.haydinamaza.app.ui.components.ScreenBackground
@@ -61,12 +57,18 @@ class WidgetConfigureActivity : ComponentActivity() {
         } else {
             globalPrefs.widgetOpacity
         }
+        val initialFontScale = if (sp.contains("font_scale_$appWidgetId")) {
+            sp.getFloat("font_scale_$appWidgetId", globalPrefs.widgetFontScale)
+        } else {
+            globalPrefs.widgetFontScale
+        }
 
         setContent {
             val c = LocalHaydiColors.current
             var opacity by remember { mutableFloatStateOf(initialOpacity.coerceIn(0.15f, 1.0f)) }
+            var fontScale by remember { mutableFloatStateOf(initialFontScale.coerceIn(0.80f, 1.50f)) }
 
-            HaydiNamazaTheme(themeMode = globalPrefs.themeMode) {
+            HaydiNamazaTheme(themeMode = globalPrefs.themeMode, accentColorHex = globalPrefs.accentColorHex) {
                 ScreenBackground {
                     Column(
                         modifier = Modifier
@@ -79,14 +81,14 @@ class WidgetConfigureActivity : ComponentActivity() {
                     ) {
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "Bu Widget'a Özel Opaklık Ayarı",
+                                text = "Widget Görünüm & Yazı Ayarı",
                                 color = c.gold,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 18.sp
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "Ana ekranınızdaki yalnızca bu widget'ın arka plan saydamlığını ayarlayın.",
+                                text = "Bu widget'ın arka plan saydamlığını ve yazı büyüklüğünü kutuya uyumlu şekilde ayarlayın.",
                                 color = c.textSecondary,
                                 fontSize = 12.5.sp
                             )
@@ -109,21 +111,44 @@ class WidgetConfigureActivity : ComponentActivity() {
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.logo_tevhid_sunnet),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(34.dp).clip(CircleShape)
-                                    )
-                                    Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(globalPrefs.cityName, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                        Text("Vakit Önizleme", color = c.goldLight, fontSize = 12.sp)
+                                        Text(
+                                            text = globalPrefs.cityName,
+                                            color = c.textPrimary,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = (13.sp * fontScale)
+                                        )
+                                        Text(
+                                            text = "Öğle • 42 dk",
+                                            color = c.goldLight,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = (12.sp * fontScale)
+                                        )
                                     }
-                                    Text("12:51", color = c.gold, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                    Text(
+                                        text = "12:53",
+                                        color = c.gold,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = (16.sp * fontScale)
+                                    )
                                 }
                             }
 
                             Spacer(Modifier.height(14.dp))
+                            Text(
+                                text = "Yazı Büyütme: %${(fontScale * 100).roundToInt()}",
+                                color = c.gold,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            Slider(
+                                value = fontScale,
+                                onValueChange = { fontScale = it },
+                                valueRange = 0.80f..1.50f,
+                                colors = SliderDefaults.colors(thumbColor = c.gold, activeTrackColor = c.gold)
+                            )
+
+                            Spacer(Modifier.height(6.dp))
                             Text(
                                 text = "Opaklık: %${(opacity * 100).roundToInt()}",
                                 color = c.gold,
@@ -148,7 +173,10 @@ class WidgetConfigureActivity : ComponentActivity() {
                                 }
                                 Button(
                                     onClick = {
-                                        sp.edit().putFloat("opacity_$appWidgetId", opacity).apply()
+                                        sp.edit()
+                                            .putFloat("opacity_$appWidgetId", opacity)
+                                            .putFloat("font_scale_$appWidgetId", fontScale)
+                                            .apply()
                                         WidgetUpdater.updateAll(applicationContext)
                                         val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                                         setResult(RESULT_OK, result)

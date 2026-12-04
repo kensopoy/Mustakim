@@ -117,20 +117,25 @@ object WidgetUpdater {
             }
             val openPi = PendingIntent.getActivity(context, 7701, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
+            val isFriday = todayCal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+            fun labelFor(p: PrayerName): String = if (isFriday && p == PrayerName.OGLE) "Cuma" else p.fullLabel()
+
             // 1. Compact Icon Widget
             compactIds.forEach { id ->
                 val opts = mgr.getAppWidgetOptions(id)
                 val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 64)
                 val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 64)
-                val scale = (minOf(minW, minH) / 72f).coerceIn(0.75f, 1.25f)
+                val boxScale = (minOf(minW, minH) / 68f).coerceIn(0.85f, 1.55f)
+                val userScale = widgetPrefs.getFloat("font_scale_$id", prefs.widgetFontScale).coerceIn(0.80f, 1.50f)
+                val finalScale = (boxScale * userScale).coerceIn(0.80f, 1.75f)
                 val views = RemoteViews(context.packageName, R.layout.widget_compact).apply {
                     setInt(R.id.widget_bg_img, "setImageResource", compactBgRes)
-                    setTextViewText(R.id.widget_compact_prayer, nextFull)
+                    setTextViewText(R.id.widget_compact_prayer, labelFor(next.prayer))
                     setTextColor(R.id.widget_compact_prayer, accentColor)
                     setTextViewText(R.id.widget_compact_remaining, compactRem)
                     setTextColor(R.id.widget_compact_remaining, primaryText)
-                    setTextViewTextSize(R.id.widget_compact_prayer, TypedValue.COMPLEX_UNIT_DIP, 10.5f * scale)
-                    setTextViewTextSize(R.id.widget_compact_remaining, TypedValue.COMPLEX_UNIT_DIP, 11.5f * scale)
+                    setTextViewTextSize(R.id.widget_compact_prayer, TypedValue.COMPLEX_UNIT_DIP, 13.5f * finalScale)
+                    setTextViewTextSize(R.id.widget_compact_remaining, TypedValue.COMPLEX_UNIT_DIP, 15.5f * finalScale)
                     setInt(R.id.widget_bg_img, "setImageAlpha", (widgetPrefs.getFloat("opacity_$id", prefs.widgetOpacity) * 255).toInt().coerceIn(30, 255))
                     setOnClickPendingIntent(R.id.widget_compact_root, openPi)
                 }
@@ -147,9 +152,10 @@ object WidgetUpdater {
                 val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
                 val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 64)
                 val isSingleRow = minH < 95
-                val hScale = if (isSingleRow) (minH / 64f).coerceIn(0.80f, 1.0f) else (minH / 110f).coerceIn(0.95f, 1.25f)
-                val wScale = (minW / 270f).coerceIn(0.85f, 1.15f)
-                val scale = minOf(hScale, wScale)
+                val hScale = if (isSingleRow) (minH / 62f).coerceIn(0.90f, 1.25f) else (minH / 100f).coerceIn(1.0f, 1.45f)
+                val wScale = (minW / 260f).coerceIn(0.90f, 1.35f)
+                val userScale = widgetPrefs.getFloat("font_scale_$id", prefs.widgetFontScale).coerceIn(0.80f, 1.50f)
+                val scale = (minOf(hScale, wScale) * userScale).coerceIn(0.85f, 1.55f)
 
                 val isGlass = style == WidgetNotificationStyle.GLASS_GREEN_PILL
                 val headlineText = if (isGlass) {
@@ -170,11 +176,11 @@ object WidgetUpdater {
 
                     setTextViewText(R.id.widget_wide_city, rightLabel)
                     setTextColor(R.id.widget_wide_city, if (isGlass) Color.WHITE else secondaryText)
-                    setTextViewTextSize(R.id.widget_wide_city, TypedValue.COMPLEX_UNIT_DIP, 11.5f * scale)
+                    setTextViewTextSize(R.id.widget_wide_city, TypedValue.COMPLEX_UNIT_DIP, 12.5f * scale)
 
                     setTextViewText(R.id.widget_wide_headline, headlineText)
                     setTextColor(R.id.widget_wide_headline, if (isGlass) Color.WHITE else accentColor)
-                    setTextViewTextSize(R.id.widget_wide_headline, TypedValue.COMPLEX_UNIT_DIP, 13.5f * scale)
+                    setTextViewTextSize(R.id.widget_wide_headline, TypedValue.COMPLEX_UNIT_DIP, 14.5f * scale)
 
                     if (isLight) {
                         setInt(R.id.widget_wide_grid, "setBackgroundResource", R.drawable.widget_pill_light)
@@ -184,10 +190,10 @@ object WidgetUpdater {
 
                     today.allItems.forEachIndexed { idx, item ->
                         val isActive = item.prayer == currentPrayer || (currentPrayer == null && item.prayer == next.prayer)
-                        setTextViewText(wwNameIds[idx], item.prayer.fullLabel())
+                        setTextViewText(wwNameIds[idx], labelFor(item.prayer))
                         setTextViewText(wwTimeIds[idx], item.formatted)
-                        setTextViewTextSize(wwNameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 10.5f * scale)
-                        setTextViewTextSize(wwTimeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.5f * scale)
+                        setTextViewTextSize(wwNameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.8f * scale)
+                        setTextViewTextSize(wwTimeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 13.0f * scale)
 
                         if (isActive && isLight) {
                             setInt(wwColIds[idx], "setBackgroundResource", R.drawable.widget_pill_active_teal)
@@ -221,7 +227,8 @@ object WidgetUpdater {
                 val opts = mgr.getAppWidgetOptions(id)
                 val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 160)
                 val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 130)
-                val scale = ((minH / 175f + minW / 145f) / 2f).coerceIn(0.75f, 1.25f)
+                val userScale = widgetPrefs.getFloat("font_scale_$id", prefs.widgetFontScale).coerceIn(0.80f, 1.50f)
+                val scale = (((minH / 165f + minW / 140f) / 2f).coerceIn(0.85f, 1.40f) * userScale).coerceIn(0.80f, 1.55f)
 
                 val views = RemoteViews(context.packageName, R.layout.widget_vertical).apply {
                     setInt(R.id.widget_bg_img, "setImageResource", compactBgRes)
@@ -237,10 +244,10 @@ object WidgetUpdater {
                     today.allItems.forEachIndexed { idx, item ->
                         val isActive = item.prayer == currentPrayer || (currentPrayer == null && item.prayer == next.prayer)
                         val isHighlighted = item.prayer == next.prayer || isActive
-                        setTextViewText(nameIds[idx], item.prayer.fullLabel())
+                        setTextViewText(nameIds[idx], labelFor(item.prayer))
                         setTextViewText(timeIds[idx], item.formatted)
-                        setTextViewTextSize(nameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.5f * scale)
-                        setTextViewTextSize(timeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.5f * scale)
+                        setTextViewTextSize(nameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 12.8f * scale)
+                        setTextViewTextSize(timeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 13.0f * scale)
 
                         if (isActive && style == WidgetNotificationStyle.GLASS_GREEN_PILL) {
                             setInt(rowIds[idx], "setBackgroundResource", R.drawable.widget_pill_active_green)

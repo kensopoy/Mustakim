@@ -171,8 +171,7 @@ enum class ZikirPeriod(val displayName: String, val subtitle: String) {
 
 enum class ZikirNotificationDisplayMode(val label: String) {
     TOP_BANNER("Yukarıdan Aşağı Bildirim"),
-    CENTER_POPUP("Ekranın Ortasında Göster"),
-    FULL_SCREEN("Tam Ekranı Kapla")
+    CENTER_POPUP("Ekranın Ortasında Göster")
 }
 
 enum class ZikirListenLanguage(val label: String) {
@@ -192,7 +191,7 @@ data class ZikirPopupData(
     val title: String,
     val message: String,
     val source: String = "",
-    val displayMode: ZikirNotificationDisplayMode = ZikirNotificationDisplayMode.CENTER_POPUP,
+    val displayMode: ZikirNotificationDisplayMode = ZikirNotificationDisplayMode.TOP_BANNER,
     val audioResName: String = ""
 )
 
@@ -251,7 +250,7 @@ data class AppPreferences(
     val zikirmatikSoundEnabled: Boolean = true,
     val zikirVirtueEnabled: Boolean = true,
     val zikirVirtueIntervalHours: Int = 3,
-    val zikirVirtueDisplayMode: ZikirNotificationDisplayMode = ZikirNotificationDisplayMode.CENTER_POPUP,
+    val zikirVirtueDisplayMode: ZikirNotificationDisplayMode = ZikirNotificationDisplayMode.TOP_BANNER,
     val zikirVirtueAutoSpeak: Boolean = false,
     val zikirShowArabic: Boolean = true,
     val zikirShowTransliteration: Boolean = true,
@@ -262,6 +261,7 @@ data class AppPreferences(
     val zikirArchive: List<ZikirArchiveEntry> = emptyList(),
     val selectedZikirIds: Set<String> = emptySet(),
     val widgetOpacity: Float = 0.90f,
+    val widgetFontScale: Float = 1.0f,
     val periodicVoiceZikirEnabled: Boolean = false,
     val periodicVoiceZikirMinutes: Int = 30,
     val dailyLectureSuggestionEnabled: Boolean = false,
@@ -359,8 +359,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 1,
-        versionName = "0.01",
+        versionCode = 4,
+        versionName = "0.04",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

@@ -96,16 +96,7 @@ object PrayerSilentHelper {
         AlertSilenceManager.silenceAll(appCtx)
         AppPreferencesRepository(appCtx).setAppSoundQuickMode(AppSoundQuickMode.SILENT_ALL)
 
-        val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val nm = appCtx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val sp = appCtx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        if (nm.isNotificationPolicyAccessGranted) {
-            val prev = am.ringerMode
-            sp.edit().putInt(KEY_PREV_RINGER, prev).putBoolean(KEY_CHANGED_SYSTEM, true).apply()
-            runCatching { am.ringerMode = AudioManager.RINGER_MODE_SILENT }
-        } else {
-            sp.edit().putBoolean(KEY_CHANGED_SYSTEM, false).apply()
-        }
+        // Yalnızca Müstakim uygulaması geçici olarak sessize alınır; telefonun sistem zil moduna dokunulmaz.
 
         val alarmManager = appCtx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val restorePi = PendingIntent.getBroadcast(
@@ -127,16 +118,7 @@ object PrayerSilentHelper {
     suspend fun restoreFromTemporarySilent(context: Context) {
         val appCtx = context.applicationContext
         AppPreferencesRepository(appCtx).setAppSoundQuickMode(AppSoundQuickMode.NORMAL)
-        val sp = appCtx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        if (sp.getBoolean(KEY_CHANGED_SYSTEM, false)) {
-            val prev = sp.getInt(KEY_PREV_RINGER, AudioManager.RINGER_MODE_NORMAL)
-            val nm = appCtx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (nm.isNotificationPolicyAccessGranted) {
-                val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                runCatching { am.ringerMode = prev }
-            }
-            sp.edit().putBoolean(KEY_CHANGED_SYSTEM, false).apply()
-        }
+        // Yalnızca uygulama sesi normale döndürülür.
     }
 }
 
@@ -212,7 +194,7 @@ class PrayerSilentPromptActivity : ComponentActivity() {
                         Spacer(Modifier.height(6.dp))
 
                         Text(
-                            text = "Telefonunuzu ve uygulamayı geçici olarak sessize almak ister misiniz?",
+                            text = "Uygulamayı geçici olarak sessize almak ister misiniz?",
                             color = c.textPrimary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
@@ -232,12 +214,13 @@ class PrayerSilentPromptActivity : ComponentActivity() {
                                     finish()
                                 },
                                 modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Icon(Icons.Filled.Schedule, contentDescription = null, modifier = Modifier.size(17.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("30 dk Sessiz", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("30 dk Sessiz", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, maxLines = 1, softWrap = false)
                             }
 
                             Button(
@@ -249,12 +232,13 @@ class PrayerSilentPromptActivity : ComponentActivity() {
                                     finish()
                                 },
                                 modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981), contentColor = Color.White),
                                 shape = RoundedCornerShape(14.dp)
                             ) {
                                 Icon(Icons.Filled.VolumeOff, contentDescription = null, modifier = Modifier.size(17.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("1 Saat Sessiz", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("1 Saat Sessiz", fontWeight = FontWeight.Bold, fontSize = 12.5.sp, maxLines = 1, softWrap = false)
                             }
                         }
 

@@ -68,6 +68,7 @@ private object Routes {
     const val TIMES = "times"
     const val ZIKIR = "zikir"
     const val QURAN = "quran"
+    const val QURAN_AUDIO_TEST = "quran_audio_test"
     const val LIBRARY = "library"
     const val MORE = "more"
     const val NOTIFICATIONS = "notifications"
@@ -123,7 +124,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 availableUpdate = AppUpdateChecker.checkForUpdate(BuildConfig.VERSION_CODE)
             }
-            val showUpdateNotes = prefs.onboardingCompleted && !reopenOnboarding && prefs.lastSeenVersionCode < BuildConfig.VERSION_CODE
+            val showUpdateNotes = false
             var openWidgetsAfterOnboarding by remember { mutableStateOf(false) }
 
             val gpsResolutionLauncher = rememberLauncherForActivityResult(
@@ -238,32 +239,62 @@ class MainActivity : ComponentActivity() {
 
                     availableUpdate?.let { upd ->
                         val ctx = androidx.compose.ui.platform.LocalContext.current
+                        var confirmedNotes by remember(upd.versionCode) { mutableStateOf(false) }
                         AlertDialog(
                             onDismissRequest = { availableUpdate = null },
                             containerColor = LocalHaydiColors.current.cardBg,
                             title = {
-                                Text("Yeni Güncelleme Mevcut (v${upd.versionName})", color = LocalHaydiColors.current.gold, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = if (!confirmedNotes) "v${upd.versionName} Sürümündeki Yenilikler"
+                                    else "Güncellemeyi İndir (v${upd.versionName})",
+                                    color = LocalHaydiColors.current.gold,
+                                    fontWeight = FontWeight.Bold
+                                )
                             },
                             text = {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(upd.notes, color = LocalHaydiColors.current.textPrimary, fontSize = 13.5.sp)
-                                    Text(
-                                        "Mevcut verileriniz ve zikirleriniz silinmeden üzerine güncellenecektir.",
-                                        color = LocalHaydiColors.current.textSecondary,
-                                        fontSize = 12.sp
-                                    )
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (!confirmedNotes) {
+                                        Text(
+                                            text = "Yeni sürümde sizi bekleyen özellikler:",
+                                            color = LocalHaydiColors.current.goldLight,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 13.sp
+                                        )
+                                        Text(upd.notes, color = LocalHaydiColors.current.textPrimary, fontSize = 13.5.sp, lineHeight = 19.sp)
+                                        Text(
+                                            text = "Mevcut verileriniz ve zikirleriniz silinmeden üzerine güncellenecektir.",
+                                            color = LocalHaydiColors.current.textSecondary,
+                                            fontSize = 12.sp
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "Müstakim v${upd.versionName} APK dosyası tarayıcınız üzerinden indirilecektir. İndirme tamamlandığında dokunarak kurabilirsiniz.",
+                                            color = LocalHaydiColors.current.textPrimary,
+                                            fontSize = 13.5.sp,
+                                            lineHeight = 19.sp
+                                        )
+                                    }
                                 }
                             },
                             confirmButton = {
                                 Button(
                                     onClick = {
-                                        runCatching {
-                                            ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(upd.apkUrl)))
+                                        if (!confirmedNotes) {
+                                            confirmedNotes = true
+                                        } else {
+                                            runCatching {
+                                                ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(upd.apkUrl)))
+                                            }
+                                            availableUpdate = null
                                         }
-                                        availableUpdate = null
                                     },
                                     colors = ButtonDefaults.buttonColors(containerColor = LocalHaydiColors.current.gold, contentColor = LocalHaydiColors.current.onGold)
-                                ) { Text("Güncelle / İndir", fontWeight = FontWeight.Bold) }
+                                ) {
+                                    Text(
+                                        text = if (!confirmedNotes) "Tamam" else "Güncellemeyi İndir",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             },
                             dismissButton = {
                                 TextButton(onClick = { availableUpdate = null }) {
@@ -287,7 +318,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     // Bildirimden açılan arkaplan blur'lu tam metin popup
-                    popupData?.let { data ->
+                    if (false) popupData?.let { data ->
                         ZikirReminderBlurPopup(
                             data = data,
                             autoSpeak = prefs.zikirVirtueAutoSpeak,
@@ -369,7 +400,7 @@ private fun ZikirReminderBlurPopup(
             onSpeak("${data.title}. ${data.message}")
         }
     }
-    val isFullScreen = data.displayMode == ZikirNotificationDisplayMode.FULL_SCREEN
+    val isFullScreen = false
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -728,6 +759,10 @@ private fun HaydiNamazaRoot(
                 )
             }
 
+            composable(Routes.QURAN_AUDIO_TEST) {
+                QuranAudioTestScreen(onBack = { goBack() })
+            }
+
             composable(Routes.QURAN) {
                 QuranScreen(
                     prefs = prefs,
@@ -758,6 +793,7 @@ private fun HaydiNamazaRoot(
                     seenNewBadges = prefs.seenNewBadges,
                     onMarkBadgeSeen = { key -> scope.launch { vm.prefsRepo.markNewBadgeSeen(key) } },
                     onOpenQuran = { navController.navigate(Routes.QURAN) },
+                    onOpenQuranAudioTest = { navController.navigate(Routes.QURAN_AUDIO_TEST) },
                     onOpenQibla = { navController.navigate(Routes.QIBLA) },
                     onOpenLibrary = { navController.navigate(Routes.LIBRARY) },
                     onOpenWomen = { navController.navigate(Routes.WOMEN) },

@@ -134,6 +134,7 @@ fun MoreScreen(
     seenNewBadges: Set<String> = emptySet(),
     onMarkBadgeSeen: (String) -> Unit = {},
     onOpenQuran: () -> Unit = {},
+    onOpenQuranAudioTest: () -> Unit = {},
     onOpenQibla: () -> Unit,
     onOpenLibrary: () -> Unit,
     onOpenWomen: () -> Unit = {},
@@ -166,6 +167,7 @@ fun MoreScreen(
                         }
                     )
                 }
+                add(GridTileItem("Kur'an Dinle (Test)", icon = Icons.Filled.Headphones, showNewBadge = true, pastelTint = Color(0xFF14B8A6), onClick = onOpenQuranAudioTest))
                 if (AppSection.QIBLA.key in enabledSections) {
                     add(GridTileItem("Kıble Bulma", iconRes = R.drawable.ic_salah_qibla, pastelTint = Color(0xFF06B6D4), onClick = onOpenQibla))
                 }
@@ -846,7 +848,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v0.01)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Müstakim (v0.04)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }

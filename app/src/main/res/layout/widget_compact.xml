@@ -15,31 +15,38 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="6dp">
-
-
-    <TextView
-        android:id="@+id/widget_compact_prayer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="Öğle"
-        android:textColor="#F6D574"
-        android:textSize="11dp"
-        android:textStyle="bold"
-        android:maxLines="1" />
-
-    <TextView
-        android:id="@+id/widget_compact_remaining"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="2s 15dk"
-        android:textColor="#FFFFFF"
-        android:textSize="12dp"
-        android:textStyle="bold"
         android:gravity="center"
-        android:maxLines="2"      />
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <TextView
+            android:id="@+id/widget_compact_prayer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Öğle"
+            android:textColor="#F6D574"
+            android:textSize="13.5dp"
+            android:textStyle="bold"
+            android:shadowColor="#AA000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="2"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_compact_remaining"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="2s 15dk"
+            android:textColor="#FFFFFF"
+            android:textSize="15.5dp"
+            android:textStyle="bold"
+            android:shadowColor="#AA000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="2"
+            android:gravity="center"
+            android:maxLines="2" />
     </LinearLayout>
 </FrameLayout>

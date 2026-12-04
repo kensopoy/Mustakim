@@ -72,7 +72,6 @@ class ZikirVirtueReceiver : BroadcastReceiver() {
                         .setContentIntent(pi)
 
                     if (mode != ZikirNotificationDisplayMode.TOP_BANNER) {
-                        builder.setFullScreenIntent(pi, true)
                     }
 
                     NotificationManagerCompat.from(context).notify(9305, builder.build())

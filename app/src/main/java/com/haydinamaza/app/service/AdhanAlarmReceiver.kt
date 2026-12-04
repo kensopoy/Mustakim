@@ -57,7 +57,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_notification_mosque)
                 .setContentTitle(title)
-                .setContentText(if (!isSunrise) "$text Telefonu sessize almak ister misiniz?" else text)
+                .setContentText(if (!isSunrise) "$text Uygulamayı sessize almak ister misiniz?" else text)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -67,26 +67,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .addAction(android.R.drawable.ic_lock_silent_mode, "Sustur", silencePi)
 
             if (!isSunrise) {
-                val promptIntent = Intent(context, PrayerSilentPromptActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra("prayer_name", prayerName)
-                    putExtra("is_reminder", isReminder)
-                    putExtra("rem_min", remMin)
-                }
-                val promptPi = PendingIntent.getActivity(
-                    context,
-                    9940,
-                    promptIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                builder.setFullScreenIntent(promptPi, true)
                 builder.addAction(0, "30 dk Sessiz", PrayerSilentHelper.createActionPendingIntent(context, 30, 9941))
                 builder.addAction(0, "1 Saat Sessiz", PrayerSilentHelper.createActionPendingIntent(context, 60, 9942))
-
-                val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-                if (pm.isInteractive && Settings.canDrawOverlays(context)) {
-                    runCatching { context.startActivity(promptIntent) }
-                }
             }
 
             NotificationManagerCompat.from(context).notify(notifId, builder.build())
