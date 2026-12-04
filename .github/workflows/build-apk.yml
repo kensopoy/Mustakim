@@ -1,4 +1,4 @@
-name: Haydi Namaza! Android APK Build
+name: Mustakim Android APK Build
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
       - name: APK Dosyasını Yayınla (Artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: HaydiNamaza-debug-apk
+          name: Mustakim-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
@@ -41,6 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk HaydiNamaza.apk
-          gh release delete latest --yes || true
-          gh release create latest HaydiNamaza.apk --title "Haydi Namaza! Son Sürüm" --notes "Otomatik derlenen son APK sürümü" --latest
+          cp app/build/outputs/apk/debug/app-debug.apk Mustakim.apk
+          gh release delete latest --yes --cleanup-tag || true
+          git push origin :refs/tags/latest || true
+          gh release create latest Mustakim.apk --title "Müstakim Son Sürüm" --notes "Otomatik derlenen son Müstakim APK sürümü" --latest

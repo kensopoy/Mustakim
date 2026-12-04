@@ -15,7 +15,7 @@ data class AppUpdateInfo(
 
 object AppUpdateChecker {
     private const val VERSION_JSON_URL =
-        "https://raw.githubusercontent.com/kensopoy/namaztamam/main/version.json"
+        "https://raw.githubusercontent.com/kensopoy/Mustakim/main/version.json"
 
     suspend fun checkForUpdate(currentVersionCode: Int): AppUpdateInfo? = withContext(Dispatchers.IO) {
         runCatching {
@@ -36,7 +36,7 @@ object AppUpdateChecker {
                     versionName = json.optString("versionName", remoteCode.toString()),
                     apkUrl = json.optString(
                         "apkUrl",
-                        "https://github.com/kensopoy/namaztamam/releases/latest/download/HaydiNamaza.apk"
+                        "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk"
                     ),
                     notes = json.optString("notes", "Yeni sürüm hazır.")
                 )
