@@ -82,7 +82,7 @@ class VoiceCountdownAnnouncer(context: Context) {
             playSequence(listOf(resId), volume, onComplete)
         } else {
             val spoken = spokenPrayerName(prayerName)
-            val speech = if (key == "gunes") "Güneş doğuşu vakti girdi." else "$spoken namazı vakti girdi. Haydi namaza."
+            val speech = if (key == "gunes") "Güneş doğuşu vakti girdi." else "$spoken namazı vakti girdi."
             speak(speech, volume, onComplete)
         }
     }

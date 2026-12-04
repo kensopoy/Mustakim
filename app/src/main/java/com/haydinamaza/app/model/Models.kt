@@ -361,8 +361,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 5,
-        versionName = "0.05",
+        versionCode = 6,
+        versionName = "0.06",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

@@ -12,11 +12,9 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -84,8 +82,6 @@ fun PrayerTimesScreen(prefs: AppPreferences) {
         }
     }
 
-    val hScroll = rememberScrollState()
-
     ScreenBackground {
         Column(modifier = Modifier.fillMaxSize()) {
             BrandTitleHeader(title = "Aylık namaz vakitleri çizelgesi")
@@ -99,49 +95,57 @@ fun PrayerTimesScreen(prefs: AppPreferences) {
 
             Spacer(Modifier.height(6.dp))
 
-            Column(
+            BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
-                    .horizontalScroll(hScroll)
+                    .fillMaxWidth()
             ) {
-                // Başlık Satırı
-                Row(
-                    modifier = Modifier
-                        .background(c.cardElevated)
-                        .border(0.6.dp, c.goldBorder)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    TableHeaderCell("Gün", 48.dp, c.textSecondary)
-                    TableHeaderCell("H/M", 54.dp, c.textSecondary)
-                    TableHeaderCell("İmsak", 62.dp, c.gold)
-                    TableHeaderCell("Güneş", 62.dp, c.gold)
-                    TableHeaderCell("Öğle", 62.dp, c.gold)
-                    TableHeaderCell("İkindi", 62.dp, c.gold)
-                    TableHeaderCell("Akşam", 62.dp, c.gold)
-                    TableHeaderCell("Yatsı", 62.dp, c.gold)
-                }
+                val isCompact = maxWidth < 360.dp
+                val hPad = if (isCompact) 4.dp else 8.dp
+                val hdrSize = if (isCompact) 10.sp else 11.sp
+                val valSize = if (isCompact) 10.5.sp else 11.5.sp
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Başlık Satırı (Responsive — ekrana tam oturur)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(c.cardElevated)
+                            .border(0.6.dp, c.goldBorder)
+                            .padding(horizontal = hPad, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TableHeaderCell("Gün", Modifier.weight(0.85f), c.textSecondary, hdrSize)
+                        TableHeaderCell("H/M", Modifier.weight(0.95f), c.textSecondary, hdrSize)
+                        TableHeaderCell("İmsak", Modifier.weight(1.1f), c.gold, hdrSize)
+                        TableHeaderCell("Güneş", Modifier.weight(1.1f), c.gold, hdrSize)
+                        TableHeaderCell("Öğle", Modifier.weight(1.1f), c.gold, hdrSize)
+                        TableHeaderCell("İkindi", Modifier.weight(1.1f), c.gold, hdrSize)
+                        TableHeaderCell("Akşam", Modifier.weight(1.1f), c.gold, hdrSize)
+                        TableHeaderCell("Yatsı", Modifier.weight(1.1f), c.gold, hdrSize)
+                    }
 
-                LazyColumn(modifier = Modifier.fillMaxHeight()) {
-                    itemsIndexed(rows) { idx, row ->
-                        val isToday = idx == 0
-                        val bg = if (isToday) c.gold.copy(alpha = 0.22f) else if (idx % 2 == 1) c.cardBg else c.bgTop
-                        val fw = if (isToday) FontWeight.ExtraBold else FontWeight.Normal
-                        Row(
-                            modifier = Modifier
-                                .background(bg)
-                                .border(0.4.dp, c.divider)
-                                .padding(horizontal = 12.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TableValueCell(row.dayShort, 48.dp, if (isToday) c.gold else c.textPrimary, fw)
-                            TableValueCell(row.hmLabel, 54.dp, if (isToday) c.goldLight else c.textSecondary, fw)
-                            TableValueCell(row.times.imsak.formatted, 62.dp, c.textPrimary, fw)
-                            TableValueCell(row.times.gunes.formatted, 62.dp, c.textPrimary, fw)
-                            TableValueCell(row.times.ogle.formatted, 62.dp, c.textPrimary, fw)
-                            TableValueCell(row.times.ikindi.formatted, 62.dp, c.textPrimary, fw)
-                            TableValueCell(row.times.aksam.formatted, 62.dp, c.textPrimary, fw)
-                            TableValueCell(row.times.yatsi.formatted, 62.dp, c.textPrimary, fw)
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        itemsIndexed(rows) { idx, row ->
+                            val isToday = idx == 0
+                            val bg = if (isToday) c.gold.copy(alpha = 0.22f) else if (idx % 2 == 1) c.cardBg else c.bgTop
+                            val fw = if (isToday) FontWeight.ExtraBold else FontWeight.Normal
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(bg)
+                                    .border(0.4.dp, c.divider)
+                                    .padding(horizontal = hPad, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TableValueCell(row.dayShort, Modifier.weight(0.85f), if (isToday) c.gold else c.textPrimary, fw, valSize)
+                                TableValueCell(row.hmLabel, Modifier.weight(0.95f), if (isToday) c.goldLight else c.textSecondary, fw, valSize)
+                                TableValueCell(row.times.imsak.formatted, Modifier.weight(1.1f), c.textPrimary, fw, valSize)
+                                TableValueCell(row.times.gunes.formatted, Modifier.weight(1.1f), c.textPrimary, fw, valSize)
+                                TableValueCell(row.times.ogle.formatted, Modifier.weight(1.1f), c.textPrimary, fw, valSize)
+                                TableValueCell(row.times.ikindi.formatted, Modifier.weight(1.1f), c.textPrimary, fw, valSize)
+                                TableValueCell(row.times.aksam.formatted, Modifier.weight(1.1f), c.textPrimary, fw, valSize)
+                                TableValueCell(row.times.yatsi.formatted, Modifier.weight(1.1f), c.textPrimary, fw, valSize)
+                            }
                         }
                     }
                 }
@@ -189,31 +193,41 @@ fun PrayerTimesScreen(prefs: AppPreferences) {
 }
 
 @Composable
-private fun TableHeaderCell(text: String, width: androidx.compose.ui.unit.Dp, color: androidx.compose.ui.graphics.Color) {
+private fun TableHeaderCell(
+    text: String,
+    modifier: Modifier,
+    color: androidx.compose.ui.graphics.Color,
+    fontSize: androidx.compose.ui.unit.TextUnit
+) {
     Text(
         text = text,
         color = color,
-        fontSize = 12.5.sp,
+        fontSize = fontSize,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
-        modifier = Modifier.width(width)
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier
     )
 }
 
 @Composable
 private fun TableValueCell(
     text: String,
-    width: androidx.compose.ui.unit.Dp,
+    modifier: Modifier,
     color: androidx.compose.ui.graphics.Color,
-    weight: FontWeight
+    weight: FontWeight,
+    fontSize: androidx.compose.ui.unit.TextUnit
 ) {
     Text(
         text = text,
         color = color,
-        fontSize = 13.sp,
+        fontSize = fontSize,
         fontWeight = weight,
         textAlign = TextAlign.Center,
-        modifier = Modifier.width(width)
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier
     )
 }
 
@@ -259,27 +273,48 @@ private fun exportMonthlyPdf(context: Context, city: String, rows: List<MonthlyR
         val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
         val page = doc.startPage(pageInfo)
         val canvas = page.canvas
-        val titlePaint = Paint().apply { textSize = 16f; isFakeBoldText = true; color = android.graphics.Color.BLACK }
-        val hdrPaint = Paint().apply { textSize = 10.5f; isFakeBoldText = true; color = android.graphics.Color.DKGRAY }
-        val rowPaint = Paint().apply { textSize = 10f; color = android.graphics.Color.BLACK }
+        val navyColor = android.graphics.Color.parseColor("#0F233F")
+        val goldColor = android.graphics.Color.parseColor("#C5942A")
+        val altBgColor = android.graphics.Color.parseColor("#F3F6FA")
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 16f; isFakeBoldText = true; color = navyColor }
+        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10f; color = android.graphics.Color.DKGRAY }
+        val hdrBgPaint = Paint().apply { color = navyColor }
+        val altRowPaint = Paint().apply { color = altBgColor }
+        val linePaint = Paint().apply { color = goldColor; strokeWidth = 1.5f }
+        val hdrPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10.5f; isFakeBoldText = true; color = android.graphics.Color.WHITE; textAlign = Paint.Align.CENTER }
+        val rowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10f; color = android.graphics.Color.BLACK; textAlign = Paint.Align.CENTER }
+        val watermarkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10.5f; isFakeBoldText = true; color = android.graphics.Color.parseColor("#886A7689"); textAlign = Paint.Align.CENTER }
 
-        var y = 42f
-        canvas.drawText("$city - Aylık Namaz Vakitleri Çizelgesi", 36f, y, titlePaint)
-        y += 24f
-        val cols = floatArrayOf(36f, 82f, 134f, 198f, 262f, 326f, 390f, 454f)
+        var y = 40f
+        canvas.drawText("Müstakim — $city", 36f, y, titlePaint)
+        y += 16f
+        canvas.drawText("Aylık Namaz Vakitleri Çizelgesi", 36f, y, subPaint)
+        y += 10f
+        canvas.drawLine(36f, y, 559f, y, linePaint)
+        y += 16f
+
+        canvas.drawRect(36f, y - 14f, 559f, y + 6f, hdrBgPaint)
+        val cols = floatArrayOf(60f, 114f, 178f, 242f, 306f, 370f, 434f, 498f)
         listOf("Gün", "H/M", "İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı").forEachIndexed { i, h ->
             canvas.drawText(h, cols[i], y, hdrPaint)
         }
-        y += 16f
-        rows.take(30).forEach { r ->
+        y += 22f
+        rows.take(30).forEachIndexed { idx, r ->
+            if (idx % 2 == 1) {
+                canvas.drawRect(36f, y - 13f, 559f, y + 6f, altRowPaint)
+            }
             val t = r.times
             val vals = listOf(r.dayShort, r.hmLabel, t.imsak.formatted, t.gunes.formatted, t.ogle.formatted, t.ikindi.formatted, t.aksam.formatted, t.yatsi.formatted)
             vals.forEachIndexed { i, v -> canvas.drawText(v, cols[i], y, rowPaint) }
-            y += 22f
+            y += 21.5f
         }
+
+        // Alt orta filigran (watermark)
+        canvas.drawLine(180f, 800f, 415f, 800f, linePaint)
+        canvas.drawText("Müstakim Uygulamasından alınmıştır", 595f / 2f, 818f, watermarkPaint)
         doc.finishPage(page)
 
-        val file = File(context.cacheDir, "HaydiNamaza-Aylik-Vakitler.pdf")
+        val file = File(context.cacheDir, "Mustakim-Aylik-Vakitler.pdf")
         FileOutputStream(file).use { doc.writeTo(it) }
         doc.close()
 
@@ -311,7 +346,7 @@ private fun printMonthlySchedule(context: Context, city: String, rows: List<Mont
     wv.webViewClient = object : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String) {
             val pm = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
-            val adapter = view.createPrintDocumentAdapter("HaydiNamaza_Vakitler")
+            val adapter = view.createPrintDocumentAdapter("Mustakim_Vakitler")
             pm.print("$city Namaz Vakitleri", adapter, PrintAttributes.Builder().build())
         }
     }

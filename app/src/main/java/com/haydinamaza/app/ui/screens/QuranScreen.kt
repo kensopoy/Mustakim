@@ -15,9 +15,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import kotlin.math.abs
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,6 +74,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+
+private enum class QuranMainCategory {
+    HUB,
+    READ,
+    MEAL_TEFSIR
+}
 
 private enum class QuranHubTab(val label: String) {
     SURAHS("Sûreler (114)"),
@@ -134,7 +143,7 @@ private suspend fun downloadMushafPdf(
                 connectTimeout = 20000
                 readTimeout = 45000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "HaydiNamaza-Android")
+                setRequestProperty("User-Agent", "Mustakim-Android")
             }
             val code = conn.responseCode
             if (code in 300..399 && redirects < 5) {
@@ -193,6 +202,7 @@ fun QuranScreen(
     initialOpenMushaf: QuranMushafType? = null,
     onConsumedInitialOpen: () -> Unit = {},
     onStartBackgroundDownload: (QuranMushafType, String) -> Unit = { _, _ -> },
+    onOpenQuranAudio: () -> Unit = {},
     onBack: () -> Unit,
     onSaveProgress: (String, Int) -> Unit,
     onMarkReadToday: () -> Unit,
@@ -205,21 +215,40 @@ fun QuranScreen(
     val c = LocalHaydiColors.current
     val context = LocalContext.current
 
-    var selectedMushaf by remember { mutableStateOf<QuranMushafType?>(null) }
+    var mainCategory by remember {
+        mutableStateOf(if (initialOpenMushaf != null) QuranMainCategory.READ else QuranMainCategory.HUB)
+    }
+    var selectedMushaf by remember { mutableStateOf<QuranMushafType?>(initialOpenMushaf) }
+    var activePdfPageIndex by remember {
+        mutableIntStateOf(
+            if (initialOpenMushaf != null) {
+                val total = if (initialOpenMushaf == QuranMushafType.KELIME_MEALI) 605 else 604
+                val p = if (prefs.quranLastMushafType == initialOpenMushaf.key) prefs.quranLastPage else 1
+                QuranCatalog.mushafPageToPdfIndex(p, total)
+            } else 0
+        )
+    }
     LaunchedEffect(initialOpenMushaf) {
         if (initialOpenMushaf != null) {
+            val total = if (initialOpenMushaf == QuranMushafType.KELIME_MEALI) 605 else 604
+            val p = if (prefs.quranLastMushafType == initialOpenMushaf.key) prefs.quranLastPage else 1
+            activePdfPageIndex = QuranCatalog.mushafPageToPdfIndex(p, total)
+            mainCategory = QuranMainCategory.READ
             selectedMushaf = initialOpenMushaf
             onConsumedInitialOpen()
         }
     }
-    var activePdfPageIndex by remember { mutableIntStateOf(0) }
     var hubTab by remember { mutableStateOf(QuranHubTab.SURAHS) }
     var searchQuery by remember { mutableStateOf("") }
     var refreshTick by remember { mutableIntStateOf(0) }
 
-    BackHandler(enabled = selectedMushaf != null) {
-        selectedMushaf = null
-        refreshTick++
+    BackHandler(enabled = selectedMushaf != null || mainCategory != QuranMainCategory.HUB) {
+        if (selectedMushaf != null) {
+            selectedMushaf = null
+            refreshTick++
+        } else {
+            mainCategory = QuranMainCategory.HUB
+        }
     }
 
     fun openMushafAtMushafPage(type: QuranMushafType, mushafPage: Int) {
@@ -271,12 +300,102 @@ fun QuranScreen(
     }
     val resumeSurah = remember(prefs.quranLastPage) { QuranCatalog.surahForPage(prefs.quranLastPage) }
 
+    if (mainCategory == QuranMainCategory.HUB) {
+        ScreenBackground {
+            Column(modifier = Modifier.fillMaxSize()) {
+                BrandTitleHeader(
+                    title = "Kur'ân-ı Kerîm",
+                    showBack = true,
+                    onBack = onBack
+                )
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { mainCategory = QuranMainCategory.READ }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(c.gold.copy(alpha = 0.16f))
+                                        .border(1.dp, c.goldBorder, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.MenuBook, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Kur'ân Oku", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text("Mushaf seçenekleri, Sûreler, Cüzler ve Yer İmleri", color = c.textSecondary, fontSize = 12.5.sp)
+                                }
+                                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                            }
+                        }
+                    }
+                    item {
+                        GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQuranAudio) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(c.gold.copy(alpha = 0.16f))
+                                        .border(1.dp, c.goldBorder, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.Headphones, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Kur'ân Dinle", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text("244+ kârî ve 114 sûre sesli Kur'ân tilaveti", color = c.textSecondary, fontSize = 12.5.sp)
+                                }
+                                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                            }
+                        }
+                    }
+                    item {
+                        GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { mainCategory = QuranMainCategory.MEAL_TEFSIR }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(c.gold.copy(alpha = 0.16f))
+                                        .border(1.dp, c.goldBorder, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.Translate, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Meal & Tefsîr", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text("Türkçe Mushaf, Kelime Meali ve açıklamalı okuma", color = c.textSecondary, fontSize = 12.5.sp)
+                                }
+                                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    val activeMealOnly = mainCategory == QuranMainCategory.MEAL_TEFSIR
+
     ScreenBackground {
         Column(modifier = Modifier.fillMaxSize()) {
             BrandTitleHeader(
-                title = "Kur'an-ı Kerim",
+                title = if (activeMealOnly) "Meal & Tefsîr" else "Kur'ân Oku",
                 showBack = true,
-                onBack = onBack
+                onBack = { mainCategory = QuranMainCategory.HUB }
             )
 
             LazyColumn(
@@ -284,84 +403,6 @@ fun QuranScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // 1. Motivasyon & Okuma Takibi Kartı
-                item {
-                    val emeraldPastel = Color(0xFF10B981)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(emeraldPastel.copy(alpha = if (c.isDark) 0.16f else 0.14f))
-                            .border(1.2.dp, emeraldPastel.copy(alpha = 0.55f), RoundedCornerShape(18.dp))
-                            .padding(14.dp)
-                    ) {
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(CircleShape)
-                                        .background(emeraldPastel.copy(alpha = 0.22f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = emeraldPastel, modifier = Modifier.size(21.dp))
-                                }
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    val statusTitle = when {
-                                        daysSinceLastRead == 0 && prefs.quranStreakDays > 0 ->
-                                            "Maşallah! ${prefs.quranStreakDays} Günlük Kur'an Serisi"
-                                        daysSinceLastRead >= 2 ->
-                                            "$daysSinceLastRead Gündür Kur'an Okumadın"
-                                        daysSinceLastRead == 1 ->
-                                            "Dün Okudun • Bugün Serini Koru!"
-                                        else ->
-                                            "Günlük Kur'an Virdine Başla"
-                                    }
-                                    Text(statusTitle, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                                    Text(
-                                        text = when {
-                                            daysSinceLastRead == 0 -> "Bugünkü okuman kaydedildi. Allah Virdlerini Kabûl Eylesin."
-                                            daysSinceLastRead >= 2 -> "Günde birkaç ayet bile olsa kalbine şifa olur. Haydi devam edelim!"
-                                            else -> "Düzenli okuma takibi ve hatırlatmalar senin için açık."
-                                        },
-                                        color = c.textSecondary,
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Switch(
-                                        checked = prefs.quranReminderEnabled,
-                                        onCheckedChange = onToggleReminder,
-                                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = emeraldPastel)
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Motive Et & Uyar", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                }
-                                OutlinedButton(
-                                    onClick = {
-                                        onMarkReadToday()
-                                        Toast.makeText(context, "Bugünkü Kur'an okuman kaydedildi!", Toast.LENGTH_SHORT).show()
-                                    },
-                                    border = BorderStroke(1.dp, emeraldPastel),
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                                ) {
-                                    Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = emeraldPastel, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                    Text(if (daysSinceLastRead == 0) "Okundu ✓" else "Bugün Okudum", color = emeraldPastel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-                }
 
                 // 2. Kaldığım Yerden Devam Et Kartı
                 item {
@@ -1394,29 +1435,43 @@ private fun QuranReaderView(
                         }
                     )
                     .clipToBounds()
-                    .pointerInput(currentPageIdx) {
-                        var totalDrag = 0f
-                        detectHorizontalDragGestures(
-                            onDragStart = { totalDrag = 0f },
-                            onHorizontalDrag = { _, dragAmount ->
-                                if (scale <= 1.05f) totalDrag += dragAmount
-                            },
-                            onDragEnd = {
-                                if (scale <= 1.05f) {
-                                    if (totalDrag < -70f && totalPages > 0 && currentPageIdx < totalPages - 1) {
-                                        currentPageIdx++
-                                    } else if (totalDrag > 70f && currentPageIdx > 0) {
-                                        currentPageIdx--
+                    .pointerInput(currentPageIdx, totalPages) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            var dragX = 0f
+                            var isMultiTouch = false
+                            do {
+                                val event = awaitPointerEvent()
+                                val pressedCount = event.changes.count { it.pressed }
+                                if (pressedCount >= 2) {
+                                    isMultiTouch = true
+                                    val zoomChange = event.calculateZoom()
+                                    val panChange = event.calculatePan()
+                                    val newScale = (scale * zoomChange).coerceIn(1f, 4f)
+                                    scale = newScale
+                                    offset = if (newScale > 1.02f) offset + panChange else Offset.Zero
+                                    event.changes.forEach { it.consume() }
+                                } else if (pressedCount == 1 && !isMultiTouch) {
+                                    val ch = event.changes.first()
+                                    val dx = ch.position.x - ch.previousPosition.x
+                                    val dy = ch.position.y - ch.previousPosition.y
+                                    if (scale > 1.05f) {
+                                        offset += Offset(dx, dy)
+                                        ch.consume()
+                                    } else if (abs(dx) > abs(dy) && abs(dx) > 1f) {
+                                        dragX += dx
+                                        ch.consume()
                                     }
                                 }
+                            } while (event.changes.any { it.pressed })
+
+                            if (!isMultiTouch && scale <= 1.05f) {
+                                if (dragX < -65f && totalPages > 0 && currentPageIdx < totalPages - 1) {
+                                    currentPageIdx++
+                                } else if (dragX > 65f && currentPageIdx > 0) {
+                                    currentPageIdx--
+                                }
                             }
-                        )
-                    }
-                    .pointerInput(currentPageIdx) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            val newScale = (scale * zoom).coerceIn(1f, 4f)
-                            scale = newScale
-                            offset = if (newScale > 1f) offset + pan else Offset.Zero
                         }
                     }
                     .pointerInput(currentPageIdx) {

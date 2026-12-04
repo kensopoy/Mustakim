@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "0.05",
+  "versionCode": 6,
+  "versionName": "0.06",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "notes": "Müstakim v0.05: Yeni mavi Müstakim ikonu, tam Kur'an Dinle (244+ kâri), yerleşik Sohbetler (@tevhidsunnet RSS + tam ekran oynatıcı), arka planda Mushaf indirme, parmakla sayfa çevirme, yatay widget dijital sayaç, eşit Diğer kutuları, lacivert tonlar ve tüm v0.05 iyileştirmeleri."
+  "releaseNotes": "v0.06: Kur'an-i Kerim 3 kategori hub, Sohbetler canli sekmeler ve oynatici duzeltmesi, responsive vakit cizelgesi ve PDF filigrani, Zikir ve Dualar ekrani, widget ve bildirim hizalama iyilestirmeleri."
 }

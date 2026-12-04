@@ -1,6 +1,7 @@
 package com.haydinamaza.app.ui.screens
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.media.AudioAttributes
@@ -89,10 +90,20 @@ fun ZikirScreen(
     val c = LocalHaydiColors.current
     val context = LocalContext.current
     var innerTab by remember { mutableStateOf(ZikirInnerTab.CATEGORIES) }
+    var showZikirVeDualar by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf<ZikirCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
-    var onlySelectedFilter by remember { mutableStateOf(false) }
     var showAllVirtuesDialog by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = selectedCategory != null || showZikirVeDualar) {
+        onStopZikirAudio()
+        if (selectedCategory != null) {
+            selectedCategory = null
+        } else {
+            showZikirVeDualar = false
+            searchQuery = ""
+        }
+    }
 
     DisposableEffect(prefs.zikirKeepScreenOn) {
         val window = (context as? Activity)?.window
@@ -163,15 +174,22 @@ fun ZikirScreen(
     ScreenBackground {
         Column(modifier = Modifier.fillMaxSize()) {
             BrandTitleHeader(
-                title = selectedCategory?.title ?: "Zikirler",
-                showBack = showBack || selectedCategory != null,
+                title = selectedCategory?.title ?: if (showZikirVeDualar) "Zikir ve Dualar" else "Zikirler",
+                showBack = showBack || selectedCategory != null || showZikirVeDualar,
                 onBack = {
                     onStopZikirAudio()
-                    if (selectedCategory != null) selectedCategory = null else onBack()
+                    when {
+                        selectedCategory != null -> selectedCategory = null
+                        showZikirVeDualar -> {
+                            showZikirVeDualar = false
+                            searchQuery = ""
+                        }
+                        else -> onBack()
+                    }
                 }
             )
 
-            if (selectedCategory == null) {
+            if (selectedCategory == null && !showZikirVeDualar) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -212,28 +230,30 @@ fun ZikirScreen(
                     CategoryItemsView(
                         category = selectedCategory!!,
                         prefs = prefs,
-                        onlySelectedFilter = onlySelectedFilter,
+                        onlySelectedFilter = false,
                         zikirPlayback = zikirPlayback,
                         onPlayZikirAudio = onPlayZikirAudio,
                         onUpdateCount = onUpdateCount,
                         onToggleSelectedZikir = onToggleSelectedZikir
                     )
+                } else if (showZikirVeDualar) {
+                    ZikirVeDualarListView(
+                        prefs = prefs,
+                        searchQuery = searchQuery,
+                        onSearchChange = { searchQuery = it },
+                        zikirPlayback = zikirPlayback,
+                        onSelectCategory = { selectedCategory = it },
+                        onToggleSelectedCategory = onToggleSelectedCategory,
+                        onToggleSelectedZikir = onToggleSelectedZikir,
+                        onPlayZikirAudio = onPlayZikirAudio,
+                        onUpdateCount = onUpdateCount
+                    )
                 } else {
                     when (innerTab) {
-                        ZikirInnerTab.CATEGORIES -> CategoriesListView(
-                            prefs = prefs,
-                            searchQuery = searchQuery,
-                            onSearchChange = { searchQuery = it },
-                            onlySelectedFilter = onlySelectedFilter,
-                            onToggleOnlySelected = { onlySelectedFilter = !onlySelectedFilter },
-                            zikirPlayback = zikirPlayback,
-                            onSelectCategory = { selectedCategory = it },
-                            onOpenVirtueSettings = onOpenVirtueSettings,
+                        ZikirInnerTab.CATEGORIES -> ZikirHomeOverview(
+                            categoryCount = ZikirCatalog.categories.size,
                             onOpenAllVirtues = { showAllVirtuesDialog = true },
-                            onToggleSelectedCategory = onToggleSelectedCategory,
-                            onToggleSelectedZikir = onToggleSelectedZikir,
-                            onPlayZikirAudio = onPlayZikirAudio,
-                            onUpdateCount = onUpdateCount
+                            onOpenZikirVeDualar = { showZikirVeDualar = true }
                         )
                         ZikirInnerTab.MANUAL -> ManualCounterView(
                             prefs = prefs,
@@ -264,60 +284,16 @@ private fun normalizeSearchTr(input: String): String {
 }
 
 @Composable
-private fun CategoriesListView(
-    prefs: AppPreferences,
-    searchQuery: String,
-    onSearchChange: (String) -> Unit,
-    onlySelectedFilter: Boolean,
-    onToggleOnlySelected: () -> Unit,
-    zikirPlayback: ZikirPlaybackState,
-    onSelectCategory: (ZikirCategory) -> Unit,
-    onOpenVirtueSettings: () -> Unit,
-    onOpenAllVirtues: () -> Unit = {},
-    onToggleSelectedCategory: (List<String>, Boolean) -> Unit,
-    onToggleSelectedZikir: (String) -> Unit,
-    onPlayZikirAudio: (ZikirItem, ZikirListenLanguage, Int) -> Unit,
-    onUpdateCount: (String, Int) -> Unit
+private fun ZikirHomeOverview(
+    categoryCount: Int,
+    onOpenAllVirtues: () -> Unit,
+    onOpenZikirVeDualar: () -> Unit
 ) {
     val c = LocalHaydiColors.current
-    val normQ = remember(searchQuery) { normalizeSearchTr(searchQuery.trim()) }
-
-    val baseCategories = remember(onlySelectedFilter, prefs.selectedZikirIds) {
-        if (!onlySelectedFilter) ZikirCatalog.categories
-        else ZikirCatalog.categories.filter { cat -> cat.items.any { it.id in prefs.selectedZikirIds } }
-    }
-
-    val filteredCategories = remember(baseCategories, normQ) {
-        if (normQ.isEmpty()) baseCategories
-        else baseCategories.filter { cat ->
-            normalizeSearchTr(cat.title).contains(normQ) ||
-                cat.items.any {
-                    normalizeSearchTr(it.title).contains(normQ) ||
-                        normalizeSearchTr(it.transliteration).contains(normQ) ||
-                        normalizeSearchTr(it.turkishMeaning).contains(normQ)
-                }
-        }
-    }
-
-    val matchingItems = remember(baseCategories, normQ, onlySelectedFilter, prefs.selectedZikirIds) {
-        if (normQ.isEmpty()) emptyList()
-        else baseCategories.flatMap { cat ->
-            cat.items.filter { item ->
-                (!onlySelectedFilter || item.id in prefs.selectedZikirIds) &&
-                    (normalizeSearchTr(cat.title).contains(normQ) ||
-                        normalizeSearchTr(item.title).contains(normQ) ||
-                        normalizeSearchTr(item.transliteration).contains(normQ) ||
-                        normalizeSearchTr(item.turkishMeaning).contains(normQ))
-            }
-        }
-    }
-
-    var categoriesExpanded by remember { mutableStateOf(false) }
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
             GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenAllVirtues) {
@@ -333,22 +309,66 @@ private fun CategoriesListView(
             }
         }
         item {
-            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { categoriesExpanded = !categoriesExpanded }) {
+            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenZikirVeDualar) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Category, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Zikir Kategorileri (${filteredCategories.size})", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text(if (categoriesExpanded) "Kapatmak için dokunun" else "Tüm zikir başlıklarını açmak için dokunun", color = c.textSecondary, fontSize = 12.sp)
+                        Text("Zikir ve Dualar ($categoryCount)", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Tüm zikir ve dua kategorilerini açmak için dokunun", color = c.textSecondary, fontSize = 12.sp)
                     }
-                    Icon(
-                        imageVector = if (categoriesExpanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = c.gold
-                    )
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ZikirVeDualarListView(
+    prefs: AppPreferences,
+    searchQuery: String,
+    onSearchChange: (String) -> Unit,
+    zikirPlayback: ZikirPlaybackState,
+    onSelectCategory: (ZikirCategory) -> Unit,
+    onToggleSelectedCategory: (List<String>, Boolean) -> Unit,
+    onToggleSelectedZikir: (String) -> Unit,
+    onPlayZikirAudio: (ZikirItem, ZikirListenLanguage, Int) -> Unit,
+    onUpdateCount: (String, Int) -> Unit
+) {
+    val c = LocalHaydiColors.current
+    val normQ = remember(searchQuery) { normalizeSearchTr(searchQuery.trim()) }
+    val baseCategories = ZikirCatalog.categories
+
+    val filteredCategories = remember(normQ) {
+        if (normQ.isEmpty()) baseCategories
+        else baseCategories.filter { cat ->
+            normalizeSearchTr(cat.title).contains(normQ) ||
+                cat.items.any {
+                    normalizeSearchTr(it.title).contains(normQ) ||
+                        normalizeSearchTr(it.transliteration).contains(normQ) ||
+                        normalizeSearchTr(it.turkishMeaning).contains(normQ)
+                }
+        }
+    }
+
+    val matchingItems = remember(normQ) {
+        if (normQ.isEmpty()) emptyList()
+        else baseCategories.flatMap { cat ->
+            cat.items.filter { item ->
+                normalizeSearchTr(cat.title).contains(normQ) ||
+                    normalizeSearchTr(item.title).contains(normQ) ||
+                    normalizeSearchTr(item.transliteration).contains(normQ) ||
+                    normalizeSearchTr(item.turkishMeaning).contains(normQ)
+            }
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
         item {
             OutlinedTextField(
                 value = searchQuery,
@@ -374,46 +394,15 @@ private fun CategoriesListView(
                     unfocusedContainerColor = c.cardBg
                 )
             )
-            Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (onlySelectedFilter) c.gold else c.cardBg)
-                        .border(1.dp, if (onlySelectedFilter) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
-                        .clickable { onToggleOnlySelected() }
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (onlySelectedFilter) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
-                        contentDescription = null,
-                        tint = if (onlySelectedFilter) c.onGold else c.gold,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = "Sadece Seçtiklerim (${prefs.selectedZikirIds.size})",
-                        color = if (onlySelectedFilter) c.onGold else c.textPrimary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Text("${filteredCategories.size} Kategori", color = c.textSecondary, fontSize = 12.sp)
-            }
+            Spacer(Modifier.height(4.dp))
+            Text("${filteredCategories.size} Kategori", color = c.textSecondary, fontSize = 12.sp)
         }
 
         if (filteredCategories.isEmpty()) {
             item {
                 GoldCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = if (onlySelectedFilter && prefs.selectedZikirIds.isEmpty())
-                            "Henüz zikir seçmediniz. Kategorilerin veya zikirlerin yanındaki kutucuğu işaretleyerek kendi listenizi oluşturabilirsiniz."
-                        else "Aramanızla eşleşen kategori veya zikir bulunamadı.",
+                        text = "Aramanızla eşleşen kategori veya zikir bulunamadı.",
                         color = c.textSecondary,
                         fontSize = 13.sp
                     )
@@ -421,7 +410,7 @@ private fun CategoriesListView(
             }
         }
 
-        items(if (categoriesExpanded || normQ.isNotEmpty()) filteredCategories else emptyList(), key = { it.id }) { cat ->
+        items(filteredCategories, key = { it.id }) { cat ->
             val done = cat.items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount }
             val allChecked = cat.items.isNotEmpty() && cat.items.all { it.id in prefs.selectedZikirIds }
             GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectCategory(cat) }) {

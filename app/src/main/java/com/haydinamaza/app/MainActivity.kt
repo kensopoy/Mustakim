@@ -791,6 +791,7 @@ private fun HaydiNamazaRoot(
                     initialOpenMushaf = pendingOpenMushaf,
                     onConsumedInitialOpen = { pendingOpenMushaf = null },
                     onStartBackgroundDownload = onStartMushafDownload,
+                    onOpenQuranAudio = { navController.navigate(Routes.QURAN_AUDIO_TEST) },
                     onBack = { goBack() },
                     onSaveProgress = { mushafType, page -> scope.launch { vm.prefsRepo.setQuranProgress(mushafType, page) } },
                     onMarkReadToday = { scope.launch { vm.prefsRepo.markQuranReadToday() } },

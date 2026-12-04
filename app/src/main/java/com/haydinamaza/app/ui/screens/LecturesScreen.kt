@@ -6,10 +6,12 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.view.View
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.FrameLayout
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,8 +68,15 @@ data class LecturePlaylistItem(
     val title: String
 )
 
+private enum class LectureTab {
+    VIDEOS,
+    SHORTS,
+    PLAYLISTS
+}
+
 object TevhidLectureFeedStore {
     private const val CHANNEL_HANDLE_URL = "https://www.youtube.com/@tevhidsunnet"
+    private const val CHANNEL_SHORTS_URL = "https://www.youtube.com/@tevhidsunnet/shorts"
     private const val PLAYLISTS_URL = "https://www.youtube.com/@tevhidsunnet/playlists"
     private const val PREFS_NAME = "tevhid_lectures_cache"
     private const val KEY_VIDEOS_JSON = "videos_json"
@@ -75,7 +85,11 @@ object TevhidLectureFeedStore {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             connectTimeout = 12000
             readTimeout = 15000
-            setRequestProperty("User-Agent", "Mozilla/5.0 (Android) MustakimApp/1.0")
+            setRequestProperty(
+                "User-Agent",
+                "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
+            )
+            setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9,en-US;q=0.8")
         }
         return try {
             if (conn.responseCode in 200..299) {
@@ -86,7 +100,10 @@ object TevhidLectureFeedStore {
         }
     }
 
-    suspend fun fetchChannelAndPlaylists(context: Context, playlistId: String? = null): Pair<List<LectureVideoItem>, List<LecturePlaylistItem>> = withContext(Dispatchers.IO) {
+    suspend fun fetchChannelAndPlaylists(
+        context: Context,
+        playlistId: String? = null
+    ): Pair<List<LectureVideoItem>, List<LecturePlaylistItem>> = withContext(Dispatchers.IO) {
         runCatching {
             val sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             var channelId = sp.getString("channel_id", "") ?: ""
@@ -102,9 +119,9 @@ object TevhidLectureFeedStore {
             runCatching {
                 val pHtml = httpGet(PLAYLISTS_URL)
                 val pRegex = Regex(""""playlistId"\s*:\s*"(PL[a-zA-Z0-9_-]+)"[^}]*"title"\s*:\s*\{\s*"simpleText"\s*:\s*"([^"]+)"""")
-                pRegex.findAll(pHtml).take(12).forEach { m ->
+                pRegex.findAll(pHtml).take(20).forEach { m ->
                     val pid = m.groupValues[1]
-                    val ptitle = m.groupValues[2]
+                    val ptitle = decodeUnicodeEscapes(m.groupValues[2])
                     if (playlists.none { it.playlistId == pid }) {
                         playlists.add(LecturePlaylistItem(pid, ptitle))
                     }
@@ -133,6 +150,56 @@ object TevhidLectureFeedStore {
         }.getOrElse {
             getCachedVideos(context) to emptyList()
         }
+    }
+
+    suspend fun fetchShorts(): List<LectureVideoItem> = withContext(Dispatchers.IO) {
+        runCatching {
+            val html = httpGet(CHANNEL_SHORTS_URL)
+            val result = mutableListOf<LectureVideoItem>()
+            val seen = HashSet<String>()
+
+            // Pattern 1: overlayMetadata / headline text near videoId in shortsLockupViewModel
+            val shortsRegex = Regex(""""videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"[^}]{0,500}?"(?:accessibilityText|simpleText|content)"\s*:\s*"([^"]{3,160})"""")
+            shortsRegex.findAll(html).forEach { m ->
+                val vid = m.groupValues[1]
+                val rawTitle = decodeUnicodeEscapes(m.groupValues[2])
+                if (seen.add(vid)) {
+                    result.add(
+                        LectureVideoItem(
+                            videoId = vid,
+                            title = rawTitle.ifBlank { "Tevhid ve Sünnet Short" },
+                            published = "Shorts",
+                            thumbnailUrl = "https://i.ytimg.com/vi/$vid/hqdefault.jpg"
+                        )
+                    )
+                }
+            }
+
+            // Fallback pattern: /shorts/<id>
+            if (result.isEmpty()) {
+                Regex("""/shorts/([a-zA-Z0-9_-]{11})""").findAll(html).forEach { m ->
+                    val vid = m.groupValues[1]
+                    if (seen.add(vid)) {
+                        result.add(
+                            LectureVideoItem(
+                                videoId = vid,
+                                title = "Tevhid ve Sünnet Short",
+                                published = "Shorts",
+                                thumbnailUrl = "https://i.ytimg.com/vi/$vid/hqdefault.jpg"
+                            )
+                        )
+                    }
+                }
+            }
+            result.take(20)
+        }.getOrDefault(emptyList())
+    }
+
+    private fun decodeUnicodeEscapes(input: String): String {
+        return input
+            .replace("\\u0026", "&")
+            .replace("\\\"", "\"")
+            .replace("\\n", " ")
     }
 
     fun getCachedVideos(context: Context): List<LectureVideoItem> = runCatching {
@@ -228,7 +295,9 @@ fun LecturesScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    var activeTab by remember { mutableStateOf(LectureTab.VIDEOS) }
     var videos by remember { mutableStateOf(TevhidLectureFeedStore.getCachedVideos(context)) }
+    var shorts by remember { mutableStateOf<List<LectureVideoItem>>(emptyList()) }
     var playlists by remember { mutableStateOf<List<LecturePlaylistItem>>(emptyList()) }
     var selectedPlaylistId by remember { mutableStateOf<String?>(null) }
     var isLoading by remember { mutableStateOf(videos.isEmpty()) }
@@ -236,9 +305,32 @@ fun LecturesScreen(
     var activeVideo by remember { mutableStateOf<LectureVideoItem?>(null) }
     var customFullscreenView by remember { mutableStateOf<View?>(null) }
 
-    LaunchedEffect(selectedPlaylistId) {
+    fun loadTab(tab: LectureTab, playlistId: String? = selectedPlaylistId) {
+        scope.launch {
+            isLoading = true
+            when (tab) {
+                LectureTab.VIDEOS -> {
+                    val (vids, pls) = TevhidLectureFeedStore.fetchChannelAndPlaylists(context, null)
+                    if (vids.isNotEmpty()) videos = vids
+                    if (pls.isNotEmpty()) playlists = pls
+                }
+                LectureTab.SHORTS -> {
+                    val sh = TevhidLectureFeedStore.fetchShorts()
+                    if (sh.isNotEmpty()) shorts = sh
+                }
+                LectureTab.PLAYLISTS -> {
+                    val (vids, pls) = TevhidLectureFeedStore.fetchChannelAndPlaylists(context, playlistId)
+                    if (pls.isNotEmpty()) playlists = pls
+                    if (playlistId != null && vids.isNotEmpty()) videos = vids
+                }
+            }
+            isLoading = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
         isLoading = true
-        val (vids, pls) = TevhidLectureFeedStore.fetchChannelAndPlaylists(context, selectedPlaylistId)
+        val (vids, pls) = TevhidLectureFeedStore.fetchChannelAndPlaylists(context, null)
         if (vids.isNotEmpty()) videos = vids
         if (pls.isNotEmpty()) playlists = pls
         if (!initialVideoId.isNullOrBlank() && activeVideo == null) {
@@ -272,13 +364,7 @@ fun LecturesScreen(
 
             if (activeVideo != null) {
                 val v = activeVideo!!
-                val embedHtml = """
-                    <!DOCTYPE html><html><body style="margin:0;background:#000;">
-                    <iframe width="100%" height="100%" style="position:fixed;inset:0;width:100%;height:100%;border:0;"
-                    src="https://www.youtube.com/embed/${v.videoId}?autoplay=1&rel=0&modestbranding=1&fs=1"
-                    allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
-                    </body></html>
-                """.trimIndent()
+                val embedUrl = "https://www.youtube.com/embed/${v.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&fs=1"
 
                 Column(modifier = Modifier.fillMaxSize()) {
                     Box(
@@ -290,9 +376,14 @@ fun LecturesScreen(
                         AndroidView(
                             factory = { ctx ->
                                 WebView(ctx).apply {
+                                    CookieManager.getInstance().setAcceptCookie(true)
+                                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                                     settings.javaScriptEnabled = true
                                     settings.domStorageEnabled = true
                                     settings.mediaPlaybackRequiresUserGesture = false
+                                    settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                                    settings.userAgentString =
+                                        "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36"
                                     webViewClient = WebViewClient()
                                     webChromeClient = object : WebChromeClient() {
                                         override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
@@ -302,13 +393,14 @@ fun LecturesScreen(
                                             customFullscreenView = null
                                         }
                                     }
-                                    loadDataWithBaseURL("https://www.youtube.com", embedHtml, "text/html", "utf-8", null)
+                                    tag = v.videoId
+                                    loadUrl(embedUrl, mapOf("Referer" to "https://www.youtube.com/"))
                                 }
                             },
                             update = { wv ->
                                 if (wv.tag != v.videoId) {
                                     wv.tag = v.videoId
-                                    wv.loadDataWithBaseURL("https://www.youtube.com", embedHtml, "text/html", "utf-8", null)
+                                    wv.loadUrl(embedUrl, mapOf("Referer" to "https://www.youtube.com/"))
                                 }
                             },
                             modifier = Modifier.fillMaxSize()
@@ -359,7 +451,7 @@ fun LecturesScreen(
                         item {
                             Text("Sıradaki Dersler", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                         }
-                        items(videos.filter { it.videoId != v.videoId }.take(15), key = { it.videoId }) { item ->
+                        items(videos.filter { it.videoId != v.videoId }.take(10), key = { it.videoId }) { item ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -385,7 +477,75 @@ fun LecturesScreen(
                 }
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    // 4 Anlık Buton: VİDEOLAR | SHORTS | OYNATMA LİSTESİ | RASGELE VİDEO GÖSTER
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            LectureActionPill(
+                                label = "VİDEOLAR",
+                                active = activeTab == LectureTab.VIDEOS,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                activeTab = LectureTab.VIDEOS
+                                selectedPlaylistId = null
+                                loadTab(LectureTab.VIDEOS, null)
+                            }
+                            LectureActionPill(
+                                label = "SHORTS",
+                                active = activeTab == LectureTab.SHORTS,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                activeTab = LectureTab.SHORTS
+                                loadTab(LectureTab.SHORTS)
+                            }
+                            LectureActionPill(
+                                label = "OYNATMA LİSTESİ",
+                                active = activeTab == LectureTab.PLAYLISTS,
+                                modifier = Modifier.weight(1.25f)
+                            ) {
+                                activeTab = LectureTab.PLAYLISTS
+                                loadTab(LectureTab.PLAYLISTS, selectedPlaylistId)
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(c.gold.copy(alpha = 0.16f))
+                                .border(1.1.dp, c.gold, RoundedCornerShape(12.dp))
+                                .clickable {
+                                    scope.launch {
+                                        isLoading = true
+                                        val (vids, _) = TevhidLectureFeedStore.fetchChannelAndPlaylists(context, null)
+                                        val pool = if (vids.isNotEmpty()) vids else videos
+                                        isLoading = false
+                                        if (pool.isNotEmpty()) {
+                                            videos = pool
+                                            activeVideo = pool.random()
+                                        } else {
+                                            Toast.makeText(context, "Kanal videoları yüklenemedi.", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                }
+                                .padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.Shuffle, contentDescription = null, tint = c.gold, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text("RASGELE VİDEO GÖSTER", color = c.gold, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp)
+                            }
+                        }
+                    }
+
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
@@ -394,36 +554,18 @@ fun LecturesScreen(
                             placeholder = { Text("Ders veya konu ara...", color = c.textSecondary, fontSize = 13.sp) },
                             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.gold) },
                             trailingIcon = {
-                                IconButton(onClick = {
-                                    scope.launch {
-                                        isLoading = true
-                                        val (vids, pls) = TevhidLectureFeedStore.fetchChannelAndPlaylists(context, selectedPlaylistId)
-                                        if (vids.isNotEmpty()) videos = vids
-                                        if (pls.isNotEmpty()) playlists = pls
-                                        isLoading = false
-                                    }
-                                }) {
+                                IconButton(onClick = { loadTab(activeTab, selectedPlaylistId) }) {
                                     Icon(Icons.Filled.Refresh, contentDescription = "Yenile", tint = c.gold)
                                 }
                             },
                             shape = RoundedCornerShape(14.dp)
                         )
-                        if (playlists.isNotEmpty()) {
+                        if (activeTab == LectureTab.PLAYLISTS && playlists.isNotEmpty()) {
                             Spacer(Modifier.height(6.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(if (selectedPlaylistId == null) c.gold else c.cardBg)
-                                        .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
-                                        .clickable { selectedPlaylistId = null }
-                                        .padding(horizontal = 10.dp, vertical = 5.dp)
-                                ) {
-                                    Text("Tümü", color = if (selectedPlaylistId == null) c.onGold else c.textPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                                }
                                 playlists.forEach { pl ->
                                     val act = selectedPlaylistId == pl.playlistId
                                     Box(
@@ -431,8 +573,11 @@ fun LecturesScreen(
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(if (act) c.gold else c.cardBg)
                                             .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
-                                            .clickable { selectedPlaylistId = pl.playlistId }
-                                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                                            .clickable {
+                                                selectedPlaylistId = pl.playlistId
+                                                loadTab(LectureTab.PLAYLISTS, pl.playlistId)
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 6.dp)
                                     ) {
                                         Text(pl.title, color = if (act) c.onGold else c.textPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                     }
@@ -441,32 +586,56 @@ fun LecturesScreen(
                         }
                     }
 
-                    if (isLoading && videos.isEmpty()) {
+                    if (isLoading && (if (activeTab == LectureTab.SHORTS) shorts.isEmpty() else videos.isEmpty())) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(color = c.gold)
                         }
                     } else {
-                        val filtered = remember(videos, query) {
+                        val sourceList = when (activeTab) {
+                            LectureTab.VIDEOS -> videos.take(10)
+                            LectureTab.SHORTS -> shorts
+                            LectureTab.PLAYLISTS -> videos
+                        }
+                        val filtered = remember(sourceList, query) {
                             val q = query.trim().lowercase(java.util.Locale("tr", "TR"))
-                            if (q.isEmpty()) videos else videos.filter { it.title.lowercase(java.util.Locale("tr", "TR")).contains(q) }
+                            if (q.isEmpty()) sourceList else sourceList.filter { it.title.lowercase(java.util.Locale("tr", "TR")).contains(q) }
                         }
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            items(filtered, key = { it.videoId }) { item ->
-                                GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { activeVideo = item }) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        RemoteThumbImage(
-                                            url = item.thumbnailUrl,
-                                            modifier = Modifier.width(126.dp).height(72.dp).clip(RoundedCornerShape(10.dp))
-                                        )
-                                        Spacer(Modifier.width(12.dp))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(item.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                            Spacer(Modifier.height(4.dp))
-                                            Text("Tevhid ve Sünnet • ${item.published}", color = c.gold, fontSize = 11.5.sp)
+                            if (activeTab == LectureTab.PLAYLISTS && selectedPlaylistId == null && playlists.isNotEmpty()) {
+                                items(playlists, key = { it.playlistId }) { pl ->
+                                    GoldCard(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        onClick = {
+                                            selectedPlaylistId = pl.playlistId
+                                            loadTab(LectureTab.PLAYLISTS, pl.playlistId)
+                                        }
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Filled.PlaylistPlay, contentDescription = null, tint = c.gold, modifier = Modifier.size(26.dp))
+                                            Spacer(Modifier.width(10.dp))
+                                            Text(pl.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                                        }
+                                    }
+                                }
+                            } else {
+                                items(filtered, key = { "${activeTab.name}_${it.videoId}" }) { item ->
+                                    GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { activeVideo = item }) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            RemoteThumbImage(
+                                                url = item.thumbnailUrl,
+                                                modifier = Modifier.width(126.dp).height(72.dp).clip(RoundedCornerShape(10.dp))
+                                            )
+                                            Spacer(Modifier.width(12.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(item.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                Spacer(Modifier.height(4.dp))
+                                                Text("Tevhid ve Sünnet • ${item.published}", color = c.gold, fontSize = 11.5.sp)
+                                            }
                                         }
                                     }
                                 }
@@ -476,5 +645,34 @@ fun LecturesScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LectureActionPill(
+    label: String,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val c = LocalHaydiColors.current
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (active) c.gold else c.cardBg)
+            .border(1.dp, if (active) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (active) c.onGold else c.textPrimary,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

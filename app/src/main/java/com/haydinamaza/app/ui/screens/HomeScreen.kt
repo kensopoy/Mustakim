@@ -71,7 +71,12 @@ fun HomeScreen(
     val context = LocalContext.current
     var showCityPicker by remember { mutableStateOf(false) }
     var showFridayDialog by remember { mutableStateOf(false) }
-    val isFriday = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY }
+    val isFriday = remember(state.todayTimes.aksam.timestampMillis) {
+        val nowMs = System.currentTimeMillis()
+        val dow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+        (dow == Calendar.THURSDAY && nowMs >= state.todayTimes.aksam.timestampMillis) ||
+            (dow == Calendar.FRIDAY && nowMs < state.todayTimes.aksam.timestampMillis)
+    }
 
     if (showFridayDialog) {
         FridaySunnahDialog(onDismiss = { showFridayDialog = false })
@@ -457,10 +462,11 @@ fun HomeScreen(
 
             // 6. Kısayollar: Kıble | Kadınlar İçin | Zikirmatik | Dini Takvim
             val shortcutItems = buildList {
-                if (AppSection.QURAN.key in prefs.enabledSections) add(Triple(R.drawable.ic_islamic_book, "Kur'an", onOpenQuran))
+                if (AppSection.QURAN.key in prefs.enabledSections) add(Triple(R.drawable.ic_islamic_book, "Kur'ân-ı Kerîm", onOpenQuran))
                 if (AppSection.QIBLA.key in prefs.enabledSections) add(Triple(R.drawable.ic_salah_qibla, "Kıble", onOpenQibla))
                 if (AppSection.WOMEN.key in prefs.enabledSections) add(Triple(R.drawable.ic_salah_dua_book, "Kadınlar İçin", onOpenWomen))
                 if (AppSection.ZIKIR.key in prefs.enabledSections) add(Triple(R.drawable.ic_salah_tasbih, "Zikirmatik", onOpenZikirmatik))
+                if (AppSection.LIBRARY.key in prefs.enabledSections) add(Triple(R.drawable.ic_salah_dua_book, "Kitaplık", onOpenLibrary))
                 if (AppSection.CALENDAR.key in prefs.enabledSections) add(Triple(R.drawable.ic_salah_calendar, "Dini Takvim", onOpenCalendar))
             }
             if (shortcutItems.isNotEmpty()) {

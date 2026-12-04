@@ -153,56 +153,10 @@ fun MoreScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            val tiles = buildList {
-                if (AppSection.QURAN.key in enabledSections) {
-                    add(
-                        GridTileItem(
-                            "Kur'an-ı Kerim",
-                            icon = Icons.Filled.MenuBook,
-                            showNewBadge = "quran" !in seenNewBadges,
-                            pastelTint = Color(0xFF1E3A5F)
-                        ) {
-                            onMarkBadgeSeen("quran")
-                            onOpenQuran()
-                        }
-                    )
-                }
-                add(
-                    GridTileItem(
-                        "Kur'an Dinle",
-                        icon = Icons.Filled.Headphones,
-                        showNewBadge = "quran_audio" !in seenNewBadges,
-                        pastelTint = Color(0xFF1B436B)
-                    ) {
-                        onMarkBadgeSeen("quran_audio")
-                        onOpenQuranAudioTest()
-                    }
-                )
-                if (AppSection.QIBLA.key in enabledSections) {
-                    add(GridTileItem("Kıble Bulma", iconRes = R.drawable.ic_salah_qibla, pastelTint = Color(0xFF16324F), onClick = onOpenQibla))
-                }
-                if (AppSection.LIBRARY.key in enabledSections) {
-                    add(
-                        GridTileItem(
-                            "Kitaplık",
-                            iconRes = R.drawable.ic_salah_dua_book,
-                            showNewBadge = "library" !in seenNewBadges,
-                            pastelTint = Color(0xFF233B5D)
-                        ) {
-                            onMarkBadgeSeen("library")
-                            onOpenLibrary()
-                        }
-                    )
-                }
-                if (AppSection.WOMEN.key in enabledSections) {
-                    add(GridTileItem("Kadınlar İçin", icon = Icons.Filled.MenuBook, pastelTint = Color(0xFF273859), onClick = onOpenWomen))
-                }
-                if (AppSection.CALENDAR.key in enabledSections) {
-                    add(GridTileItem("Dini Takvim", iconRes = R.drawable.ic_salah_calendar, pastelTint = Color(0xFF1D3557), onClick = onOpenCalendar))
-                }
-                add(GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = Color(0xFF1E293B), onClick = onOpenSettings))
-                add(GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = Color(0xFF193252), onClick = onOpenHelp))
-            }
+            val tiles = listOf(
+                GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = Color(0xFF1E293B), onClick = onOpenSettings),
+                GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = Color(0xFF193252), onClick = onOpenHelp)
+            )
 
             TwoColumnIconGrid(
                 items = tiles,
@@ -860,7 +814,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v0.05)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Müstakim (v0.06)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }
