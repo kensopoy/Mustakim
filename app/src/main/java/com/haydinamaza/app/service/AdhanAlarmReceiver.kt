@@ -39,7 +39,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val remMin = intent.getIntExtra(AdhanScheduler.EXTRA_REMINDER_MINUTES, 10)
         val isSunrise = intent.getBooleanExtra(AdhanScheduler.EXTRA_IS_SUNRISE, false)
         val triggerAtMs = intent.getLongExtra(AdhanScheduler.EXTRA_TRIGGER_AT_MS, 0L)
-        val isDelayed = triggerAtMs > 0L && (System.currentTimeMillis() - triggerAtMs) > 4 * 60_000L
+        val isDelayed = triggerAtMs <= 0L || (System.currentTimeMillis() - triggerAtMs) > 2 * 60_000L
 
         val (channelId, title, text) = when {
             isSunrise -> Triple(AdhanScheduler.CHANNEL_REMINDER, "Güneş Doğuşu Hatırlatması", "Güneş doğuşu vakti girdi.")
@@ -58,6 +58,13 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
             val contentPi = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val promptIntent = Intent(context, PrayerSilentPromptActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("prayer_name", prayerName)
+                putExtra("is_reminder", isReminder)
+                putExtra("rem_min", remMin)
+            }
+            val fullScreenPi = PendingIntent.getActivity(context, notifId and 0x7FFF, promptIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_notification_mosque)
                 .setContentTitle(title)
@@ -66,8 +73,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setAutoCancel(true)
-                .setSilent(true)
                 .setContentIntent(contentPi)
+                .setFullScreenIntent(fullScreenPi, true)
                 .setDeleteIntent(silencePi)
                 .addAction(android.R.drawable.ic_lock_silent_mode, "Sustur", silencePi)
 

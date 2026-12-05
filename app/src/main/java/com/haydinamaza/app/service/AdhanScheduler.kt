@@ -34,8 +34,8 @@ import java.util.Calendar
 
 object AdhanScheduler {
 
-    const val CHANNEL_ADHAN = "haydi_namaza_vakit_v3"
-    const val CHANNEL_REMINDER = "haydi_namaza_reminder_v3"
+    const val CHANNEL_ADHAN = "haydi_namaza_vakit_v4"
+    const val CHANNEL_REMINDER = "haydi_namaza_reminder_v4"
     const val CHANNEL_ZIKIR = "haydi_namaza_zikir_v3"
     const val CHANNEL_ONGOING = "haydi_namaza_ongoing_v1"
 
@@ -63,6 +63,7 @@ object AdhanScheduler {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Namaz vakti girdiğinde yüksek öncelikli kilit ekranı bildirimi"
+                setSound(null, null)
                 enableVibration(true)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
@@ -72,6 +73,7 @@ object AdhanScheduler {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Namaz vakti öncesi ve güneş doğuşu hatırlatmaları"
+                setSound(null, null)
                 enableVibration(true)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }

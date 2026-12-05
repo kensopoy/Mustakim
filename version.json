@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "0.11",
+  "versionCode": 12,
+  "versionName": "0.12",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.11: Ders İzle siyah ekran ve Hata 153 çözümü (androidyoutubeplayer 13.0.0, otomatik Referer/origin, yaşam döngüsü temizliği ve YouTube'da Aç yedeği)."
+  "releaseNotes": "v0.12: Vakit girdikten sonra gecikmeli (2 dk+) kendiliğinden ezan çalma engellendi; bildirim ve kilit/uyarı penceresi (fullScreenIntent) görünmeme sorunu giderildi."
 }
