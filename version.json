@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "0.10",
+  "versionCode": 11,
+  "versionName": "0.11",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.10: Ders İzle YouTube oynatıcı Hata 153 düzeltmesi (youtube-nocookie.com origin, oynatıcı durum/hata logları ve YouTube/tarayıcı harici açma yedeği)."
+  "releaseNotes": "v0.11: Ders İzle siyah ekran ve Hata 153 çözümü (androidyoutubeplayer 13.0.0, otomatik Referer/origin, yaşam döngüsü temizliği ve YouTube'da Aç yedeği)."
 }

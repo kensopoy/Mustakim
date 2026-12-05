@@ -23,9 +23,9 @@ android {
         applicationId = "com.haydinamaza.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.10"
-        setProperty("archivesBaseName", "Mustakim-v0.09")
+        versionCode = 11
+        versionName = "0.11"
+        setProperty("archivesBaseName", "Mustakim-v0.11")
         buildConfigField("String", "YOUTUBE_API_KEY", "\"$youtubeApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -79,7 +79,7 @@ android {
 }
 
 dependencies {
-    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.1")
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:13.0.0")
     val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
     implementation(composeBom)
 

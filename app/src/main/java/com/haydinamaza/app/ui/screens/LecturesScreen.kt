@@ -574,14 +574,25 @@ fun LecturesScreen(
 
             if (activeVideo != null) {
                 val v = activeVideo!!
-                var playerRef by remember { mutableStateOf<YouTubePlayer?>(null) }
+                var playerRef by remember(v.videoId) { mutableStateOf<YouTubePlayer?>(null) }
+                var isPlayerReady by remember(v.videoId) { mutableStateOf(false) }
+                var playerTimedOut by remember(v.videoId) { mutableStateOf(false) }
+                var playerErrorMsg by remember(v.videoId) { mutableStateOf<String?>(null) }
+
+                LaunchedEffect(v.videoId, isPlayerReady) {
+                    if (!isPlayerReady) {
+                        kotlinx.coroutines.delay(6500)
+                        if (!isPlayerReady) playerTimedOut = true
+                    }
+                }
 
                 Column(modifier = Modifier.fillMaxSize()) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
-                            .background(Color.Black)
+                            .background(Color.Black),
+                        contentAlignment = Alignment.Center
                     ) {
                         key(v.videoId) {
                             AndroidView(
@@ -593,11 +604,10 @@ fun LecturesScreen(
                                         )
                                         enableAutomaticInitialization = false
                                         lifecycleOwner.lifecycle.addObserver(this)
-                                        val opts = IFramePlayerOptions.Builder()
+                                        val opts = IFramePlayerOptions.Builder(ctx)
                                             .controls(1)
                                             .fullscreen(1)
                                             .rel(0)
-                                            .origin("https://www.youtube-nocookie.com")
                                             .build()
                                         addFullscreenListener(object : FullscreenListener {
                                             override fun onEnterFullscreen(view: View, exitFullscreen: () -> Unit) {
@@ -612,6 +622,8 @@ fun LecturesScreen(
                                         initialize(object : AbstractYouTubePlayerListener() {
                                             override fun onReady(youTubePlayer: YouTubePlayer) {
                                                 Log.d("DersIzle", "onReady, videoId=${v.videoId}")
+                                                isPlayerReady = true
+                                                playerErrorMsg = null
                                                 playerRef = youTubePlayer
                                                 youTubePlayer.loadVideo(v.videoId, 0f)
                                             }
@@ -628,6 +640,7 @@ fun LecturesScreen(
                                                 error: PlayerConstants.PlayerError
                                             ) {
                                                 Log.e("DersIzle", "error=$error")
+                                                playerErrorMsg = "Oynatıcı hatası: $error"
                                                 Toast.makeText(context, "Oynatıcı hatası: $error", Toast.LENGTH_SHORT).show()
                                                 runCatching {
                                                     context.startActivity(
@@ -641,8 +654,51 @@ fun LecturesScreen(
                                         }, opts)
                                     }
                                 },
+                                onRelease = { view ->
+                                    lifecycleOwner.lifecycle.removeObserver(view)
+                                    view.release()
+                                },
                                 modifier = Modifier.fillMaxSize()
                             )
+                        }
+
+                        if (!isPlayerReady) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                                modifier = Modifier.padding(16.dp)
+                            ) {
+                                if (playerErrorMsg == null && !playerTimedOut) {
+                                    CircularProgressIndicator(color = c.gold, modifier = Modifier.size(32.dp))
+                                    Spacer(Modifier.height(8.dp))
+                                    Text("Video yükleniyor...", color = Color.White, fontSize = 12.5.sp)
+                                } else {
+                                    Text(
+                                        playerErrorMsg ?: "Video uygulama içinde açılamadı.",
+                                        color = Color.White,
+                                        fontSize = 12.5.sp,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Button(
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Intent.ACTION_VIEW,
+                                                        Uri.parse("https://www.youtube.com/watch?v=${v.videoId}")
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold)
+                                    ) {
+                                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("YouTube'da İzle", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -657,19 +713,41 @@ fun LecturesScreen(
                                 Spacer(Modifier.height(4.dp))
                                 Text("Tevhid ve Sünnet • ${v.published}", color = c.gold, fontSize = 12.sp)
                                 Spacer(Modifier.height(10.dp))
-                                OutlinedButton(
-                                    onClick = {
-                                        val share = Intent(Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT, "${v.title}\nhttps://www.youtube.com/watch?v=${v.videoId}")
-                                        }
-                                        context.startActivity(Intent.createChooser(share, "Dersi Paylaş"))
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Icon(Icons.Filled.Share, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Dersi Paylaş", color = c.gold, fontSize = 12.5.sp)
+                                    OutlinedButton(
+                                        onClick = {
+                                            val share = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, "${v.title}\nhttps://www.youtube.com/watch?v=${v.videoId}")
+                                            }
+                                            context.startActivity(Intent.createChooser(share, "Dersi Paylaş"))
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Icon(Icons.Filled.Share, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Dersi Paylaş", color = c.gold, fontSize = 12.5.sp)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(
+                                                        Intent.ACTION_VIEW,
+                                                        Uri.parse("https://www.youtube.com/watch?v=${v.videoId}")
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Icon(Icons.Filled.OpenInNew, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("YouTube'da Aç", color = c.gold, fontSize = 12.5.sp)
+                                    }
                                 }
                             }
                         }
