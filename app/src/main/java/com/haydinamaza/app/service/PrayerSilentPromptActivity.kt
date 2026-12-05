@@ -169,7 +169,7 @@ class PrayerSilentPromptActivity : ComponentActivity() {
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.68f))
-                        .clickable { finish() }
+                        .clickable { AlertSilenceManager.silenceAll(this@PrayerSilentPromptActivity); finish() }
                         .padding(horizontal = 22.dp),
                     contentAlignment = Alignment.Center
                 ) {

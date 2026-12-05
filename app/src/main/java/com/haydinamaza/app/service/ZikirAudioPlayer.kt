@@ -88,6 +88,8 @@ class ZikirAudioPlayer(context: Context) {
             val arFallback = appContext.resources.getIdentifier("z_${canonicalId}_ar", "raw", appContext.packageName)
             if (arFallback != 0) return arFallback
         }
+        val trFallback = appContext.resources.getIdentifier("z_${canonicalId}_tr", "raw", appContext.packageName)
+        if (trFallback != 0) return trFallback
         return 0
     }
 

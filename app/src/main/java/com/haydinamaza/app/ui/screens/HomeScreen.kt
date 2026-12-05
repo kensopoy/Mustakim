@@ -171,20 +171,7 @@ fun HomeScreen(
                         }
                     }
                 }
-                if (hasAvailableUpdate) {
-                    Spacer(Modifier.width(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFDC2626).copy(alpha = 0.18f))
-                            .border(1.4.dp, Color(0xFFEF4444), CircleShape)
-                            .clickable(onClick = onClickUpdateIcon),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelleme Mevcut", tint = Color(0xFFEF4444), modifier = Modifier.size(20.dp))
-                    }
-                }
+
                 Spacer(Modifier.width(6.dp))
                 CircularIconAction(
                     icon = Icons.Filled.Notifications,
@@ -489,6 +476,48 @@ fun HomeScreen(
                             }
                         }
                     }
+                }
+            }
+
+            if (hasAvailableUpdate) {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFB8860B), Color(0xFFE9B83F), Color(0xFFD97706))
+                            )
+                        )
+                        .border(1.2.dp, Color(0xFFFDE68A), RoundedCornerShape(16.dp))
+                        .clickable(onClick = onClickUpdateIcon)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Filled.SystemUpdate,
+                        contentDescription = "Güncelleme Geldi",
+                        tint = Color(0xFF0A1628),
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = "Güncelleme Geldi! | Hayırlı Olsun!",
+                        color = Color(0xFF0A1628),
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(
+                        Icons.Filled.ChevronRight,
+                        contentDescription = null,
+                        tint = Color(0xFF0A1628),
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }

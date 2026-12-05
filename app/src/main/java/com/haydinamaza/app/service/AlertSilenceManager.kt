@@ -6,6 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
@@ -16,6 +20,7 @@ import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.lang.ref.WeakReference
+import kotlin.math.abs
 
 class AlertSilenceReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -24,6 +29,9 @@ class AlertSilenceReceiver : BroadcastReceiver() {
 }
 
 object AlertSilenceManager {
+    private const val PREF_NAME = "mustakim_silence_state"
+    private const val KEY_SILENCED_AT_MS = "silenced_at_ms"
+
     private val _isPlayingFlow = MutableStateFlow(false)
     val isPlayingFlow: StateFlow<Boolean> = _isPlayingFlow
 
@@ -38,6 +46,7 @@ object AlertSilenceManager {
 
     private var screenReceiver: BroadcastReceiver? = null
     private var volumeObserver: ContentObserver? = null
+    private var accelListener: SensorEventListener? = null
     private var appContextRef: Context? = null
 
     private var lastMusicVol = -1
@@ -53,6 +62,24 @@ object AlertSilenceManager {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    fun shouldSuppressAlert(context: Context, isReminder: Boolean): Boolean {
+        val sp = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val silencedAt = sp.getLong(KEY_SILENCED_AT_MS, 0L)
+        if (silencedAt <= 0L) return false
+        val elapsedMin = (System.currentTimeMillis() - silencedAt) / 60_000L
+        return when {
+            isReminder && elapsedMin >= 35L -> {
+                sp.edit().putLong(KEY_SILENCED_AT_MS, 0L).apply()
+                false
+            }
+            elapsedMin >= 240L -> {
+                sp.edit().putLong(KEY_SILENCED_AT_MS, 0L).apply()
+                false
+            }
+            else -> true
+        }
     }
 
     @Synchronized
@@ -99,9 +126,15 @@ object AlertSilenceManager {
         runCatching { activeAnnouncer?.get()?.shutdown() }
 
         val ctx = context?.applicationContext ?: appContextRef
-        val notifId = activeNotificationId
-        if (ctx != null && notifId != null) {
-            runCatching { NotificationManagerCompat.from(ctx).cancel(notifId) }
+        if (ctx != null) {
+            ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putLong(KEY_SILENCED_AT_MS, System.currentTimeMillis())
+                .apply()
+            val notifId = activeNotificationId
+            if (notifId != null) {
+                runCatching { NotificationManagerCompat.from(ctx).cancel(notifId) }
+            }
         }
 
         activeAdhanPlayer = null
@@ -114,7 +147,7 @@ object AlertSilenceManager {
     private fun registerHardwareListeners(appCtx: Context) {
         unregisterHardwareListeners()
 
-        // 1. Power tuşu (Ekran kapandığında anında sustur)
+        // 1. Power tuşu (Ekran kapanınca) & Ses tuşları
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
                 if (intent.action == Intent.ACTION_SCREEN_OFF || intent.action == "android.media.VOLUME_CHANGED_ACTION") {
@@ -135,7 +168,7 @@ object AlertSilenceManager {
             screenReceiver = receiver
         }
 
-        // 2. Ses kısma / açma tuşları (kilit ekranında bile ses değişimini yakalar)
+        // 2. Ses seviyesi değişim gözlemcisi
         val am = appCtx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         lastMusicVol = am.getStreamVolume(AudioManager.STREAM_MUSIC)
         lastRingVol = am.getStreamVolume(AudioManager.STREAM_RING)
@@ -157,6 +190,33 @@ object AlertSilenceManager {
             appCtx.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
             volumeObserver = observer
         }
+
+        // 3. Telefon ekranı aşağı çevrildiğinde (Face-Down Flip) susturma
+        runCatching {
+            val sm = appCtx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            if (sm != null && accel != null) {
+                var sawNonFaceDown = false
+                var faceDownCount = 0
+                val listener = object : SensorEventListener {
+                    override fun onSensorChanged(event: SensorEvent) {
+                        val z = event.values.getOrNull(2) ?: return
+                        if (z > -2.5f || abs(z) < 6.0f) {
+                            sawNonFaceDown = true
+                            faceDownCount = 0
+                        } else if (sawNonFaceDown && z < -7.8f) {
+                            faceDownCount++
+                            if (faceDownCount >= 2) {
+                                silenceAll(appCtx)
+                            }
+                        }
+                    }
+                    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+                }
+                sm.registerListener(listener, accel, SensorManager.SENSOR_DELAY_UI)
+                accelListener = listener
+            }
+        }
     }
 
     private fun unregisterHardwareListeners() {
@@ -169,5 +229,12 @@ object AlertSilenceManager {
             runCatching { ctx.contentResolver.unregisterContentObserver(volumeObserver!!) }
         }
         volumeObserver = null
+        if (ctx != null && accelListener != null) {
+            runCatching {
+                val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+                sm?.unregisterListener(accelListener)
+            }
+        }
+        accelListener = null
     }
 }

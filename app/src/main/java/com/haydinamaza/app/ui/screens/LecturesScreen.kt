@@ -4,6 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.os.Build
+import java.security.MessageDigest
 import android.graphics.BitmapFactory
 import android.view.View
 import android.widget.Toast
@@ -89,10 +92,35 @@ object TevhidLectureFeedStore {
 
     private fun apiKey(): String = BuildConfig.YOUTUBE_API_KEY.trim()
 
-    private fun httpGet(urlStr: String): String {
+    private var cachedCertSha1: String? = null
+
+    @Suppress("DEPRECATION")
+    private fun getAppSha1Hex(context: Context): String {
+        cachedCertSha1?.let { return it }
+        val sha1 = runCatching {
+            val pm = context.packageManager
+            val sigs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                    .signingInfo?.apkContentsSigners
+            } else {
+                pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures
+            }
+            val bytes = sigs?.firstOrNull()?.toByteArray() ?: return@runCatching ""
+            MessageDigest.getInstance("SHA-1").digest(bytes).joinToString("") { "%02X".format(it) }
+        }.getOrDefault("")
+        cachedCertSha1 = sha1
+        return sha1
+    }
+
+    private fun httpGet(urlStr: String, context: Context? = null): String {
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             connectTimeout = 12000
             readTimeout = 15000
+            if (context != null) {
+                setRequestProperty("X-Android-Package", context.packageName)
+                val sha1 = getAppSha1Hex(context)
+                if (sha1.isNotBlank()) setRequestProperty("X-Android-Cert", sha1)
+            }
         }
         return try {
             if (conn.responseCode in 200..299) {
@@ -123,7 +151,7 @@ object TevhidLectureFeedStore {
         if (key.isBlank()) return "" to ""
 
         val url = "https://www.googleapis.com/youtube/v3/channels?part=contentDetails&forHandle=${URLEncoder.encode(CHANNEL_HANDLE, "UTF-8")}&key=$key"
-        val raw = httpGet(url)
+        val raw = httpGet(url, context)
         if (raw.isNotBlank()) {
             val obj = JSONObject(raw)
             val items = obj.optJSONArray("items")
@@ -175,7 +203,7 @@ object TevhidLectureFeedStore {
 
             val tokenParam = if (!pageToken.isNullOrBlank()) "&pageToken=${URLEncoder.encode(pageToken, "UTF-8")}" else ""
             val plUrl = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=$uploadsId&maxResults=50$tokenParam&key=$key"
-            val plRaw = httpGet(plUrl)
+            val plRaw = httpGet(plUrl, context)
             if (plRaw.isBlank()) return@withContext UploadsPageResult(cached, cachedToken)
 
             val plJson = JSONObject(plRaw)
@@ -203,7 +231,7 @@ object TevhidLectureFeedStore {
             val durationMap = mutableMapOf<String, Int>()
             if (videoIds.isNotEmpty()) {
                 val vUrl = "https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${videoIds.joinToString(",")}&key=$key"
-                val vRaw = httpGet(vUrl)
+                val vRaw = httpGet(vUrl, context)
                 if (vRaw.isNotBlank()) {
                     val vArr = JSONObject(vRaw).optJSONArray("items") ?: JSONArray()
                     for (i in 0 until vArr.length()) {
@@ -242,7 +270,7 @@ object TevhidLectureFeedStore {
             val (chId, _) = ensureChannelAndUploadsId(context)
             if (chId.isBlank()) return@withContext cached
             val url = "https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&channelId=$chId&maxResults=50&key=$key"
-            val raw = httpGet(url)
+            val raw = httpGet(url, context)
             if (raw.isBlank()) return@withContext cached
             val arr = JSONObject(raw).optJSONArray("items") ?: JSONArray()
             val list = buildList<LecturePlaylistItem> {
@@ -269,12 +297,12 @@ object TevhidLectureFeedStore {
         }.getOrElse { cached }
     }
 
-    suspend fun fetchPlaylistVideos(playlistId: String): List<LectureVideoItem> = withContext(Dispatchers.IO) {
+    suspend fun fetchPlaylistVideos(context: Context, playlistId: String): List<LectureVideoItem> = withContext(Dispatchers.IO) {
         val key = apiKey()
         if (key.isBlank()) return@withContext emptyList()
         runCatching {
             val url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=$playlistId&maxResults=50&key=$key"
-            val raw = httpGet(url)
+            val raw = httpGet(url, context)
             if (raw.isBlank()) return@withContext emptyList()
             val arr = JSONObject(raw).optJSONArray("items") ?: JSONArray()
             buildList<LectureVideoItem> {
@@ -683,7 +711,7 @@ fun LecturesScreen(
                                                 selectedPlaylist = pl
                                                 scope.launch {
                                                     isLoading = true
-                                                    playlistVideos = TevhidLectureFeedStore.fetchPlaylistVideos(pl.playlistId)
+                                                    playlistVideos = TevhidLectureFeedStore.fetchPlaylistVideos(context, pl.playlistId)
                                                     isLoading = false
                                                 }
                                             }

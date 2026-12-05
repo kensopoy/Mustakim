@@ -85,7 +85,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 val prefs = AppPreferencesRepository(context.applicationContext).preferencesFlow.first()
                 val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 val ringerMode = audioManager.ringerMode
-                if (ringerMode == AudioManager.RINGER_MODE_SILENT || prefs.appSoundQuickMode == AppSoundQuickMode.SILENT_ALL) {
+                if (AlertSilenceManager.shouldSuppressAlert(context.applicationContext, isReminder) || ringerMode == AudioManager.RINGER_MODE_SILENT || prefs.appSoundQuickMode == AppSoundQuickMode.SILENT_ALL) {
                     return@launch
                 }
                 if (ringerMode == AudioManager.RINGER_MODE_VIBRATE || prefs.appSoundQuickMode == AppSoundQuickMode.VIBRATE_ONLY) {

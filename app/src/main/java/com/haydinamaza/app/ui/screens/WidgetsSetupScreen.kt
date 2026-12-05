@@ -157,7 +157,6 @@ fun WidgetsSetupScreen(
                     WidgetNotificationStyle.EMERALD -> Color(0xFF0D3326)
                     WidgetNotificationStyle.AMOLED_BLACK -> Color(0xFF000000)
                     WidgetNotificationStyle.GLASS_GREEN_PILL -> Color(0xFF1E293B)
-                    WidgetNotificationStyle.KLASIK_KREM -> Color(0xFFF7F1E3)
                     WidgetNotificationStyle.OSMANLI_BORDO -> Color(0xFF4A0E1E)
                     WidgetNotificationStyle.DERIN_TURKUAZ -> Color(0xFF0D4A57)
                     WidgetNotificationStyle.GECE_ALTIN_CERCEVE -> Color(0xFF081326)

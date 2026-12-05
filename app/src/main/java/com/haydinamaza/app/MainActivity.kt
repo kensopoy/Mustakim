@@ -3,6 +3,7 @@ package com.haydinamaza.app
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
@@ -570,8 +571,7 @@ private fun SplashScreenView() {
                         RoundedCornerShape(2.dp)
                     )
             )
-            Spacer(Modifier.height(10.dp))
-            Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 13.sp)
+
         }
     }
 }
@@ -701,6 +701,8 @@ private fun HaydiNamazaRoot(
         modifier = Modifier.fillMaxSize(),
         containerColor = LocalHaydiColors.current.bgTop,
         bottomBar = {
+            val isLandscapeNow = androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            if (!isLandscapeNow) {
             FixedBottomNavBar(
                 tabs = bottomTabs,
                 currentRoute = currentRoute,
@@ -712,6 +714,7 @@ private fun HaydiNamazaRoot(
                     navigateTopLevel(route)
                 }
             )
+            }
         }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {

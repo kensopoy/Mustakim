@@ -91,7 +91,6 @@ object WidgetUpdater {
                 WidgetNotificationStyle.EMERALD -> R.drawable.widget_bg_emerald
                 WidgetNotificationStyle.AMOLED_BLACK -> R.drawable.widget_bg_amoled
                 WidgetNotificationStyle.GLASS_GREEN_PILL -> R.drawable.widget_bg_glass
-                WidgetNotificationStyle.KLASIK_KREM -> R.drawable.widget_bg_krem
                 WidgetNotificationStyle.OSMANLI_BORDO -> R.drawable.widget_bg_bordo
                 WidgetNotificationStyle.DERIN_TURKUAZ -> R.drawable.widget_bg_turkuaz
                 WidgetNotificationStyle.GECE_ALTIN_CERCEVE -> R.drawable.widget_bg_gece_altin
@@ -101,14 +100,12 @@ object WidgetUpdater {
                 WidgetNotificationStyle.DARK_GOLD -> R.drawable.widget_bg_compact
                 else -> bgRes
             }
-            val isLight = style == WidgetNotificationStyle.LIGHT_MATERIAL || style == WidgetNotificationStyle.KLASIK_KREM
+            val isLight = style == WidgetNotificationStyle.LIGHT_MATERIAL
             val primaryText = when (style) {
-                WidgetNotificationStyle.KLASIK_KREM -> Color.parseColor("#3B2810")
                 WidgetNotificationStyle.LIGHT_MATERIAL -> Color.parseColor("#0F172A")
                 else -> Color.parseColor("#FFFFFF")
             }
             val secondaryText = when (style) {
-                WidgetNotificationStyle.KLASIK_KREM -> Color.parseColor("#6B5130")
                 WidgetNotificationStyle.LIGHT_MATERIAL -> Color.parseColor("#475569")
                 else -> Color.parseColor("#CBD5E1")
             }
@@ -118,7 +115,6 @@ object WidgetUpdater {
                 WidgetNotificationStyle.EMERALD -> Color.parseColor("#FDE68A")
                 WidgetNotificationStyle.AMOLED_BLACK -> Color.parseColor("#EF4444")
                 WidgetNotificationStyle.GLASS_GREEN_PILL -> Color.parseColor("#10B981")
-                WidgetNotificationStyle.KLASIK_KREM -> Color.parseColor("#9A6B16")
                 WidgetNotificationStyle.OSMANLI_BORDO -> Color.parseColor("#F5C85B")
                 WidgetNotificationStyle.DERIN_TURKUAZ -> Color.parseColor("#5EEAD4")
                 WidgetNotificationStyle.SEFFAF_MINIMAL_BUZ -> Color.parseColor("#F8FAFC")

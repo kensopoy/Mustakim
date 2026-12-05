@@ -3,6 +3,15 @@ name: Mustakim Android APK Build
 on:
   push:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Tüm kullanıcılara güncelleme olarak yayınla (Release)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 permissions:
   contents: write
@@ -37,14 +46,15 @@ jobs:
       - name: Debug APK Derle
         run: gradle assembleDebug --stacktrace
 
-      - name: APK Dosyasını Yayınla (Artifact)
+      - name: APK Dosyasını Yayınla (Artifact - Yalnızca Test İçin)
         uses: actions/upload-artifact@v4
         with:
           name: Mustakim-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
 
-      - name: Son Sürüm APK Yayınla (GitHub Release)
+      - name: Son Sürüm APK Yayınla (GitHub Release - İsteğe Bağlı)
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

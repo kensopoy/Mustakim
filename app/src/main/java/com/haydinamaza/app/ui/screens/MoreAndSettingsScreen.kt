@@ -814,7 +814,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v0.07)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Müstakim (v0.08)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }

@@ -55,20 +55,33 @@ class VoiceCountdownAnnouncer(context: Context) {
         onComplete: () -> Unit = {}
     ) {
         val totalMin = ((remainingMillis + 59_999L) / 60_000L).coerceAtLeast(1L)
-        val hours = totalMin / 60L
-        val mins = totalMin % 60L
+        val hours = (totalMin / 60L).toInt().coerceIn(0, 23)
+        val mins = (totalMin % 60L).toInt().coerceIn(0, 59)
 
-        if (hours == 0L && mins <= 35L) {
-            announcePrayerReminder(prayerName, mins.toInt(), volume, onComplete)
-        } else {
-            // Karar kılınan erkek sesi (res/raw) ile vakit anonsu çalınır, TTS kullanılmaz
-            val key = prayerSlug(prayerName)
-            val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
-            if (pRes != 0) {
-                playSequence(listOf(pRes), volume, onComplete)
-            } else {
-                onComplete()
+        val key = prayerSlug(prayerName)
+        val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
+        val seq = mutableListOf<Int>()
+        if (pRes != 0) seq.add(pRes)
+
+        if (hours > 0) {
+            val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
+            val saatRes = appContext.resources.getIdentifier("unit_saat", "raw", appContext.packageName)
+            if (hRes != 0 && saatRes != 0) {
+                seq.add(hRes)
+                seq.add(saatRes)
             }
+        }
+        if (mins > 0) {
+            val mRes = appContext.resources.getIdentifier("num_$mins", "raw", appContext.packageName)
+            if (mRes != 0) seq.add(mRes)
+        }
+        val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
+        if (dkRes != 0) seq.add(dkRes)
+
+        if (seq.isNotEmpty()) {
+            playSequence(seq, volume, onComplete)
+        } else {
+            onComplete()
         }
     }
 

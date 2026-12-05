@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "0.07",
+  "versionCode": 8,
+  "versionName": "0.08",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.07: YouTube Data API v3 & androidyoutubeplayer ile tum videolar/Shorts/oynatma listeleri, 10 widget/bildirim stili (ComboBox), Zikir ve Dualar 2 grup & eksik erkek sesleri, Kadinlar Icin 20 kategori (600+ icerik), sessiz mod & susturma popup duzeltmeleri ve yatay Kur'an okuma."
+  "releaseNotes": "v0.08: Yatay widget duzeltmesi, YouTube API Android dogrulama basliklari, kilit ekrani kalin/yukari alinan saatler, 138 Kur'an-Hadis duasi ve saat/dakika erkek sesleri, telefonu ters cevirerek susturma, yatay Kur'an okuma ve alt guncelleme cubugu."
 }

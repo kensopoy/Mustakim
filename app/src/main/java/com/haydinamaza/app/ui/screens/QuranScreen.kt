@@ -2,6 +2,7 @@ package com.haydinamaza.app.ui.screens
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.pdf.PdfRenderer
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -1074,6 +1077,7 @@ private fun QuranReaderView(
         )
     }
 
+    val isLandscapeConfig = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var scale by remember(currentPageIdx) { mutableFloatStateOf(1f) }
     var offset by remember(currentPageIdx) { mutableStateOf(Offset.Zero) }
     val isMealMode = mushaf == QuranMushafType.KELIME_MEALI || mushaf == QuranMushafType.TURKCE_MUSHAF
@@ -1081,7 +1085,7 @@ private fun QuranReaderView(
     ScreenBackground {
         Column(modifier = Modifier.fillMaxSize()) {
             // Görseldeki (image_9c9061.png) Modern Navigasyon Çubuğu (Bilgisayar/Hüsrev/Hafız Osman olmadan)
-            if (!isFullscreen) {
+            if (!isFullscreen && !isLandscapeConfig) {
                 Surface(
                     color = c.cardBg,
                     tonalElevation = 2.dp,
@@ -1323,20 +1327,64 @@ private fun QuranReaderView(
             ) {
                 val bmp = renderedBitmap
                 if (bmp != null) {
-                    Image(
-                        bitmap = bmp.asImageBitmap(),
-                        contentDescription = "Kur'an Sayfası $currentMushafPage",
-                        contentScale = ContentScale.Fit,
-                        colorFilter = pageColorFilter,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer(
-                                scaleX = scale,
-                                scaleY = scale,
-                                translationX = offset.x,
-                                translationY = offset.y
+                    if (isLandscapeConfig && scale <= 1.05f) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = "Kur'an Sayfası $currentMushafPage",
+                                contentScale = ContentScale.FillWidth,
+                                colorFilter = pageColorFilter,
+                                modifier = Modifier.fillMaxWidth()
                             )
-                    )
+                        }
+                        // Yatay okuma yüzen kontrol çubuğu
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(10.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.Black.copy(alpha = 0.62f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            IconButton(
+                                onClick = { if (currentPageIdx > 0) currentPageIdx-- },
+                                enabled = currentPageIdx > 0,
+                                modifier = Modifier.size(30.dp)
+                            ) { Icon(Icons.Filled.ChevronLeft, contentDescription = "Önceki", tint = Color.White) }
+                            Text("${currentMushafPage}/${totalPages}", color = c.gold, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            IconButton(
+                                onClick = { if (totalPages > 0 && currentPageIdx < totalPages - 1) currentPageIdx++ },
+                                enabled = currentPageIdx < totalPages - 1,
+                                modifier = Modifier.size(30.dp)
+                            ) { Icon(Icons.Filled.ChevronRight, contentDescription = "Sonraki", tint = Color.White) }
+                            IconButton(
+                                onClick = { isLandscape = false },
+                                modifier = Modifier.size(30.dp)
+                            ) { Icon(Icons.Filled.ScreenRotation, contentDescription = "Dikey", tint = c.gold) }
+                        }
+                    } else {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "Kur'an Sayfası $currentMushafPage",
+                            contentScale = ContentScale.Fit,
+                            colorFilter = pageColorFilter,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer(
+                                    scaleX = scale,
+                                    scaleY = scale,
+                                    translationX = offset.x,
+                                    translationY = offset.y
+                                )
+                        )
+                    }
                 }
                 if (isRendering) {
                     CircularProgressIndicator(color = c.gold, modifier = Modifier.size(36.dp))
@@ -1356,7 +1404,7 @@ private fun QuranReaderView(
             }
 
             // Alt Sayfa Geçiş Çubuğu
-            if (!isFullscreen) {
+            if (!isFullscreen && !isLandscapeConfig) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
