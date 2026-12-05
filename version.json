@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "0.09",
+  "versionCode": 10,
+  "versionName": "0.10",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.09: Gecikmis alarm korumasi, ses tercihleri sadelestirme (Kisa Ezan & Sesli Kalan Sure), %90 widget yazi varsayilani, Kur'an Dinle indirme butonu ve suruklenebilir mini oynatici, Kuran-Hadis dualari Arapca metin ve sadelestirme, Sohbetler oynatici ve Shorts UUSH duzeltmeleri."
+  "releaseNotes": "v0.10: Ders İzle YouTube oynatıcı Hata 153 düzeltmesi (youtube-nocookie.com origin, oynatıcı durum/hata logları ve YouTube/tarayıcı harici açma yedeği)."
 }

@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import java.security.MessageDigest
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -46,6 +48,7 @@ import com.haydinamaza.app.ui.components.BrandTitleHeader
 import com.haydinamaza.app.ui.components.GoldCard
 import com.haydinamaza.app.ui.components.ScreenBackground
 import com.haydinamaza.app.ui.theme.LocalHaydiColors
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener
@@ -594,7 +597,7 @@ fun LecturesScreen(
                                             .controls(1)
                                             .fullscreen(1)
                                             .rel(0)
-                                            .origin("https://www.youtube.com")
+                                            .origin("https://www.youtube-nocookie.com")
                                             .build()
                                         addFullscreenListener(object : FullscreenListener {
                                             override fun onEnterFullscreen(view: View, exitFullscreen: () -> Unit) {
@@ -608,8 +611,32 @@ fun LecturesScreen(
                                         })
                                         initialize(object : AbstractYouTubePlayerListener() {
                                             override fun onReady(youTubePlayer: YouTubePlayer) {
+                                                Log.d("DersIzle", "onReady, videoId=${v.videoId}")
                                                 playerRef = youTubePlayer
                                                 youTubePlayer.loadVideo(v.videoId, 0f)
+                                            }
+
+                                            override fun onStateChange(
+                                                youTubePlayer: YouTubePlayer,
+                                                state: PlayerConstants.PlayerState
+                                            ) {
+                                                Log.d("DersIzle", "state=$state")
+                                            }
+
+                                            override fun onError(
+                                                youTubePlayer: YouTubePlayer,
+                                                error: PlayerConstants.PlayerError
+                                            ) {
+                                                Log.e("DersIzle", "error=$error")
+                                                Toast.makeText(context, "Oynatıcı hatası: $error", Toast.LENGTH_SHORT).show()
+                                                runCatching {
+                                                    context.startActivity(
+                                                        Intent(
+                                                            Intent.ACTION_VIEW,
+                                                            Uri.parse("https://www.youtube.com/watch?v=${v.videoId}")
+                                                        )
+                                                    )
+                                                }
                                             }
                                         }, opts)
                                     }
