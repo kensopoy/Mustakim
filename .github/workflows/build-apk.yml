@@ -58,10 +58,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          APK_FILE=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
-          cp "$APK_FILE" Mustakim.apk
+          cp app/build/outputs/apk/debug/*.apk Mustakim.apk
           gh release delete latest --yes --cleanup-tag || true
           git push origin :refs/tags/latest || true
-          sleep 3
-          gh release create latest Mustakim.apk --target "${{ github.sha }}" --title "Müstakim Son Sürüm" --notes "Otomatik derlenen son Müstakim APK sürümü" --latest
+          gh release create latest Mustakim.apk --title "Müstakim Son Sürüm" --notes "Otomatik derlenen son Müstakim APK sürümü" --latest
