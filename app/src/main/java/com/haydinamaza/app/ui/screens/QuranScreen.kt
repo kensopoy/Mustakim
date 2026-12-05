@@ -317,17 +317,6 @@ fun QuranScreen(
                     item {
                         GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { mainCategory = QuranMainCategory.READ }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { isLandscape = !isLandscape },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Filled.ScreenRotation,
-                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
-                                        tint = if (isLandscape) c.gold else c.textSecondary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
                                 Box(
                                     modifier = Modifier
                                         .size(46.dp)
@@ -351,17 +340,6 @@ fun QuranScreen(
                     item {
                         GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQuranAudio) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { isLandscape = !isLandscape },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Filled.ScreenRotation,
-                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
-                                        tint = if (isLandscape) c.gold else c.textSecondary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
                                 Box(
                                     modifier = Modifier
                                         .size(46.dp)
@@ -385,17 +363,6 @@ fun QuranScreen(
                     item {
                         GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { mainCategory = QuranMainCategory.MEAL_TEFSIR }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { isLandscape = !isLandscape },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Filled.ScreenRotation,
-                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
-                                        tint = if (isLandscape) c.gold else c.textSecondary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
                                 Box(
                                     modifier = Modifier
                                         .size(46.dp)
@@ -518,17 +485,6 @@ fun QuranScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { isLandscape = !isLandscape },
-                                    modifier = Modifier.size(30.dp)
-                                ) {
-                                    Icon(
-                                        Icons.Filled.ScreenRotation,
-                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
-                                        tint = if (isLandscape) c.gold else c.textSecondary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
                                 Text(type.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f, fill = false))
                                 Spacer(Modifier.width(8.dp))
                                 Box(
