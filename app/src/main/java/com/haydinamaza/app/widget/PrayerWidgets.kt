@@ -167,7 +167,7 @@ object WidgetUpdater {
                 val userScale = widgetPrefs.getFloat("font_scale_$id", prefs.widgetFontScale).coerceIn(0.80f, 1.50f)
                 val scale = (minOf(hScale, wScale) * userScale).coerceIn(0.85f, 1.55f)
 
-                val isGlass = style == WidgetNotificationStyle.GLASS_GREEN_PILL
+                val isGlass = style == WidgetNotificationStyle.GLASS_GREEN_PILL || style == WidgetNotificationStyle.EMERALD
                 val headlineText = if (isSingleRow) {
                     "$nextToWord: $shortRem"
                 } else {
@@ -179,8 +179,8 @@ object WidgetUpdater {
                 val views = RemoteViews(context.packageName, R.layout.widget_wide).apply {
                     setInt(R.id.widget_bg_img, "setImageResource", bgRes)
                     setInt(R.id.widget_bg_img, "setImageAlpha", (widgetPrefs.getFloat("opacity_$id", prefs.widgetOpacity) * 255).toInt().coerceIn(30, 255))
-                    val padH = (16f * density).toInt()
-                    val padV = ((if (isSingleRow) 6f else 9f) * density).toInt()
+                    val padH = (10f * density).toInt()
+                    val padV = ((if (isSingleRow) 4f else 6f) * density).toInt()
                     setViewPadding(R.id.widget_wide_inner, padH, padV, padH, padV)
 
                     setTextViewText(R.id.widget_wide_city, rightLabel)
@@ -201,8 +201,8 @@ object WidgetUpdater {
                         val isActive = item.prayer == currentPrayer || (currentPrayer == null && item.prayer == next.prayer)
                         setTextViewText(wwNameIds[idx], labelFor(item.prayer))
                         setTextViewText(wwTimeIds[idx], item.formatted)
-                        setTextViewTextSize(wwNameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 10.6f * scale)
-                        setTextViewTextSize(wwTimeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.6f * scale)
+                        setTextViewTextSize(wwNameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.2f * scale)
+                        setTextViewTextSize(wwTimeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 12.4f * scale)
 
                         if (isActive && isLight) {
                             setInt(wwColIds[idx], "setBackgroundResource", R.drawable.widget_pill_active_teal)

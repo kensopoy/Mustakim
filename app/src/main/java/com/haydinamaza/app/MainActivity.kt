@@ -675,7 +675,7 @@ private fun HaydiNamazaRoot(
             if (com.haydinamaza.app.model.AppSection.LECTURES.key in prefs.enabledSections) {
                 add(BottomTab(Routes.LECTURES, "Sohbetler", icon = Icons.Filled.OndemandVideo, badgeKey = "lectures"))
             }
-            add(BottomTab(Routes.MORE, "Diğer", icon = Icons.Filled.GridView))
+            add(BottomTab(Routes.MORE, "Ayarlar", icon = Icons.Filled.Settings))
         }
     }
 

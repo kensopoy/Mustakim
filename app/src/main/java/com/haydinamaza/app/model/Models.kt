@@ -101,7 +101,7 @@ enum class QuranMushafType(
         subtitle = "Klasik Osmanlı Hattı Mushaf-ı Şerif",
         approxSizeLabel = "96 MB",
         assetFileName = "hafizosman.pdf",
-        defaultDownloadUrl = "https://tevhidvesunnet.net/dosya/hafizosman.pdf"
+        defaultDownloadUrl = "https://webdosya.diyanet.gov.tr/kuran/kuranikerim/dosyalar/document/kuran.pdf"
     ),
     TECVIDLI_MEDINE(
         key = "TECVIDLI_MEDINE",
@@ -361,8 +361,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 9,
-        versionName = "0.09",
+        versionCode = 15,
+        versionName = "0.15",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

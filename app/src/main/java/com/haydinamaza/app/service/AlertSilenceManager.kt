@@ -31,6 +31,7 @@ class AlertSilenceReceiver : BroadcastReceiver() {
 object AlertSilenceManager {
     private const val PREF_NAME = "mustakim_silence_state"
     private const val KEY_SILENCED_AT_MS = "silenced_at_ms"
+    private const val KEY_HIDE_SILENT_PROMPT = "hide_silent_prompt"
 
     private val _isPlayingFlow = MutableStateFlow(false)
     val isPlayingFlow: StateFlow<Boolean> = _isPlayingFlow
@@ -64,22 +65,30 @@ object AlertSilenceManager {
         )
     }
 
+    fun isSilentPromptHidden(context: Context): Boolean {
+        return context.applicationContext
+            .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_HIDE_SILENT_PROMPT, false)
+    }
+
+    fun setSilentPromptHidden(context: Context, hidden: Boolean) {
+        context.applicationContext
+            .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_HIDE_SILENT_PROMPT, hidden)
+            .apply()
+    }
+
     fun shouldSuppressAlert(context: Context, isReminder: Boolean): Boolean {
         val sp = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         val silencedAt = sp.getLong(KEY_SILENCED_AT_MS, 0L)
         if (silencedAt <= 0L) return false
-        val elapsedMin = (System.currentTimeMillis() - silencedAt) / 60_000L
-        return when {
-            isReminder && elapsedMin >= 35L -> {
-                sp.edit().putLong(KEY_SILENCED_AT_MS, 0L).apply()
-                false
-            }
-            elapsedMin >= 240L -> {
-                sp.edit().putLong(KEY_SILENCED_AT_MS, 0L).apply()
-                false
-            }
-            else -> true
+        val elapsedMs = System.currentTimeMillis() - silencedAt
+        if (elapsedMs >= 90_000L) {
+            sp.edit().putLong(KEY_SILENCED_AT_MS, 0L).apply()
+            return false
         }
+        return true
     }
 
     @Synchronized

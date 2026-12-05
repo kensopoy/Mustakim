@@ -149,13 +149,12 @@ fun MoreScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 20.dp)
         ) {
-            BrandTitleHeader(title = "Diğer")
+            BrandTitleHeader(title = "Ayarlar")
 
             Spacer(Modifier.height(8.dp))
 
             val tiles = listOf(
-                GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = null, onClick = onOpenSettings),
-                GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = null, onClick = onOpenHelp)
+                GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = null, onClick = onOpenSettings)
             )
 
             TwoColumnIconGrid(
@@ -814,7 +813,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v0.09)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Müstakim (v${com.haydinamaza.app.BuildConfig.VERSION_NAME})", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }

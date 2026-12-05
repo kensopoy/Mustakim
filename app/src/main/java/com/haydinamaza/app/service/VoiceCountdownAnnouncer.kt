@@ -63,20 +63,29 @@ class VoiceCountdownAnnouncer(context: Context) {
         val seq = mutableListOf<Int>()
         if (pRes != 0) seq.add(pRes)
 
-        if (hours > 0) {
+        if (hours > 0 && mins == 0) {
             val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
-            val saatRes = appContext.resources.getIdentifier("unit_saat", "raw", appContext.packageName)
-            if (hRes != 0 && saatRes != 0) {
+            val saatKaldiRes = appContext.resources.getIdentifier("unit_saat_kaldi", "raw", appContext.packageName)
+            if (hRes != 0 && saatKaldiRes != 0) {
                 seq.add(hRes)
-                seq.add(saatRes)
+                seq.add(saatKaldiRes)
             }
+        } else {
+            if (hours > 0) {
+                val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
+                val saatRes = appContext.resources.getIdentifier("unit_saat", "raw", appContext.packageName)
+                if (hRes != 0 && saatRes != 0) {
+                    seq.add(hRes)
+                    seq.add(saatRes)
+                }
+            }
+            if (mins > 0) {
+                val mRes = appContext.resources.getIdentifier("num_$mins", "raw", appContext.packageName)
+                if (mRes != 0) seq.add(mRes)
+            }
+            val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
+            if (dkRes != 0) seq.add(dkRes)
         }
-        if (mins > 0) {
-            val mRes = appContext.resources.getIdentifier("num_$mins", "raw", appContext.packageName)
-            if (mRes != 0) seq.add(mRes)
-        }
-        val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
-        if (dkRes != 0) seq.add(dkRes)
 
         if (seq.isNotEmpty()) {
             playSequence(seq, volume, onComplete)
@@ -153,6 +162,12 @@ class VoiceCountdownAnnouncer(context: Context) {
         runCatching { mediaPlayer?.stop() }
         runCatching { mediaPlayer?.release() }
         mediaPlayer = null
+    }
+
+    fun setLiveVolume(volume: Float) {
+        val rawVol = volume.coerceIn(0.05f, 1f)
+        val vol = (rawVol * rawVol).coerceIn(0.02f, 1f)
+        runCatching { mediaPlayer?.setVolume(vol, vol) }
     }
 
     fun stop() {

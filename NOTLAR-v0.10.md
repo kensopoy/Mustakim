@@ -7,3 +7,7 @@
 
 2. **Anlık Canlı Ses Seviyesi Değişimi (`AdhanAudioPlayer.kt`, `VoiceCountdownAnnouncer.kt`, `MainViewModel.kt`)**:
    - Ses Düzeyi kaydırıcısı (slider) hareket ettirildiği **an**, o sırada çalmakta olan ezan veya sesli kalan süre anonsunun ses yüksekliği anlık olarak artıp azalacak (`setLiveVolume`).
+
+3. **Alt Menü "Diğer" → "Ayarlar" & "Yardım ve Görüş" Kaldırılması (`MainActivity.kt`, `MoreAndSettingsScreen.kt`)**:
+   - Alt navigasyon çubuğundaki **"Diğer"** sekmesinin adı **"Ayarlar"** olarak değiştirilecek (ve ekran başlığı da buna göre düzenlenecek).
+   - **"Diğer" (yeni "Ayarlar")** ekranının içindeki **"Yardım ve Görüş"** kartı kaldırılacak (zaten Ayarlar içinde mevcut olduğu için tekrar etmeyecek).

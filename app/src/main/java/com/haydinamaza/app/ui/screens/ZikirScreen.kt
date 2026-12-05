@@ -10,7 +10,9 @@ import android.view.WindowManager
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,6 +35,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -419,13 +423,7 @@ private fun ZikirVeDualarListView(
             val allChecked = cat.items.isNotEmpty() && cat.items.all { it.id in prefs.selectedZikirIds }
             GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectCategory(cat) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(
-                        checked = allChecked,
-                        onCheckedChange = { checked ->
-                            onToggleSelectedCategory(cat.items.map { it.id }, checked)
-                        },
-                        colors = CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold, uncheckedColor = c.goldBorder)
-                    )
+
                     Box(
                         modifier = Modifier
                             .size(38.dp)
@@ -942,15 +940,7 @@ private fun ZikirReadCard(
             .padding(14.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (showCheckbox) {
-                Checkbox(
-                    checked = isChecked,
-                    onCheckedChange = { onToggleChecked() },
-                    colors = CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold, uncheckedColor = c.goldBorder),
-                    modifier = Modifier.size(32.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-            }
+
             Text(item.title, color = if (isDone) Color(0xFF4ADE80) else c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Box(
                 modifier = Modifier
@@ -1122,8 +1112,8 @@ private val afterPrayerModes = listOf(
         title = "33-33-33 + Tehlil",
         source = "Kaynak: Sahih Buhârî, Sahih Müslim",
         steps = listOf(
-            TesbihatStep("Sübhânallah", 33),
-            TesbihatStep("Elhamdülillah", 33),
+            TesbihatStep("Subhanallah", 33),
+            TesbihatStep("Elhamdulillah", 33),
             TesbihatStep("Allahu Ekber", 33),
             TesbihatStep(
                 "Tehlil",
@@ -1137,8 +1127,8 @@ private val afterPrayerModes = listOf(
         title = "33-33-34",
         source = "Kaynak: Sahih Müslim",
         steps = listOf(
-            TesbihatStep("Sübhânallah", 33),
-            TesbihatStep("Elhamdülillah", 33),
+            TesbihatStep("Subhanallah", 33),
+            TesbihatStep("Elhamdulillah", 33),
             TesbihatStep("Allahu Ekber", 34)
         )
     ),
@@ -1147,8 +1137,8 @@ private val afterPrayerModes = listOf(
         title = "10-10-10",
         source = "Kaynak: Sünen Ebû Dâvûd, Sünen Tirmizî, Sünen Nesâî",
         steps = listOf(
-            TesbihatStep("Sübhânallah", 10),
-            TesbihatStep("Elhamdülillah", 10),
+            TesbihatStep("Subhanallah", 10),
+            TesbihatStep("Elhamdulillah", 10),
             TesbihatStep("Allahu Ekber", 10)
         )
     ),
@@ -1157,8 +1147,8 @@ private val afterPrayerModes = listOf(
         title = "25-25-25-25",
         source = "Kaynak: Sünen Tirmizî (rivayetin sıhhati hakkında hadis âlimleri arasında farklı değerlendirmeler bulunmaktadır)",
         steps = listOf(
-            TesbihatStep("Sübhânallah", 25),
-            TesbihatStep("Elhamdülillah", 25),
+            TesbihatStep("Subhanallah", 25),
+            TesbihatStep("Elhamdulillah", 25),
             TesbihatStep("Allahu Ekber", 25),
             TesbihatStep("Lâ ilâhe illallâh", 25)
         )
@@ -1177,10 +1167,31 @@ private fun AfterPrayerTesbihatCard() {
     val mode = afterPrayerModes[selectedModeIdx]
     val currentStep = mode.steps.getOrElse(stepIdx) { mode.steps.last() }
 
-    GoldCard(modifier = Modifier.fillMaxWidth()) {
-        Text("Namaz Sonrası Tesbihat Şekilleri", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    val doneGreen = Color(0xFF4ADE80)
+    val doneBg = Color(0xFF102A24)
+    val rawProgress = if (completed) 1f else (stepCount.toFloat() / currentStep.target.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    val animProgress by animateFloatAsState(targetValue = rawProgress, label = "tesbihatRing")
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (completed) doneBg else c.cardBg)
+            .border(1.2.dp, if (completed) doneGreen else c.goldBorder, RoundedCornerShape(18.dp))
+            .padding(14.dp)
+    ) {
+        Text(
+            "Namaz Sonrası Tesbihat Şekilleri",
+            color = if (completed) doneGreen else c.gold,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp
+        )
         Spacer(Modifier.height(4.dp))
-        Text("Farz namazlardan sonra Resûlullah ﷺ'den rivayet edilen tesbihat şeklini seçip adım adım sayabilirsiniz:", color = c.textSecondary, fontSize = 11.5.sp)
+        Text(
+            "Farz namazlardan sonra Resûlullah ﷺ'den rivayet edilen tesbihat şeklini seçip ortadaki daireye dokunarak sayabilirsiniz:",
+            color = c.textSecondary,
+            fontSize = 11.5.sp
+        )
         Spacer(Modifier.height(8.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1193,8 +1204,8 @@ private fun AfterPrayerTesbihatCard() {
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (sel) c.gold else c.cardElevated)
-                                .border(1.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(10.dp))
+                                .background(if (sel) (if (completed) doneGreen else c.gold) else c.cardElevated)
+                                .border(1.dp, if (sel) (if (completed) doneGreen else c.gold) else c.goldBorder, RoundedCornerShape(10.dp))
                                 .clickable { selectedModeIdx = idx }
                                 .padding(horizontal = 8.dp, vertical = 7.dp),
                             contentAlignment = Alignment.Center
@@ -1211,8 +1222,8 @@ private fun AfterPrayerTesbihatCard() {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(c.cardElevated)
-                .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
+                .background(if (completed) Color(0xFF0C221D) else c.cardElevated)
+                .border(1.dp, if (completed) doneGreen.copy(alpha = 0.65f) else c.goldBorder, RoundedCornerShape(12.dp))
                 .padding(10.dp)
         ) {
             mode.steps.forEachIndexed { idx, s ->
@@ -1221,7 +1232,7 @@ private fun AfterPrayerTesbihatCard() {
                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "• ${s.target} defa ${s.zikir}",
-                        color = if (isDone) Color(0xFF4ADE80) else if (isCurrent) c.gold else c.textPrimary,
+                        color = if (isDone) doneGreen else if (isCurrent) c.gold else c.textPrimary,
                         fontWeight = if (isCurrent || isDone) FontWeight.Bold else FontWeight.Normal,
                         fontSize = 12.5.sp,
                         modifier = Modifier.weight(1f)
@@ -1229,7 +1240,7 @@ private fun AfterPrayerTesbihatCard() {
                     if (isCurrent) {
                         Text("$stepCount / ${s.target}", color = c.gold, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                     } else if (isDone) {
-                        Text("✓", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("✓", color = doneGreen, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
                 if (s.detail.isNotBlank()) {
@@ -1240,11 +1251,18 @@ private fun AfterPrayerTesbihatCard() {
             Text(mode.source, color = c.textSecondary, fontSize = 10.5.sp)
         }
 
-        Spacer(Modifier.height(8.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = {
-                    if (!completed) {
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(126.dp)
+                    .clip(CircleShape)
+                    .clickable(enabled = !completed) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         val nextCount = stepCount + 1
                         if (nextCount >= currentStep.target) {
@@ -1259,32 +1277,65 @@ private fun AfterPrayerTesbihatCard() {
                             stepCount = nextCount
                         }
                     }
-                },
-                enabled = !completed,
-                modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = c.gold,
-                    contentColor = c.onGold,
-                    disabledContainerColor = Color(0xFF1F4D3A),
-                    disabledContentColor = Color(0xFF4ADE80)
-                )
             ) {
-                Text(
-                    text = if (completed) "Tesbihat Tamamlandı ✓" else "${currentStep.zikir} ($stepCount/${currentStep.target}) +1",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.5.sp
-                )
+                Canvas(modifier = Modifier.fillMaxSize().padding(4.dp)) {
+                    val strokeW = 7.dp.toPx()
+                    drawArc(
+                        color = if (completed) doneGreen.copy(alpha = 0.25f) else c.goldBorder.copy(alpha = 0.35f),
+                        startAngle = 0f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        style = Stroke(width = strokeW)
+                    )
+                    drawArc(
+                        color = if (completed) doneGreen else c.gold,
+                        startAngle = -90f,
+                        sweepAngle = animProgress * 360f,
+                        useCenter = false,
+                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(104.dp)
+                        .clip(CircleShape)
+                        .background(if (completed) Color(0xFF1F4D3A) else c.gold)
+                        .padding(8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = if (completed) "Tamamlandı ✓" else currentStep.zikir,
+                            color = if (completed) doneGreen else c.onGold,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
+                        )
+                        if (!completed) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "$stepCount / ${currentStep.target}",
+                                color = c.onGold,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
             }
+
             OutlinedButton(
                 onClick = {
                     stepIdx = 0
                     stepCount = 0
                     completed = false
                 },
-                border = BorderStroke(1.dp, c.goldBorder),
+                border = BorderStroke(1.dp, if (completed) doneGreen else c.goldBorder),
+                shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.defaultMinSize(minHeight = 44.dp)
             ) {
-                Text("Sıfırla", color = c.gold, fontSize = 12.sp)
+                Text("Sıfırla", color = if (completed) doneGreen else c.gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

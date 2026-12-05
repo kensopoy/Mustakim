@@ -98,6 +98,12 @@ class AdhanAudioPlayer(private val context: Context) {
         }
     }
 
+    fun setLiveVolume(volume: Float) {
+        val rawV = volume.coerceIn(0.05f, 1f)
+        val v = (rawV * rawV).coerceIn(0.02f, 1f)
+        runCatching { mediaPlayer?.setVolume(v, v) }
+    }
+
     fun stop() {
         runCatching {
             mediaPlayer?.let {

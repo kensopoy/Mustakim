@@ -270,6 +270,24 @@ class PrayerSilentPromptActivity : ComponentActivity() {
                             Spacer(Modifier.width(6.dp))
                             Text("Hayır, Sadece Uyarıyı Kapat", color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
+
+                        Spacer(Modifier.height(6.dp))
+
+                        TextButton(
+                            onClick = {
+                                AlertSilenceManager.setSilentPromptHidden(applicationContext, true)
+                                AlertSilenceManager.silenceAll(applicationContext)
+                                finish()
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                "Bu uyarıyı bana bir daha gösterme",
+                                color = c.textSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                 }
             }

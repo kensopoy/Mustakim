@@ -196,6 +196,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             preferences
+                .map { it.appAudioVolume }
+                .distinctUntilChanged()
+                .collect { vol ->
+                    adhanPlayer.setLiveVolume(vol)
+                    voiceAnnouncer.setLiveVolume(vol)
+                }
+        }
+
+        viewModelScope.launch {
+            preferences
                 .map { it.widgetOpacity }
                 .distinctUntilChanged()
                 .debounce(200)

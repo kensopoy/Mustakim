@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "0.12",
+  "versionCode": 15,
+  "versionName": "0.15",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.12: Vakit girdikten sonra gecikmeli (2 dk+) kendiliğinden ezan çalma engellendi; bildirim ve kilit/uyarı penceresi (fullScreenIntent) görünmeme sorunu giderildi."
+  "releaseNotes": "v0.15: Namaz Sonrası Tesbihat dairesel mini zikirmatik butonu, zikir kartlarından checkbox kaldırma, okunuşlarda ü->u düzeltmesi, Mushaf sağdan sola (RTL) sayfa çevirme, Hafız Osman yeni Diyanet PDF adresi, daha dolgun geniş widget ve canlı yeşil ton."
 }

@@ -1303,9 +1303,10 @@ private fun QuranReaderView(
                             } while (event.changes.any { it.pressed })
 
                             if (!isMultiTouch && scale <= 1.05f) {
-                                if (dragX < -65f && totalPages > 0 && currentPageIdx < totalPages - 1) {
+                                // Arapça Mushaf düzeni (sağdan sola): soldan sağa kaydırma sonraki sayfaya geçer
+                                if (dragX > 65f && totalPages > 0 && currentPageIdx < totalPages - 1) {
                                     currentPageIdx++
-                                } else if (dragX > 65f && currentPageIdx > 0) {
+                                } else if (dragX < -65f && currentPageIdx > 0) {
                                     currentPageIdx--
                                 }
                             }
@@ -1354,16 +1355,16 @@ private fun QuranReaderView(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             IconButton(
-                                onClick = { if (currentPageIdx > 0) currentPageIdx-- },
-                                enabled = currentPageIdx > 0,
-                                modifier = Modifier.size(30.dp)
-                            ) { Icon(Icons.Filled.ChevronLeft, contentDescription = "Önceki", tint = Color.White) }
-                            Text("${currentMushafPage}/${totalPages}", color = c.gold, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                            IconButton(
                                 onClick = { if (totalPages > 0 && currentPageIdx < totalPages - 1) currentPageIdx++ },
                                 enabled = currentPageIdx < totalPages - 1,
                                 modifier = Modifier.size(30.dp)
-                            ) { Icon(Icons.Filled.ChevronRight, contentDescription = "Sonraki", tint = Color.White) }
+                            ) { Icon(Icons.Filled.ChevronLeft, contentDescription = "Sonraki", tint = Color.White) }
+                            Text("${currentMushafPage}/${totalPages}", color = c.gold, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            IconButton(
+                                onClick = { if (currentPageIdx > 0) currentPageIdx-- },
+                                enabled = currentPageIdx > 0,
+                                modifier = Modifier.size(30.dp)
+                            ) { Icon(Icons.Filled.ChevronRight, contentDescription = "Önceki", tint = Color.White) }
                             IconButton(
                                 onClick = { isLandscape = false },
                                 modifier = Modifier.size(30.dp)
@@ -1414,13 +1415,13 @@ private fun QuranReaderView(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OutlinedButton(
-                        onClick = { if (currentPageIdx > 0) currentPageIdx-- },
-                        enabled = currentPageIdx > 0,
+                        onClick = { if (totalPages > 0 && currentPageIdx < totalPages - 1) currentPageIdx++ },
+                        enabled = totalPages > 0 && currentPageIdx < totalPages - 1,
                         border = BorderStroke(1.dp, c.goldBorder),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = c.gold, modifier = Modifier.size(17.dp))
-                        Text("Önceki", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        Text("Sonraki", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                     }
 
                     Text(
@@ -1435,12 +1436,12 @@ private fun QuranReaderView(
                     )
 
                     OutlinedButton(
-                        onClick = { if (currentPageIdx < totalPages - 1) currentPageIdx++ },
-                        enabled = totalPages > 0 && currentPageIdx < totalPages - 1,
+                        onClick = { if (currentPageIdx > 0) currentPageIdx-- },
+                        enabled = currentPageIdx > 0,
                         border = BorderStroke(1.dp, c.goldBorder),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Text("Sonraki", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                        Text("Önceki", color = c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold, modifier = Modifier.size(17.dp))
                     }
                 }

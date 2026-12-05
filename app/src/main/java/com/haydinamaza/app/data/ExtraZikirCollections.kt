@@ -119,9 +119,9 @@ object ExtraZikirCollections {
         ),
         ZikirItem(
             id = "taybe_s13",
-            title = "Sübhânallâhi ve Bihamdihî (Sabah)",
+            title = "Subhanallahi ve Bihamdihî (Sabah)",
             arabicText = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
-            transliteration = "Sübhânallâhi ve bihamdihî.",
+            transliteration = "Subhanallahi ve bihamdihî.",
             turkishMeaning = "Allah'a hamd ederek O'nu tüm noksanlıklardan tenzih ederim.",
             sourceCitation = "Müslim (4/2071) • s.25",
             targetCount = 100
@@ -189,9 +189,9 @@ object ExtraZikirCollections {
         ),
         ZikirItem(
             id = "taybe_a6",
-            title = "Sübhânallâhi ve Bihamdihî (Akşam)",
+            title = "Subhanallahi ve Bihamdihî (Akşam)",
             arabicText = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
-            transliteration = "Sübhânallâhi ve bihamdihî.",
+            transliteration = "Subhanallahi ve bihamdihî.",
             turkishMeaning = "Allah'a hamd ederek O'nu tüm noksanlıklardan tenzih ederim.",
             sourceCitation = "Müslim (4/2071) • s.48",
             targetCount = 100
@@ -207,7 +207,7 @@ object ExtraZikirCollections {
             id = "khd_1",
             title = "Fatiha Sûresi 1-5. Ayetler",
             arabicText = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
-            transliteration = "Bismillahirrahmânirrahîm. Elhamdü lillâhi rabbil'alemin. Errahmânir'rahim. Mâliki yevmiddin. İyyâke na'budü ve iyyâke neste'în. İhdinessırâtel müstakîm. Sırâtellezine en'amte aleyhim ğayrilmağdûbi aleyhim ve leddâllîn.",
+            transliteration = "Bismillahirrahmânirrahîm. Elhamdu lillâhi rabbil'alemin. Errahmânir'rahim. Mâliki yevmiddin. İyyâke na'budü ve iyyâke neste'în. İhdinessırâtel müstakîm. Sırâtellezine en'amte aleyhim ğayrilmağdûbi aleyhim ve leddâllîn.",
             turkishMeaning = "Rahmân ve rahîm olan Allah’ın adıyla. Hamd (övme ve övülme), âlemlerin Rabbi Allah’a mahsustur. O, rahmândır ve rahîmdir. Ceza gününün mâlikidir. (Rabbimiz!) Ancak sana kulluk ederiz ve yalnız senden medet umarız. Bize doğru yolu göster. Kendilerine lütuf ve ikramda bulunduğun kimselerin yolunu; gazaba uğramışların ve sapmışların yolunu değil!",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.1)",
             targetCount = 1
