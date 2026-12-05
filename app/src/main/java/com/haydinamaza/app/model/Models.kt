@@ -76,11 +76,7 @@ enum class HighLatitudeRule(val displayName: String) {
 
 enum class NotificationSoundMode(val displayName: String) {
     SHORT_ADHAN("Kısa Ezan"),
-    LONG_ADHAN("Uzun Ezan"),
-    VOICE_COUNTDOWN("Sesli Kalan Süre"),
-    RINGTONE("Seçmeli Zil Sesi"),
-    CUSTOM_AUDIO("Özel MP3 / WAV"),
-    PLAIN_ALERT("Düz Uyarı Sesi")
+    VOICE_COUNTDOWN("Sesli Kalan Süre")
 }
 
 enum class QuranMushafType(
@@ -261,7 +257,7 @@ data class AppPreferences(
     val zikirArchive: List<ZikirArchiveEntry> = emptyList(),
     val selectedZikirIds: Set<String> = emptySet(),
     val widgetOpacity: Float = 0.90f,
-    val widgetFontScale: Float = 1.0f,
+    val widgetFontScale: Float = 0.90f,
     val periodicVoiceZikirEnabled: Boolean = false,
     val periodicVoiceZikirMinutes: Int = 30,
     val dailyLectureSuggestionEnabled: Boolean = false,
@@ -365,8 +361,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 8,
-        versionName = "0.08",
+        versionCode = 9,
+        versionName = "0.09",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

@@ -43,6 +43,7 @@ object AdhanScheduler {
     const val EXTRA_IS_REMINDER = "extra_is_reminder"
     const val EXTRA_REMINDER_MINUTES = "extra_reminder_minutes"
     const val EXTRA_IS_SUNRISE = "extra_is_sunrise"
+    const val EXTRA_TRIGGER_AT_MS = "extra_trigger_at_ms"
     const val EXTRA_ZIKIR_PERIOD = "extra_zikir_period"
     const val EXTRA_OPEN_TAB = "extra_open_tab"
     const val EXTRA_IS_TEST = "extra_is_test"
@@ -132,6 +133,7 @@ object AdhanScheduler {
                             putExtra(EXTRA_PRAYER_NAME, item.prayer.displayName)
                             putExtra(EXTRA_IS_REMINDER, false)
                             putExtra(EXTRA_IS_SUNRISE, isSunrise)
+                            putExtra(EXTRA_TRIGGER_AT_MS, item.timestampMillis)
                         }
                         scheduleUniversalExact(
                             context,
@@ -151,6 +153,7 @@ object AdhanScheduler {
                                 putExtra(EXTRA_IS_REMINDER, true)
                                 putExtra(EXTRA_REMINDER_MINUTES, prefs.reminderMinutesBefore)
                                 putExtra(EXTRA_IS_SUNRISE, false)
+                                putExtra(EXTRA_TRIGGER_AT_MS, remMillis)
                             }
                             scheduleUniversalExact(
                                 context,

@@ -9,6 +9,8 @@ import android.os.Build
 import java.security.MessageDigest
 import android.graphics.BitmapFactory
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -256,6 +258,54 @@ object TevhidLectureFeedStore {
         }
     }
 
+    suspend fun fetchShortsPlaylist(context: Context): List<LectureVideoItem> = withContext(Dispatchers.IO) {
+        val sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val cachedRaw = sp.getString("shorts_json", "[]") ?: "[]"
+        val cached = runCatching {
+            val arr = JSONArray(cachedRaw)
+            buildList<LectureVideoItem> {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    add(LectureVideoItem(o.optString("id"), o.optString("title"), o.optString("published"), o.optString("thumb"), isShort = true))
+                }
+            }
+        }.getOrDefault(emptyList())
+
+        val key = apiKey()
+        if (key.isBlank()) return@withContext cached
+        runCatching {
+            val (chId, _) = ensureChannelAndUploadsId(context)
+            if (!chId.startsWith("UC")) return@withContext cached
+            val shortsPlId = "UUSH" + chId.substring(2)
+            val url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=$shortsPlId&maxResults=50&key=$key"
+            val raw = httpGet(url, context)
+            if (raw.isBlank()) return@withContext cached
+            val arr = JSONObject(raw).optJSONArray("items") ?: JSONArray()
+            val list = buildList<LectureVideoItem> {
+                for (i in 0 until arr.length()) {
+                    val snip = arr.getJSONObject(i).optJSONObject("snippet") ?: continue
+                    val vid = snip.optJSONObject("resourceId")?.optString("videoId").orEmpty()
+                    val title = snip.optString("title")
+                    if (vid.isBlank() || title == "Deleted video" || title == "Private video") continue
+                    val pub = snip.optString("publishedAt").take(10)
+                    val thumb = snip.optJSONObject("thumbnails")?.optJSONObject("high")?.optString("url")
+                        ?: "https://i.ytimg.com/vi/$vid/hqdefault.jpg"
+                    add(LectureVideoItem(vid, title, pub, thumb, durationSeconds = 45, isShort = true))
+                }
+            }
+            if (list.isNotEmpty()) {
+                val jArr = JSONArray()
+                list.forEach { v ->
+                    jArr.put(JSONObject().apply {
+                        put("id", v.videoId); put("title", v.title); put("published", v.published); put("thumb", v.thumbnailUrl)
+                    })
+                }
+                sp.edit().putString("shorts_json", jArr.toString()).apply()
+            }
+            if (list.isNotEmpty()) list else cached
+        }.getOrDefault(cached)
+    }
+
     suspend fun fetchPlaylists(context: Context, forceRefresh: Boolean = false): List<LecturePlaylistItem> = withContext(Dispatchers.IO) {
         val sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val cached = getCachedPlaylists(context)
@@ -403,6 +453,7 @@ fun LecturesScreen(
     var activeTab by remember { mutableStateOf(LectureTab.VIDEOS) }
     var allVideos by remember { mutableStateOf(TevhidLectureFeedStore.getCachedVideos(context)) }
     var nextPageToken by remember { mutableStateOf<String?>(null) }
+    var dedicatedShorts by remember { mutableStateOf<List<LectureVideoItem>>(emptyList()) }
     var playlists by remember { mutableStateOf(TevhidLectureFeedStore.getCachedPlaylists(context)) }
     var selectedPlaylist by remember { mutableStateOf<LecturePlaylistItem?>(null) }
     var playlistVideos by remember { mutableStateOf<List<LectureVideoItem>>(emptyList()) }
@@ -422,6 +473,7 @@ fun LecturesScreen(
             val res = TevhidLectureFeedStore.fetchUploadsPage(context, pageToken = null, forceRefresh = force)
             allVideos = res.items
             nextPageToken = res.nextPageToken
+            dedicatedShorts = TevhidLectureFeedStore.fetchShortsPlaylist(context)
             playlists = TevhidLectureFeedStore.fetchPlaylists(context, forceRefresh = force)
             isLoading = false
         }
@@ -443,6 +495,7 @@ fun LecturesScreen(
         val res = TevhidLectureFeedStore.fetchUploadsPage(context, pageToken = null, forceRefresh = allVideos.isEmpty())
         allVideos = res.items
         nextPageToken = res.nextPageToken
+        dedicatedShorts = TevhidLectureFeedStore.fetchShortsPlaylist(context)
         playlists = TevhidLectureFeedStore.fetchPlaylists(context, forceRefresh = playlists.isEmpty())
         if (!initialVideoId.isNullOrBlank() && activeVideo == null) {
             activeVideo = allVideos.firstOrNull { it.videoId == initialVideoId }
@@ -527,43 +580,43 @@ fun LecturesScreen(
                             .aspectRatio(16f / 9f)
                             .background(Color.Black)
                     ) {
-                        AndroidView(
-                            factory = { ctx ->
-                                YouTubePlayerView(ctx).apply {
-                                    enableAutomaticInitialization = false
-                                    lifecycleOwner.lifecycle.addObserver(this)
-                                    val opts = IFramePlayerOptions.Builder()
-                                        .controls(1)
-                                        .fullscreen(1)
-                                        .build()
-                                    addFullscreenListener(object : FullscreenListener {
-                                        override fun onEnterFullscreen(view: View, exitFullscreen: () -> Unit) {
-                                            fullscreenView = view
-                                            exitFullscreenCallback = exitFullscreen
-                                        }
-                                        override fun onExitFullscreen() {
-                                            fullscreenView = null
-                                            exitFullscreenCallback = null
-                                        }
-                                    })
-                                    initialize(object : AbstractYouTubePlayerListener() {
-                                        override fun onReady(youTubePlayer: YouTubePlayer) {
-                                            playerRef = youTubePlayer
-                                            youTubePlayer.loadVideo(v.videoId, 0f)
-                                        }
-                                    }, opts)
-                                }
-                            },
-                            update = {
-                                playerRef?.let { p ->
-                                    if (it.tag != v.videoId) {
-                                        it.tag = v.videoId
-                                        p.loadVideo(v.videoId, 0f)
+                        key(v.videoId) {
+                            AndroidView(
+                                factory = { ctx ->
+                                    YouTubePlayerView(ctx).apply {
+                                        layoutParams = FrameLayout.LayoutParams(
+                                            ViewGroup.LayoutParams.MATCH_PARENT,
+                                            ViewGroup.LayoutParams.MATCH_PARENT
+                                        )
+                                        enableAutomaticInitialization = false
+                                        lifecycleOwner.lifecycle.addObserver(this)
+                                        val opts = IFramePlayerOptions.Builder()
+                                            .controls(1)
+                                            .fullscreen(1)
+                                            .rel(0)
+                                            .origin("https://www.youtube.com")
+                                            .build()
+                                        addFullscreenListener(object : FullscreenListener {
+                                            override fun onEnterFullscreen(view: View, exitFullscreen: () -> Unit) {
+                                                fullscreenView = view
+                                                exitFullscreenCallback = exitFullscreen
+                                            }
+                                            override fun onExitFullscreen() {
+                                                fullscreenView = null
+                                                exitFullscreenCallback = null
+                                            }
+                                        })
+                                        initialize(object : AbstractYouTubePlayerListener() {
+                                            override fun onReady(youTubePlayer: YouTubePlayer) {
+                                                playerRef = youTubePlayer
+                                                youTubePlayer.loadVideo(v.videoId, 0f)
+                                            }
+                                        }, opts)
                                     }
-                                }
-                            },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                                },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
 
                     LazyColumn(
@@ -692,7 +745,7 @@ fun LecturesScreen(
                         }
                     } else {
                         val regularVideos = remember(allVideos) { allVideos.filter { !it.isShort } }
-                        val shortsList = remember(allVideos) { allVideos.filter { it.isShort } }
+                        val shortsList = remember(allVideos, dedicatedShorts) { (dedicatedShorts + allVideos.filter { it.isShort }).distinctBy { it.videoId } }
                         val q = query.trim().lowercase(java.util.Locale("tr", "TR"))
 
                         LazyColumn(

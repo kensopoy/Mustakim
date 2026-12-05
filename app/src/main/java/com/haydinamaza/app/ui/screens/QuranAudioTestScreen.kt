@@ -265,6 +265,21 @@ fun QuranAudioTestScreen(
                                     }
                                     Spacer(Modifier.width(10.dp))
                                     Text(name, color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                                    val dlKey = "${moshaf.id}_$id"
+                                    val isDl = dlKey in state.downloadedKeys
+                                    val isDlNow = state.downloadingKey == dlKey
+                                    IconButton(onClick = { vm.downloadSurah(moshaf, id) }, modifier = Modifier.size(32.dp)) {
+                                        if (isDlNow) {
+                                            CircularProgressIndicator(color = c.gold, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                        } else {
+                                            Icon(
+                                                imageVector = if (isDl) Icons.Filled.DownloadDone else Icons.Filled.Download,
+                                                contentDescription = "İndir",
+                                                tint = if (isDl) Color(0xFF10B981) else c.textSecondary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
                                     Icon(
                                         imageVector = if (isCurrent && state.isPlaying) Icons.Filled.PauseCircle else Icons.Filled.PlayCircle,
                                         contentDescription = null,
@@ -291,6 +306,23 @@ fun QuranAudioTestScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(state.currentSure, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(state.currentReciter, color = c.textSecondary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            val curKey = state.activeMoshaf?.let { "${it.id}_${state.activeSureNo}" } ?: ""
+                            val curDownloaded = curKey in state.downloadedKeys
+                            val curDownloading = state.downloadingKey == curKey && curKey.isNotBlank()
+                            if (state.activeMoshaf != null && state.activeSureNo > 0) {
+                                IconButton(onClick = { vm.downloadCurrentSurah() }, modifier = Modifier.size(30.dp)) {
+                                    if (curDownloading) {
+                                        CircularProgressIndicator(color = c.gold, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Icon(
+                                            imageVector = if (curDownloaded) Icons.Filled.DownloadDone else Icons.Filled.Download,
+                                            contentDescription = "İndir",
+                                            tint = if (curDownloaded) Color(0xFF10B981) else c.gold,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
                             }
                             Text(
                                 text = "${formatMillis(state.positionMs)} / ${formatMillis(state.durationMs)}",

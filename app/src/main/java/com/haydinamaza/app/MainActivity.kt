@@ -22,7 +22,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -596,6 +600,8 @@ private fun HaydiNamazaRoot(
     onReopenOnboarding: () -> Unit
 ) {
     val navController = rememberNavController()
+    val quranAudioVm: QuranAudioViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val quranAudioState by quranAudioVm.uiState.collectAsState()
     val scope = rememberCoroutineScope()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: Routes.HOME
@@ -786,7 +792,7 @@ private fun HaydiNamazaRoot(
             }
 
             composable(Routes.QURAN_AUDIO_TEST) {
-                QuranAudioTestScreen(onBack = { goBack() })
+                QuranAudioTestScreen(vm = quranAudioVm, onBack = { goBack() })
             }
 
             composable(Routes.QURAN) {
@@ -956,6 +962,71 @@ private fun HaydiNamazaRoot(
                         }
                     ) {
                         Text("Göster", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+        if (quranAudioState.currentSure.isNotBlank() && currentRoute != Routes.QURAN_AUDIO_TEST) {
+            var miniDragX by remember { mutableFloatStateOf(0f) }
+            var miniDragY by remember { mutableFloatStateOf(0f) }
+            Surface(
+                color = LocalHaydiColors.current.cardElevated.copy(alpha = 0.96f),
+                shape = RoundedCornerShape(14.dp),
+                shadowElevation = 8.dp,
+                border = BorderStroke(1.dp, LocalHaydiColors.current.gold),
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 8.dp, end = 8.dp)
+                    .offset { IntOffset(miniDragX.roundToInt(), miniDragY.roundToInt()) }
+                    .width(196.dp)
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            miniDragX += dragAmount.x
+                            miniDragY += dragAmount.y
+                        }
+                    }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { navController.navigate(Routes.QURAN_AUDIO_TEST) }
+                    ) {
+                        Text(
+                            text = quranAudioState.currentSure,
+                            color = LocalHaydiColors.current.gold,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = quranAudioState.currentReciter,
+                            color = LocalHaydiColors.current.textSecondary,
+                            fontSize = 9.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    IconButton(onClick = { quranAudioVm.togglePlayPause() }, modifier = Modifier.size(28.dp)) {
+                        Icon(
+                            imageVector = if (quranAudioState.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = "Oynat/Duraklat",
+                            tint = LocalHaydiColors.current.gold,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    IconButton(onClick = { quranAudioVm.stopAndClear() }, modifier = Modifier.size(24.dp)) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Kapat",
+                            tint = LocalHaydiColors.current.textSecondary,
+                            modifier = Modifier.size(15.dp)
+                        )
                     }
                 }
             }

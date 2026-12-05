@@ -489,6 +489,8 @@ private fun CategoryItemsView(
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
+                val isKuranHadis = category.id == "kuran_hadis_dualar"
+                if (!isKuranHadis) {
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(14.dp))
@@ -511,6 +513,7 @@ private fun CategoryItemsView(
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold
                     )
+                }
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -539,7 +542,9 @@ private fun CategoryItemsView(
                     item = zikir,
                     showArabic = prefs.zikirShowArabic,
                     showLatin = prefs.zikirShowTransliteration,
-                    memorizeMode = memorizeMode,
+                    memorizeMode = if (category.id == "kuran_hadis_dualar") false else memorizeMode,
+                    showCheckbox = category.id != "kuran_hadis_dualar",
+                    showAudioControls = category.id != "kuran_hadis_dualar",
                     isPlaying = isPlayingThis,
                     activeLanguage = if (isPlayingThis) zikirPlayback.activeLanguage else null,
                     remainingRepeats = if (isPlayingThis) zikirPlayback.remainingRepeats else 0,
@@ -909,6 +914,8 @@ private fun ZikirReadCard(
     showArabic: Boolean,
     showLatin: Boolean,
     memorizeMode: Boolean,
+    showCheckbox: Boolean = true,
+    showAudioControls: Boolean = true,
     isPlaying: Boolean,
     activeLanguage: ZikirListenLanguage?,
     remainingRepeats: Int,
@@ -935,13 +942,15 @@ private fun ZikirReadCard(
             .padding(14.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(
-                checked = isChecked,
-                onCheckedChange = { onToggleChecked() },
-                colors = CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold, uncheckedColor = c.goldBorder),
-                modifier = Modifier.size(32.dp)
-            )
-            Spacer(Modifier.width(4.dp))
+            if (showCheckbox) {
+                Checkbox(
+                    checked = isChecked,
+                    onCheckedChange = { onToggleChecked() },
+                    colors = CheckboxDefaults.colors(checkedColor = c.gold, checkmarkColor = c.onGold, uncheckedColor = c.goldBorder),
+                    modifier = Modifier.size(32.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+            }
             Text(item.title, color = if (isDone) Color(0xFF4ADE80) else c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Box(
                 modifier = Modifier
@@ -953,6 +962,7 @@ private fun ZikirReadCard(
             }
         }
 
+        if (showAudioControls) {
         // Dinleme dili seçimi (Arapça / Latince / Türkçe) - Erkek sesi
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1031,6 +1041,7 @@ private fun ZikirReadCard(
                     }
                 }
             }
+        }
         }
 
         if (memorizeMode && !revealedInMemorize) {

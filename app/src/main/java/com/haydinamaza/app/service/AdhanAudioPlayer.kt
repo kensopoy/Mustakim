@@ -68,29 +68,8 @@ class AdhanAudioPlayer(private val context: Context) {
         }
 
         return runCatching {
-            val uriToPlay: Uri = when (mode) {
-                NotificationSoundMode.SHORT_ADHAN -> {
-                    val resId = resolveAdhanResId(adhanIndex, isLong = false)
-                    Uri.parse("android.resource://${context.packageName}/$resId")
-                }
-                NotificationSoundMode.LONG_ADHAN -> {
-                    val resId = resolveAdhanResId(adhanIndex, isLong = true)
-                    Uri.parse("android.resource://${context.packageName}/$resId")
-                }
-                NotificationSoundMode.RINGTONE -> {
-                    when {
-                        ringtoneUri.isNotBlank() -> Uri.parse(ringtoneUri)
-                        customAudioUri.isNotBlank() -> Uri.parse(customAudioUri)
-                        else -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                    }
-                }
-                NotificationSoundMode.CUSTOM_AUDIO -> {
-                    if (customAudioUri.isNotBlank()) Uri.parse(customAudioUri)
-                    else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                }
-                else -> RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            }
+            val resId = resolveAdhanResId(adhanIndex, isLong = false)
+            val uriToPlay: Uri = Uri.parse("android.resource://${context.packageName}/$resId")
 
             val player = MediaPlayer().apply {
                 setAudioAttributes(

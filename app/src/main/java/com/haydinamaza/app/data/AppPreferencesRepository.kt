@@ -170,7 +170,7 @@ class AppPreferencesRepository(private val context: Context) {
                 zikirArchive = parseArchiveJson(p[Keys.ZIKIR_ARCHIVE_JSON] ?: "{}"),
                 selectedZikirIds = parseStringSetJson(p[Keys.SELECTED_ZIKIR_IDS_JSON] ?: "[]"),
                 widgetOpacity = (p[Keys.WIDGET_OPACITY] ?: 0.90f).coerceIn(0.15f, 1.0f),
-                widgetFontScale = (p[Keys.WIDGET_FONT_SCALE] ?: 1.0f).coerceIn(0.80f, 1.50f),
+                widgetFontScale = (p[Keys.WIDGET_FONT_SCALE] ?: 0.90f).coerceIn(0.80f, 1.50f),
                 periodicVoiceZikirEnabled = p[Keys.PERIODIC_VOICE_ZIKIR_ENABLED] ?: false,
                 periodicVoiceZikirMinutes = p[Keys.PERIODIC_VOICE_ZIKIR_MINUTES] ?: 30,
                 dailyLectureSuggestionEnabled = p[Keys.DAILY_LECTURE_ENABLED] ?: false,
@@ -253,7 +253,7 @@ class AppPreferencesRepository(private val context: Context) {
         context.dataStore.edit {
             it[Keys.RINGTONE_URI] = uri
             it[Keys.RINGTONE_NAME] = title
-            it[Keys.NOTIF_SOUND_MODE] = NotificationSoundMode.RINGTONE.name
+            it[Keys.NOTIF_SOUND_MODE] = NotificationSoundMode.VOICE_COUNTDOWN.name
         }
     }
 
@@ -261,7 +261,7 @@ class AppPreferencesRepository(private val context: Context) {
         context.dataStore.edit {
             it[Keys.CUSTOM_AUDIO_URI] = uri
             it[Keys.CUSTOM_AUDIO_NAME] = displayName
-            it[Keys.NOTIF_SOUND_MODE] = NotificationSoundMode.CUSTOM_AUDIO.name
+            it[Keys.NOTIF_SOUND_MODE] = NotificationSoundMode.VOICE_COUNTDOWN.name
         }
     }
 

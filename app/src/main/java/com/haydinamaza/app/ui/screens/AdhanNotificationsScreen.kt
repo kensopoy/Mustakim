@@ -268,11 +268,7 @@ fun AdhanNotificationsScreen(
                                     Icon(
                                         imageVector = when (mode) {
                                             NotificationSoundMode.SHORT_ADHAN -> Icons.Filled.Mosque
-                                            NotificationSoundMode.LONG_ADHAN -> Icons.Filled.Campaign
                                             NotificationSoundMode.VOICE_COUNTDOWN -> Icons.Filled.RecordVoiceOver
-                                            NotificationSoundMode.RINGTONE -> Icons.Filled.NotificationsActive
-                                            NotificationSoundMode.CUSTOM_AUDIO -> Icons.Filled.AudioFile
-                                            NotificationSoundMode.PLAIN_ALERT -> Icons.Filled.Notifications
                                         },
                                         contentDescription = null,
                                         tint = if (active) c.gold else c.textSecondary,
@@ -292,7 +288,7 @@ fun AdhanNotificationsScreen(
                     }
                 }
 
-                if (prefs.notificationSoundMode == NotificationSoundMode.SHORT_ADHAN || prefs.notificationSoundMode == NotificationSoundMode.LONG_ADHAN) {
+                if (prefs.notificationSoundMode == NotificationSoundMode.SHORT_ADHAN) {
                     Spacer(Modifier.height(10.dp))
                     Text(
                         text = if (prefs.notificationSoundMode == NotificationSoundMode.SHORT_ADHAN) "Kısa Ezan Makamı Seçimi" else "Uzun Ezan Makamı Seçimi",
@@ -410,11 +406,7 @@ fun AdhanNotificationsScreen(
                         Text(
                             text = when (prefs.notificationSoundMode) {
                                 NotificationSoundMode.SHORT_ADHAN -> "Seçilen Kısa Ezan (${prefs.selectedAdhanIndex}. Makam) sesini çalar."
-                                NotificationSoundMode.LONG_ADHAN -> "Seçilen Uzun Ezan (${prefs.selectedAdhanIndex}. Makam) sesini çalar."
                                 NotificationSoundMode.VOICE_COUNTDOWN -> "Sıradaki namaza kalan süreyi Türkçe erkek sesiyle söyler."
-                                NotificationSoundMode.RINGTONE -> "Seçilen zil sesini test eder."
-                                NotificationSoundMode.CUSTOM_AUDIO -> "Seçilen MP3 / WAV dosyasını test eder."
-                                NotificationSoundMode.PLAIN_ALERT -> "Düz bildirim uyarı sesini test eder."
                             },
                             color = c.textSecondary,
                             fontSize = 12.sp

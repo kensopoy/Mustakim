@@ -587,20 +587,14 @@ fun OnboardingScreen(
                             Spacer(Modifier.height(6.dp))
                             Text("Ezan ve Bildirim Sesi Tercihi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Spacer(Modifier.height(4.dp))
-                            NotificationSoundMode.entries.filter { it != NotificationSoundMode.RINGTONE }.forEach { mode ->
-                                val extra = if (mode == NotificationSoundMode.CUSTOM_AUDIO && prefs.customAudioUri.isNotBlank()) " (${prefs.customAudioName})" else ""
+                            NotificationSoundMode.entries.forEach { mode ->
                                 OnboardingRadioRow(
-                                    label = mode.displayName + extra,
+                                    label = mode.displayName,
                                     selected = prefs.notificationSoundMode == mode,
-                                    onClick = {
-                                        onSetSoundMode(mode)
-                                        if (mode == NotificationSoundMode.CUSTOM_AUDIO) {
-                                            audioPickerLauncher.launch(arrayOf("audio/mpeg", "audio/wav", "audio/x-wav", "audio/*"))
-                                        }
-                                    }
+                                    onClick = { onSetSoundMode(mode) }
                                 )
                             }
-                            if (prefs.notificationSoundMode == NotificationSoundMode.SHORT_ADHAN || prefs.notificationSoundMode == NotificationSoundMode.LONG_ADHAN) {
+                            if (prefs.notificationSoundMode == NotificationSoundMode.SHORT_ADHAN) {
                                 Spacer(Modifier.height(6.dp))
                                 Text("Ezan Makamı Seçimi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                 Spacer(Modifier.height(4.dp))

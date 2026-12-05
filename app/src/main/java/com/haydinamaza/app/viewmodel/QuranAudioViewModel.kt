@@ -2,7 +2,13 @@ package com.haydinamaza.app.viewmodel
 
 import android.app.Application
 import android.content.ComponentName
+import android.net.Uri
 import android.os.Bundle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -36,6 +42,10 @@ data class QuranAudioUiState(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val playbackSpeed: Float = 1.0f,
+    val downloadedKeys: Set<String> = emptySet(),
+    val downloadingKey: String? = null,
+    val activeMoshaf: Moshaf? = null,
+    val activeSureNo: Int = 0,
     val error: String? = null
 )
 
@@ -63,10 +73,12 @@ class QuranAudioViewModel(application: Application) : AndroidViewModel(applicati
         }
 
         override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+            val sNo = mediaMetadata.extras?.getInt("sure_no") ?: 0
             _uiState.update {
                 it.copy(
                     currentSure = mediaMetadata.title?.toString().orEmpty(),
                     currentReciter = mediaMetadata.artist?.toString().orEmpty(),
+                    activeSureNo = if (sNo > 0) sNo else it.activeSureNo,
                     durationMs = controller?.duration?.coerceAtLeast(0L) ?: 0L
                 )
             }
@@ -78,9 +90,23 @@ class QuranAudioViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     init {
+        scanDownloadedFiles()
         loadCatalog()
         connectController()
         startPositionTicker()
+    }
+
+    private fun audioDir(): File = File(getApplication<Application>().filesDir, "quran_audio").apply { mkdirs() }
+
+    private fun localFile(moshafId: Int, sureNo: Int): File = File(audioDir(), "${moshafId}_${sureNo}.mp3")
+
+    private fun scanDownloadedFiles() {
+        val keys = audioDir().listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".mp3") && it.length() > 1024L }
+            ?.map { it.name.removeSuffix(".mp3") }
+            ?.toSet()
+            ?: emptySet()
+        _uiState.update { it.copy(downloadedKeys = keys) }
     }
 
     private fun loadCatalog() {
@@ -167,7 +193,8 @@ class QuranAudioViewModel(application: Application) : AndroidViewModel(applicati
         if (surahs.isEmpty()) return
 
         val mediaItems = surahs.map { surah ->
-            val url = repo.buildAudioUrl(moshaf, surah.id)
+            val f = localFile(moshaf.id, surah.id)
+            val uriStr = if (f.exists() && f.length() > 1024L) Uri.fromFile(f).toString() else repo.buildAudioUrl(moshaf, surah.id)
             val meta = MediaMetadata.Builder()
                 .setTitle("${surah.id}. ${surah.name}")
                 .setArtist(reciter.name)
@@ -176,13 +203,13 @@ class QuranAudioViewModel(application: Application) : AndroidViewModel(applicati
                 .build()
             MediaItem.Builder()
                 .setMediaId("${moshaf.id}_${surah.id}")
-                .setUri(url)
+                .setUri(uriStr)
                 .setMediaMetadata(meta)
                 .build()
         }
 
         val startIndex = surahs.indexOfFirst { it.id == sureNo }.coerceAtLeast(0)
-        _uiState.update { it.copy(error = null) }
+        _uiState.update { it.copy(error = null, activeMoshaf = moshaf, activeSureNo = sureNo) }
         mc.setMediaItems(mediaItems, startIndex, 0L)
         mc.prepare()
         mc.play()
@@ -223,6 +250,52 @@ class QuranAudioViewModel(application: Application) : AndroidViewModel(applicati
         val mc = controller ?: return
         mc.setPlaybackSpeed(speed)
         _uiState.update { it.copy(playbackSpeed = speed) }
+    }
+
+    fun downloadSurah(moshaf: Moshaf, sureNo: Int) {
+        val key = "${moshaf.id}_${sureNo}"
+        if (_uiState.value.downloadingKey == key) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(downloadingKey = key, error = null) }
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dest = localFile(moshaf.id, sureNo)
+                    val tmp = File(dest.parentFile, dest.name + ".tmp")
+                    val conn = (URL(repo.buildAudioUrl(moshaf, sureNo)).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15000
+                        readTimeout = 45000
+                    }
+                    try {
+                        if (conn.responseCode !in 200..299) return@runCatching false
+                        conn.inputStream.use { input ->
+                            tmp.outputStream().use { out -> input.copyTo(out) }
+                        }
+                    } finally {
+                        conn.disconnect()
+                    }
+                    if (dest.exists()) dest.delete()
+                    tmp.renameTo(dest) && dest.length() > 1024L
+                }.getOrDefault(false)
+            }
+            if (ok) {
+                scanDownloadedFiles()
+            } else {
+                _uiState.update { it.copy(error = "Sure indirilemedi.") }
+            }
+            _uiState.update { it.copy(downloadingKey = null) }
+        }
+    }
+
+    fun downloadCurrentSurah() {
+        val m = _uiState.value.activeMoshaf ?: return
+        val s = _uiState.value.activeSureNo
+        if (s > 0) downloadSurah(m, s)
+    }
+
+    fun stopAndClear() {
+        controller?.stop()
+        controller?.clearMediaItems()
+        _uiState.update { it.copy(isPlaying = false, currentSure = "", currentReciter = "", activeSureNo = 0) }
     }
 
     override fun onCleared() {

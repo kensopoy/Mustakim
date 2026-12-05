@@ -38,6 +38,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val isReminder = intent.getBooleanExtra(AdhanScheduler.EXTRA_IS_REMINDER, false)
         val remMin = intent.getIntExtra(AdhanScheduler.EXTRA_REMINDER_MINUTES, 10)
         val isSunrise = intent.getBooleanExtra(AdhanScheduler.EXTRA_IS_SUNRISE, false)
+        val triggerAtMs = intent.getLongExtra(AdhanScheduler.EXTRA_TRIGGER_AT_MS, 0L)
+        val isDelayed = triggerAtMs > 0L && (System.currentTimeMillis() - triggerAtMs) > 4 * 60_000L
 
         val (channelId, title, text) = when {
             isSunrise -> Triple(AdhanScheduler.CHANNEL_REMINDER, "Güneş Doğuşu Hatırlatması", "Güneş doğuşu vakti girdi.")
@@ -85,7 +87,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 val prefs = AppPreferencesRepository(context.applicationContext).preferencesFlow.first()
                 val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 val ringerMode = audioManager.ringerMode
-                if (AlertSilenceManager.shouldSuppressAlert(context.applicationContext, isReminder) || ringerMode == AudioManager.RINGER_MODE_SILENT || prefs.appSoundQuickMode == AppSoundQuickMode.SILENT_ALL) {
+                if (isDelayed || AlertSilenceManager.shouldSuppressAlert(context.applicationContext, isReminder) || ringerMode == AudioManager.RINGER_MODE_SILENT || prefs.appSoundQuickMode == AppSoundQuickMode.SILENT_ALL) {
                     return@launch
                 }
                 if (ringerMode == AudioManager.RINGER_MODE_VIBRATE || prefs.appSoundQuickMode == AppSoundQuickMode.VIBRATE_ONLY) {
@@ -119,11 +121,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                         announcer.shutdown()
                         AlertSilenceManager.endSession()
                     }
-                    NotificationSoundMode.SHORT_ADHAN,
-                    NotificationSoundMode.LONG_ADHAN,
-                    NotificationSoundMode.RINGTONE,
-                    NotificationSoundMode.CUSTOM_AUDIO,
-                    NotificationSoundMode.PLAIN_ALERT -> {
+                    NotificationSoundMode.SHORT_ADHAN -> {
                         val player = AdhanAudioPlayer(context.applicationContext)
                         AlertSilenceManager.beginSession(context.applicationContext, notificationId = notifId, adhanPlayer = player)
                         var completed = false
@@ -146,7 +144,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                                     putExtra("rem_min", remMin)
                                 })
                             }
-                            val maxWaitMs = if (prefs.notificationSoundMode == NotificationSoundMode.LONG_ADHAN) 180_000L else 30_000L
+                            val maxWaitMs = 30_000L
                             var waited = 0L
                             while (!completed && !AlertSilenceManager.isSilenced && waited < maxWaitMs) {
                                 delay(250L)
