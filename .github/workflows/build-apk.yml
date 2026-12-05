@@ -55,11 +55,13 @@ jobs:
 
       - name: Son Sürüm APK Yayınla (GitHub Release - İsteğe Bağlı)
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release == 'true'
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/*.apk Mustakim.apk
+          set -e
+          APK_FILE=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          cp "$APK_FILE" Mustakim.apk
           gh release delete latest --yes --cleanup-tag || true
           git push origin :refs/tags/latest || true
-          gh release create latest Mustakim.apk --title "Müstakim Son Sürüm" --notes "Otomatik derlenen son Müstakim APK sürümü" --latest
+          sleep 3
+          gh release create latest Mustakim.apk --target "${{ github.sha }}" --title "Müstakim Son Sürüm" --notes "Otomatik derlenen son Müstakim APK sürümü" --latest
