@@ -15,6 +15,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,6 +66,7 @@ import com.haydinamaza.app.ui.screens.*
 import com.haydinamaza.app.ui.theme.HaydiNamazaTheme
 import com.haydinamaza.app.ui.theme.LocalHaydiColors
 import com.haydinamaza.app.viewmodel.MainViewModel
+import com.haydinamaza.app.viewmodel.QuranAudioViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
