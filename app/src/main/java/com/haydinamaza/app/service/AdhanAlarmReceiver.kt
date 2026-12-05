@@ -64,6 +64,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setAutoCancel(true)
+                .setSilent(true)
                 .setContentIntent(contentPi)
                 .setDeleteIntent(silencePi)
                 .addAction(android.R.drawable.ic_lock_silent_mode, "Sustur", silencePi)
@@ -97,6 +98,14 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     NotificationSoundMode.VOICE_COUNTDOWN -> {
                         val announcer = VoiceCountdownAnnouncer(context.applicationContext)
                         AlertSilenceManager.beginSession(context.applicationContext, notificationId = notifId, announcer = announcer)
+                        runCatching {
+                            context.startActivity(Intent(context, PrayerSilentPromptActivity::class.java).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                putExtra("prayer_name", prayerName)
+                                putExtra("is_reminder", isReminder)
+                                putExtra("rem_min", remMin)
+                            })
+                        }
                         when {
                             isSunrise -> announcer.announcePrayerEntered("Güneş", prefs.appAudioVolume)
                             isReminder -> announcer.announcePrayerReminder(prayerName, remMin, prefs.appAudioVolume)
@@ -125,9 +134,18 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                             volume = prefs.appAudioVolume,
                             silentBehavior = prefs.silentModeBehavior,
                             adhanIndex = prefs.selectedAdhanIndex,
+                            quickMode = prefs.appSoundQuickMode,
                             onComplete = { completed = true }
                         )
                         if (started) {
+                            runCatching {
+                                context.startActivity(Intent(context, PrayerSilentPromptActivity::class.java).apply {
+                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                    putExtra("prayer_name", prayerName)
+                                    putExtra("is_reminder", isReminder)
+                                    putExtra("rem_min", remMin)
+                                })
+                            }
                             val maxWaitMs = if (prefs.notificationSoundMode == NotificationSoundMode.LONG_ADHAN) 180_000L else 30_000L
                             var waited = 0L
                             while (!completed && !AlertSilenceManager.isSilenced && waited < maxWaitMs) {

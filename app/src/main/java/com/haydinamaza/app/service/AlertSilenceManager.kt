@@ -117,17 +117,18 @@ object AlertSilenceManager {
         // 1. Power tuşu (Ekran kapandığında anında sustur)
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
-                if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                if (intent.action == Intent.ACTION_SCREEN_OFF || intent.action == "android.media.VOLUME_CHANGED_ACTION") {
                     silenceAll(appCtx)
                 }
             }
         }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction("android.media.VOLUME_CHANGED_ACTION")
         }
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                appCtx.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                appCtx.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
             } else {
                 appCtx.registerReceiver(receiver, filter)
             }

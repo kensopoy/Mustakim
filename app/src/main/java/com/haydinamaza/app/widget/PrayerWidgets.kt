@@ -91,23 +91,37 @@ object WidgetUpdater {
                 WidgetNotificationStyle.EMERALD -> R.drawable.widget_bg_emerald
                 WidgetNotificationStyle.AMOLED_BLACK -> R.drawable.widget_bg_amoled
                 WidgetNotificationStyle.GLASS_GREEN_PILL -> R.drawable.widget_bg_glass
+                WidgetNotificationStyle.KLASIK_KREM -> R.drawable.widget_bg_krem
+                WidgetNotificationStyle.OSMANLI_BORDO -> R.drawable.widget_bg_bordo
+                WidgetNotificationStyle.DERIN_TURKUAZ -> R.drawable.widget_bg_turkuaz
+                WidgetNotificationStyle.GECE_ALTIN_CERCEVE -> R.drawable.widget_bg_gece_altin
+                WidgetNotificationStyle.SEFFAF_MINIMAL_BUZ -> R.drawable.widget_bg_minimal_buz
             }
             val compactBgRes = when (style) {
                 WidgetNotificationStyle.DARK_GOLD -> R.drawable.widget_bg_compact
-                WidgetNotificationStyle.LIGHT_MATERIAL -> R.drawable.widget_bg_light_material
-                WidgetNotificationStyle.EMERALD -> R.drawable.widget_bg_emerald
-                WidgetNotificationStyle.AMOLED_BLACK -> R.drawable.widget_bg_amoled
-                WidgetNotificationStyle.GLASS_GREEN_PILL -> R.drawable.widget_bg_glass
+                else -> bgRes
             }
-            val isLight = style == WidgetNotificationStyle.LIGHT_MATERIAL
-            val primaryText = if (isLight) Color.parseColor("#0F172A") else Color.parseColor("#FFFFFF")
-            val secondaryText = if (isLight) Color.parseColor("#475569") else Color.parseColor("#CBD5E1")
+            val isLight = style == WidgetNotificationStyle.LIGHT_MATERIAL || style == WidgetNotificationStyle.KLASIK_KREM
+            val primaryText = when (style) {
+                WidgetNotificationStyle.KLASIK_KREM -> Color.parseColor("#3B2810")
+                WidgetNotificationStyle.LIGHT_MATERIAL -> Color.parseColor("#0F172A")
+                else -> Color.parseColor("#FFFFFF")
+            }
+            val secondaryText = when (style) {
+                WidgetNotificationStyle.KLASIK_KREM -> Color.parseColor("#6B5130")
+                WidgetNotificationStyle.LIGHT_MATERIAL -> Color.parseColor("#475569")
+                else -> Color.parseColor("#CBD5E1")
+            }
             val accentColor = when (style) {
-                WidgetNotificationStyle.DARK_GOLD -> Color.parseColor("#E9B83F")
+                WidgetNotificationStyle.DARK_GOLD, WidgetNotificationStyle.GECE_ALTIN_CERCEVE -> Color.parseColor("#E9B83F")
                 WidgetNotificationStyle.LIGHT_MATERIAL -> Color.parseColor("#0F6B75")
                 WidgetNotificationStyle.EMERALD -> Color.parseColor("#FDE68A")
                 WidgetNotificationStyle.AMOLED_BLACK -> Color.parseColor("#EF4444")
                 WidgetNotificationStyle.GLASS_GREEN_PILL -> Color.parseColor("#10B981")
+                WidgetNotificationStyle.KLASIK_KREM -> Color.parseColor("#9A6B16")
+                WidgetNotificationStyle.OSMANLI_BORDO -> Color.parseColor("#F5C85B")
+                WidgetNotificationStyle.DERIN_TURKUAZ -> Color.parseColor("#5EEAD4")
+                WidgetNotificationStyle.SEFFAF_MINIMAL_BUZ -> Color.parseColor("#F8FAFC")
             }
 
             val widgetPrefs = context.getSharedPreferences("haydi_widget_prefs", Context.MODE_PRIVATE)
@@ -158,29 +172,28 @@ object WidgetUpdater {
                 val scale = (minOf(hScale, wScale) * userScale).coerceIn(0.85f, 1.55f)
 
                 val isGlass = style == WidgetNotificationStyle.GLASS_GREEN_PILL
-                val headlineText = if (isGlass) {
-                    shortRem
-                } else if (isSingleRow) {
+                val headlineText = if (isSingleRow) {
                     "$nextToWord: $shortRem"
                 } else {
                     "$nextFull vaktine $shortRem kaldı"
                 }
-                val rightLabel = if (isGlass) "${DateUtils.formatHijri(now)} • ${prefs.cityName}" else prefs.cityName
+                val rightLabel = prefs.cityName
+                val density = context.resources.displayMetrics.density
 
                 val views = RemoteViews(context.packageName, R.layout.widget_wide).apply {
                     setInt(R.id.widget_bg_img, "setImageResource", bgRes)
                     setInt(R.id.widget_bg_img, "setImageAlpha", (widgetPrefs.getFloat("opacity_$id", prefs.widgetOpacity) * 255).toInt().coerceIn(30, 255))
-                    val padH = (10 * scale).toInt().coerceAtLeast(6)
-                    val padV = if (isSingleRow) 4 else 8
+                    val padH = (16f * density).toInt()
+                    val padV = ((if (isSingleRow) 6f else 9f) * density).toInt()
                     setViewPadding(R.id.widget_wide_inner, padH, padV, padH, padV)
 
                     setTextViewText(R.id.widget_wide_city, rightLabel)
-                    setTextColor(R.id.widget_wide_city, if (isGlass) Color.WHITE else secondaryText)
-                    setTextViewTextSize(R.id.widget_wide_city, TypedValue.COMPLEX_UNIT_DIP, 12.5f * scale)
+                    setTextColor(R.id.widget_wide_city, if (isGlass) Color.parseColor("#E2E8F0") else secondaryText)
+                    setTextViewTextSize(R.id.widget_wide_city, TypedValue.COMPLEX_UNIT_DIP, 11.2f * scale)
 
                     setTextViewText(R.id.widget_wide_headline, headlineText)
                     setTextColor(R.id.widget_wide_headline, if (isGlass) Color.WHITE else accentColor)
-                    setTextViewTextSize(R.id.widget_wide_headline, TypedValue.COMPLEX_UNIT_DIP, 14.5f * scale)
+                    setTextViewTextSize(R.id.widget_wide_headline, TypedValue.COMPLEX_UNIT_DIP, 13.2f * scale)
 
                     if (isLight) {
                         setInt(R.id.widget_wide_grid, "setBackgroundResource", R.drawable.widget_pill_light)
@@ -192,8 +205,8 @@ object WidgetUpdater {
                         val isActive = item.prayer == currentPrayer || (currentPrayer == null && item.prayer == next.prayer)
                         setTextViewText(wwNameIds[idx], labelFor(item.prayer))
                         setTextViewText(wwTimeIds[idx], item.formatted)
-                        setTextViewTextSize(wwNameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.8f * scale)
-                        setTextViewTextSize(wwTimeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 13.0f * scale)
+                        setTextViewTextSize(wwNameIds[idx], TypedValue.COMPLEX_UNIT_DIP, 10.6f * scale)
+                        setTextViewTextSize(wwTimeIds[idx], TypedValue.COMPLEX_UNIT_DIP, 11.6f * scale)
 
                         if (isActive && isLight) {
                             setInt(wwColIds[idx], "setBackgroundResource", R.drawable.widget_pill_active_teal)

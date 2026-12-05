@@ -128,9 +128,14 @@ object ZikirCatalog {
         )
     )
 
-    val categories: List<ZikirCategory> = ExtraZikirCollections.featuredTopCategories + listOf(
-        ZikirCategory("morning", "Sabah Zikirleri", "أذكار الصباح", morningZikirler),
-        ZikirCategory("evening", "Akşam Zikirleri", "أذكار المساء", eveningZikirler),
+    private val mergedMorning: List<ZikirItem> = (morningZikirler + (ExtraZikirCollections.featuredTopCategories.firstOrNull { it.id == "taybe_morning" }?.items ?: emptyList())).distinctBy { it.title.trim().lowercase() }
+    private val mergedEvening: List<ZikirItem> = (eveningZikirler + (ExtraZikirCollections.featuredTopCategories.firstOrNull { it.id == "taybe_evening" }?.items ?: emptyList())).distinctBy { it.title.trim().lowercase() }
+
+    val categories: List<ZikirCategory> = listOfNotNull(
+        ExtraZikirCollections.featuredTopCategories.firstOrNull { it.id == "kuran_hadis_dualar" }
+    ) + listOf(
+        ZikirCategory("morning", "Sabah Zikirleri", "أذكار الصباح", mergedMorning),
+        ZikirCategory("evening", "Akşam Zikirleri", "أذكار المساء", mergedEvening),
         ZikirCategory(
             id = "after_prayer",
             title = "Namaz Sonrası Tesbihat",

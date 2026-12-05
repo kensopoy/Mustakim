@@ -1,6 +1,7 @@
 package com.haydinamaza.app.ui.screens
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.pdf.PdfRenderer
@@ -316,6 +317,17 @@ fun QuranScreen(
                     item {
                         GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { mainCategory = QuranMainCategory.READ }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { isLandscape = !isLandscape },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.ScreenRotation,
+                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
+                                        tint = if (isLandscape) c.gold else c.textSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                                 Box(
                                     modifier = Modifier
                                         .size(46.dp)
@@ -339,6 +351,17 @@ fun QuranScreen(
                     item {
                         GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQuranAudio) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { isLandscape = !isLandscape },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.ScreenRotation,
+                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
+                                        tint = if (isLandscape) c.gold else c.textSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                                 Box(
                                     modifier = Modifier
                                         .size(46.dp)
@@ -362,6 +385,17 @@ fun QuranScreen(
                     item {
                         GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { mainCategory = QuranMainCategory.MEAL_TEFSIR }) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { isLandscape = !isLandscape },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.ScreenRotation,
+                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
+                                        tint = if (isLandscape) c.gold else c.textSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                                 Box(
                                     modifier = Modifier
                                         .size(46.dp)
@@ -484,6 +518,17 @@ fun QuranScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { isLandscape = !isLandscape },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.ScreenRotation,
+                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
+                                        tint = if (isLandscape) c.gold else c.textSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                                 Text(type.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f, fill = false))
                                 Spacer(Modifier.width(8.dp))
                                 Box(
@@ -507,193 +552,6 @@ fun QuranScreen(
                     }
                 }
 
-                // 4. Modern Fihrist & Yer İmleri Sekmeleri
-                item {
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(c.cardBg)
-                            .border(1.dp, c.goldBorder, RoundedCornerShape(14.dp))
-                            .padding(4.dp)
-                    ) {
-                        QuranHubTab.entries.forEach { tab ->
-                            val active = hubTab == tab
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (active) c.gold else Color.Transparent)
-                                    .clickable { hubTab = tab }
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = if (tab == QuranHubTab.BOOKMARKS && prefs.quranBookmarks.isNotEmpty())
-                                        "Yer İmleri (${prefs.quranBookmarks.size})"
-                                    else tab.label,
-                                    color = if (active) c.onGold else c.textPrimary,
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (hubTab == QuranHubTab.SURAHS) {
-                    item {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            placeholder = { Text("Sûre adı veya numarası ara (örn: Yâsîn, Kehf, 36)...", color = c.textSecondary, fontSize = 12.5.sp) },
-                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.gold) },
-                            trailingIcon = {
-                                if (searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Filled.Close, contentDescription = "Temizle", tint = c.textSecondary)
-                                    }
-                                }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = c.gold,
-                                unfocusedBorderColor = c.goldBorder,
-                                focusedTextColor = c.textPrimary,
-                                unfocusedTextColor = c.textPrimary,
-                                focusedContainerColor = c.cardBg,
-                                unfocusedContainerColor = c.cardBg
-                            )
-                        )
-                    }
-
-                    val normQ = normalizeQuranSearch(searchQuery.trim())
-                    val filteredSurahs = if (normQ.isEmpty()) QuranCatalog.surahs else {
-                        QuranCatalog.surahs.filter {
-                            normalizeQuranSearch(it.nameTr).contains(normQ) ||
-                                it.number.toString() == normQ
-                        }
-                    }
-
-                    items(filteredSurahs, key = { it.number }) { surah ->
-                        val shape = RoundedCornerShape(14.dp)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(shape)
-                                .background(c.cardBg)
-                                .border(1.dp, c.goldBorder.copy(alpha = 0.45f), shape)
-                                .clickable { openMushafAtMushafPage(resumeMushaf, surah.startPage) }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(c.gold.copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("${surah.number}", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
-                            }
-                            Spacer(Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(surah.nameTr, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                                Text(
-                                    text = "${surah.revelationPlace} • ${surah.ayahCount} Ayet • Sayfa ${surah.startPage}",
-                                    color = c.textSecondary,
-                                    fontSize = 11.5.sp
-                                )
-                            }
-                            Text(
-                                text = surah.nameAr,
-                                color = c.gold,
-                                fontFamily = QuranArabicFontFamily,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                } else if (hubTab == QuranHubTab.JUZ) {
-                    items(QuranCatalog.juzList, key = { it.number }) { juz ->
-                        val shape = RoundedCornerShape(14.dp)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(shape)
-                                .background(c.cardBg)
-                                .border(1.dp, c.goldBorder.copy(alpha = 0.45f), shape)
-                                .clickable { openMushafAtMushafPage(resumeMushaf, juz.startPage) }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(CircleShape)
-                                    .background(c.gold.copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("${juz.number}", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(juz.nameTr, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                Text("Başlangıç: Sayfa ${juz.startPage}", color = c.textSecondary, fontSize = 11.5.sp)
-                            }
-                            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
-                        }
-                    }
-                } else {
-                    if (prefs.quranBookmarks.isEmpty()) {
-                        item {
-                            GoldCard(modifier = Modifier.fillMaxWidth()) {
-                                Text("Henüz Yer İmi Eklenmedi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = "Kur'an okurken üst çubuktaki yer imi ikonuna dokunarak kaldığınız sayfaları kaydedebilirsiniz.",
-                                    color = c.textSecondary,
-                                    fontSize = 12.5.sp
-                                )
-                            }
-                        }
-                    } else {
-                        items(prefs.quranBookmarks, key = { it.id }) { bm ->
-                            val bmType = QuranMushafType.entries.firstOrNull { it.key == bm.mushafType } ?: QuranMushafType.KELIME_MEALI
-                            val shape = RoundedCornerShape(14.dp)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(shape)
-                                    .background(c.cardBg)
-                                    .border(1.dp, c.goldBorder, shape)
-                                    .clickable { openMushafAtMushafPage(bmType, bm.page) }
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Filled.Bookmark, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("${bm.surahName} Sûresi • Sayfa ${bm.page}", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text(
-                                        text = "${bmType.title}${if (bm.note.isNotBlank()) " • ${bm.note}" else ""}",
-                                        color = c.textSecondary,
-                                        fontSize = 11.5.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                                IconButton(onClick = { onRemoveBookmark(bm.id) }) {
-                                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Sil", tint = Color(0xFFEF4444))
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -719,13 +577,21 @@ private fun QuranReaderView(
     val context = LocalContext.current
     val hasPdf = remember(mushaf) { isMushafAvailable(context, mushaf.assetFileName) }
 
-    DisposableEffect(prefs.quranKeepScreenOn) {
-        val window = (context as? Activity)?.window
+    var isLandscape by remember { mutableStateOf(false) }
+    DisposableEffect(prefs.quranKeepScreenOn, isLandscape) {
+        val act = context as? Activity
+        val window = act?.window
         if (prefs.quranKeepScreenOn) {
             window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
+        act?.requestedOrientation = if (isLandscape) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR
+        }
         onDispose {
             window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            act?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
     }
 
@@ -1369,6 +1235,17 @@ private fun QuranReaderView(
                             }
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { isLandscape = !isLandscape },
+                                    modifier = Modifier.size(30.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.ScreenRotation,
+                                        contentDescription = if (isLandscape) "Dikey Oku" else "Yatay Oku",
+                                        tint = if (isLandscape) c.gold else c.textSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                                 IconButton(
                                     onClick = {
                                         val nextTheme = when (readingTheme) {

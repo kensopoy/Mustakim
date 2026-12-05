@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "0.06",
+  "versionCode": 7,
+  "versionName": "0.07",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.06: Kur'an-i Kerim 3 kategori hub, Sohbetler canli sekmeler ve oynatici duzeltmesi, responsive vakit cizelgesi ve PDF filigrani, Zikir ve Dualar ekrani, widget ve bildirim hizalama iyilestirmeleri."
+  "releaseNotes": "v0.07: YouTube Data API v3 & androidyoutubeplayer ile tum videolar/Shorts/oynatma listeleri, 10 widget/bildirim stili (ComboBox), Zikir ve Dualar 2 grup & eksik erkek sesleri, Kadinlar Icin 20 kategori (600+ icerik), sessiz mod & susturma popup duzeltmeleri ve yatay Kur'an okuma."
 }

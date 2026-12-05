@@ -307,7 +307,12 @@ enum class WidgetNotificationStyle(val label: String, val description: String) {
     LIGHT_MATERIAL("Açık Buzlu Cam (Material)", "Ferah açık zemin, kapsül vakitler ve renkli aktif vakit"),
     EMERALD("Zümrüt Yeşil + Krem", "Huzurlu koyu yeşil zemin ve sıcak krem vurgular"),
     AMOLED_BLACK("Tam Siyah (AMOLED)", "Yüksek kontrastlı saf siyah zemin"),
-    GLASS_GREEN_PILL("Yarı Saydam Cam + Yeşil Vurgu", "Yarı saydam cam zemin, Hicri tarih ve parlak yeşil aktif vakit kutusu")
+    GLASS_GREEN_PILL("Yarı Saydam Cam + Yeşil Vurgu", "Yarı saydam cam zemin ve parlak yeşil aktif vakit kutusu"),
+    KLASIK_KREM("Klasik Krem", "Sıcak fildişi krem zemin ve koyu kahve/altın yazılar"),
+    OSMANLI_BORDO("Osmanlı Bordo", "Derin bordo kadife zemin ve altın kenar şeridi"),
+    DERIN_TURKUAZ("Derin Turkuaz", "Huzurlu petrol turkuaz zemin ve parlak altın vurgular"),
+    GECE_ALTIN_CERCEVE("Gece Altın Çerçeve", "Gece laciverti zemin ve ince altın çerçeve"),
+    SEFFAF_MINIMAL_BUZ("Şeffaf Minimal Buz", "İnce buzlu şeffaf zemin ve sade beyaz hatlar")
 }
 
 object ThemeAccentPalette {
@@ -361,8 +366,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 6,
-        versionName = "0.06",
+        versionCode = 7,
+        versionName = "0.07",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

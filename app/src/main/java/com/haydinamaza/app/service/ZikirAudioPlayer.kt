@@ -3,6 +3,7 @@ package com.haydinamaza.app.service
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.net.Uri
 import android.widget.Toast
 import com.haydinamaza.app.model.ZikirListenLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +44,8 @@ class ZikirAudioPlayer(context: Context) {
             return
         }
         stop()
-        currentVolume = volume.coerceIn(0.1f, 1f)
+        val rawV = volume.coerceIn(0.05f, 1f)
+        currentVolume = (rawV * rawV).coerceIn(0.02f, 1f)
         val rawResId = resolveRawResId(zikirId, language)
         if (rawResId != 0) {
             _state.value = ZikirPlaybackState(
@@ -61,10 +63,18 @@ class ZikirAudioPlayer(context: Context) {
 
     private fun resolveRawResId(zikirId: String, language: ZikirListenLanguage): Int {
         val canonicalId = when (zikirId) {
-            "evening_seyyidul_istigfar" -> "morning_seyyidul_istigfar"
-            "evening_bismillahillezi" -> "morning_bismillahillezi"
-            "evening_subhanallahi_100" -> "morning_subhanallahi_100"
-            "morning_tehlil_10" -> "ap_tehlil"
+            "evening_seyyidul_istigfar", "taybe_s5" -> "morning_seyyidul_istigfar"
+            "evening_bismillahillezi", "taybe_s11", "taybe_a5" -> "morning_bismillahillezi"
+            "evening_subhanallahi_100", "taybe_s13", "taybe_a6" -> "morning_subhanallahi_100"
+            "morning_tehlil_10", "taybe_s14", "khd_122" -> "ap_tehlil"
+            "taybe_s3", "taybe_s4" -> "morning_asbahna"
+            "taybe_s12" -> "morning_raditu"
+            "taybe_a2", "taybe_a3" -> "evening_emseyna"
+            "taybe_a4" -> "evening_euzu_bikelimatillah"
+            "khd_78" -> "adhan_after"
+            "khd_111" -> "morning_seyyidul_istigfar"
+            "khd_120" -> "tx_1"
+            "khd_127" -> "food_after"
             else -> zikirId
         }
         val suffix = when (language) {
@@ -72,43 +82,48 @@ class ZikirAudioPlayer(context: Context) {
             ZikirListenLanguage.LATIN -> "la"
             ZikirListenLanguage.TURKISH -> "tr"
         }
-        val resName = "z_${canonicalId}_${suffix}"
-        return appContext.resources.getIdentifier(resName, "raw", appContext.packageName)
+        val primary = appContext.resources.getIdentifier("z_${canonicalId}_${suffix}", "raw", appContext.packageName)
+        if (primary != 0) return primary
+        if (language == ZikirListenLanguage.LATIN) {
+            val arFallback = appContext.resources.getIdentifier("z_${canonicalId}_ar", "raw", appContext.packageName)
+            if (arFallback != 0) return arFallback
+        }
+        return 0
     }
 
     private fun playRawOnce(resId: Int) {
         releasePlayer()
         runCatching {
-            val mp = MediaPlayer.create(appContext, resId)
-            if (mp == null) {
-                _state.value = ZikirPlaybackState()
-                return
-            }
-            mediaPlayer = mp
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
-            mp.setVolume(currentVolume, currentVolume)
-            mp.setOnCompletionListener {
-                val cur = _state.value
-                val nextRep = cur.remainingRepeats - 1
-                if (cur.isSpeaking && nextRep > 0) {
-                    _state.value = cur.copy(remainingRepeats = nextRep)
-                    playRawOnce(resId)
-                } else {
+            val uri = Uri.parse("android.resource://${appContext.packageName}/$resId")
+            val mp = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                setDataSource(appContext, uri)
+                prepare()
+                setVolume(currentVolume, currentVolume)
+                setOnCompletionListener {
+                    val cur = _state.value
+                    val nextRep = cur.remainingRepeats - 1
+                    if (cur.isSpeaking && nextRep > 0) {
+                        _state.value = cur.copy(remainingRepeats = nextRep)
+                        playRawOnce(resId)
+                    } else {
+                        releasePlayer()
+                        _state.value = ZikirPlaybackState()
+                    }
+                }
+                setOnErrorListener { _, _, _ ->
                     releasePlayer()
                     _state.value = ZikirPlaybackState()
+                    true
                 }
+                start()
             }
-            mp.setOnErrorListener { _, _, _ ->
-                releasePlayer()
-                _state.value = ZikirPlaybackState()
-                true
-            }
-            mp.start()
+            mediaPlayer = mp
         }.onFailure {
             releasePlayer()
             _state.value = ZikirPlaybackState()

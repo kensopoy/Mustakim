@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.gms.google-services")
 }
+
+
+val localProps = Properties().apply {
+    val lp = rootProject.file("local.properties")
+    if (lp.exists()) lp.inputStream().use { load(it) }
+}
+val youtubeApiKey = (localProps.getProperty("YOUTUBE_API_KEY") ?: System.getenv("YOUTUBE_API_KEY") ?: "").trim()
 
 android {
     namespace = "com.haydinamaza.app"
@@ -14,9 +23,10 @@ android {
         applicationId = "com.haydinamaza.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.06"
-        setProperty("archivesBaseName", "Mustakim-v0.06")
+        versionCode = 7
+        versionName = "0.07"
+        setProperty("archivesBaseName", "Mustakim-v0.07")
+        buildConfigField("String", "YOUTUBE_API_KEY", "\"$youtubeApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -69,6 +79,7 @@ android {
 }
 
 dependencies {
+    implementation("com.pierfrancescosoffritti.androidyoutubeplayer:core:12.1.1")
     val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
     implementation(composeBom)
 

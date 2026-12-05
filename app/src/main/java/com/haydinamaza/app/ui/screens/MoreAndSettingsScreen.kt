@@ -154,8 +154,8 @@ fun MoreScreen(
             Spacer(Modifier.height(8.dp))
 
             val tiles = listOf(
-                GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = Color(0xFF1E293B), onClick = onOpenSettings),
-                GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = Color(0xFF193252), onClick = onOpenHelp)
+                GridTileItem("Ayarlar", icon = Icons.Filled.Settings, pastelTint = null, onClick = onOpenSettings),
+                GridTileItem("Yardım & Görüş Bildir", icon = Icons.Filled.HelpOutline, pastelTint = null, onClick = onOpenHelp)
             )
 
             TwoColumnIconGrid(
@@ -814,7 +814,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v0.06)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Müstakim (v0.07)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }

@@ -314,6 +314,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val p = preferences.value
+        if (p.appSoundQuickMode != AppSoundQuickMode.NORMAL) {
+            _isTestingAdhan.value = false
+            return
+        }
         if (p.notificationSoundMode == NotificationSoundMode.VOICE_COUNTDOWN) {
             _isTestingAdhan.value = true
             val next = homeState.value.nextPrayer
@@ -331,6 +335,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 volume = p.appAudioVolume,
                 silentBehavior = p.silentModeBehavior,
                 adhanIndex = p.selectedAdhanIndex,
+                quickMode = p.appSoundQuickMode,
                 onComplete = { _isTestingAdhan.value = false }
             )
             _isTestingAdhan.value = started

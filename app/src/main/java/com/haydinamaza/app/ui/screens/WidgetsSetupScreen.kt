@@ -11,8 +11,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddToHomeScreen
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,10 +67,11 @@ fun WidgetsSetupScreen(
     val spokenName = if (homeState.nextPrayer.prayer.displayName.contains("Namazı", true)) {
         homeState.nextPrayer.prayer.displayName.replace("Namazı", "").trim()
     } else homeState.nextPrayer.prayer.displayName
+    val targetLabel = if (homeState.nextPrayer.prayer == PrayerName.GUNES) "Güneşin doğmasına" else "$spokenName namazına"
     val longRem = when {
-        h > 0 && m > 0 -> "$spokenName namazına $h saat $m dakika kaldı"
-        h > 0 -> "$spokenName namazına $h saat kaldı"
-        else -> "$spokenName namazına $m dakika kaldı"
+        h > 0 && m > 0 -> "$targetLabel $h saat $m dakika kaldı"
+        h > 0 -> "$targetLabel $h saat kaldı"
+        else -> "$targetLabel $m dakika kaldı"
     }
     val hhmm = String.format("%02d : %02d", h, m)
 
@@ -142,36 +149,83 @@ fun WidgetsSetupScreen(
                     fontSize = 11.5.sp
                 )
                 Spacer(Modifier.height(8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    WidgetNotificationStyle.entries.chunked(2).forEach { rowStyles ->
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            rowStyles.forEach { st ->
-                                val active = prefs.widgetNotificationStyle == st
-                                val bgPreview = when (st) {
-                                    WidgetNotificationStyle.DARK_GOLD -> Color(0xFF0B1A30)
-                                    WidgetNotificationStyle.LIGHT_MATERIAL -> Color(0xFFEDF6FA)
-                                    WidgetNotificationStyle.EMERALD -> Color(0xFF0D3326)
-                                    WidgetNotificationStyle.AMOLED_BLACK -> Color(0xFF000000)
-                                    WidgetNotificationStyle.GLASS_GREEN_PILL -> Color(0xFF1E293B)
+                var styleMenuOpen by remember { mutableStateOf(false) }
+                val curStyle = prefs.widgetNotificationStyle
+                fun swatchFor(st: WidgetNotificationStyle): Color = when (st) {
+                    WidgetNotificationStyle.DARK_GOLD -> Color(0xFF0B1A30)
+                    WidgetNotificationStyle.LIGHT_MATERIAL -> Color(0xFFEDF6FA)
+                    WidgetNotificationStyle.EMERALD -> Color(0xFF0D3326)
+                    WidgetNotificationStyle.AMOLED_BLACK -> Color(0xFF000000)
+                    WidgetNotificationStyle.GLASS_GREEN_PILL -> Color(0xFF1E293B)
+                    WidgetNotificationStyle.KLASIK_KREM -> Color(0xFFF7F1E3)
+                    WidgetNotificationStyle.OSMANLI_BORDO -> Color(0xFF4A0E1E)
+                    WidgetNotificationStyle.DERIN_TURKUAZ -> Color(0xFF0D4A57)
+                    WidgetNotificationStyle.GECE_ALTIN_CERCEVE -> Color(0xFF081326)
+                    WidgetNotificationStyle.SEFFAF_MINIMAL_BUZ -> Color(0xFF334155)
+                }
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(c.cardElevated)
+                            .border(1.2.dp, c.gold, RoundedCornerShape(12.dp))
+                            .clickable { styleMenuOpen = true }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .background(swatchFor(curStyle))
+                                .border(1.dp, c.gold, CircleShape)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(curStyle.label, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(curStyle.description, color = c.textSecondary, fontSize = 11.sp, maxLines = 1)
+                        }
+                        Icon(Icons.Filled.ArrowDropDown, contentDescription = "Stil Seç", tint = c.gold)
+                    }
+                    DropdownMenu(
+                        expanded = styleMenuOpen,
+                        onDismissRequest = { styleMenuOpen = false },
+                        modifier = Modifier.background(c.cardBg)
+                    ) {
+                        WidgetNotificationStyle.entries.forEach { st ->
+                            val selected = st == curStyle
+                            DropdownMenuItem(
+                                text = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(16.dp)
+                                                .clip(CircleShape)
+                                                .background(swatchFor(st))
+                                                .border(1.dp, c.goldBorder, CircleShape)
+                                        )
+                                        Spacer(Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = st.label,
+                                                color = if (selected) c.gold else c.textPrimary,
+                                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                                fontSize = 13.sp
+                                            )
+                                            Text(st.description, color = c.textSecondary, fontSize = 10.5.sp)
+                                        }
+                                        if (selected) {
+                                            Spacer(Modifier.width(8.dp))
+                                            Icon(Icons.Filled.Check, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                },
+                                onClick = {
+                                    onSelectStyle(st)
+                                    styleMenuOpen = false
                                 }
-                                val txtPreview = if (st == WidgetNotificationStyle.LIGHT_MATERIAL) Color(0xFF0F172A) else Color.White
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(bgPreview)
-                                        .border(if (active) 2.dp else 1.dp, if (active) c.gold else c.goldBorder.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
-                                        .clickable { onSelectStyle(st) }
-                                        .padding(10.dp)
-                                ) {
-                                    Text(
-                                        text = (if (active) "✓ " else "") + st.label,
-                                        color = txtPreview,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 11.5.sp
-                                    )
-                                }
-                            }
+                            )
                         }
                     }
                 }

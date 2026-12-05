@@ -7,6 +7,7 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import com.haydinamaza.app.R
+import com.haydinamaza.app.model.AppSoundQuickMode
 import com.haydinamaza.app.model.NotificationSoundMode
 import com.haydinamaza.app.model.SilentModeBehavior
 
@@ -44,10 +45,15 @@ class AdhanAudioPlayer(private val context: Context) {
         volume: Float,
         silentBehavior: SilentModeBehavior = SilentModeBehavior.RESPECT_SYSTEM,
         adhanIndex: Int = 1,
+        quickMode: AppSoundQuickMode = AppSoundQuickMode.NORMAL,
         onComplete: () -> Unit = {}
     ): Boolean {
         stop()
 
+        if (quickMode != AppSoundQuickMode.NORMAL) {
+            onComplete()
+            return false
+        }
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val isSilent = audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL
         if (isSilent && silentBehavior == SilentModeBehavior.RESPECT_SYSTEM) {
@@ -58,7 +64,7 @@ class AdhanAudioPlayer(private val context: Context) {
         val usage = if (silentBehavior == SilentModeBehavior.ALARM_STREAM_IF_ALLOWED) {
             AudioAttributes.USAGE_ALARM
         } else {
-            AudioAttributes.USAGE_NOTIFICATION_EVENT
+            AudioAttributes.USAGE_MEDIA
         }
 
         return runCatching {
@@ -94,13 +100,14 @@ class AdhanAudioPlayer(private val context: Context) {
                         .build()
                 )
                 setDataSource(context, uriToPlay)
-                val v = volume.coerceIn(0f, 1f)
-                setVolume(v, v)
+                val rawV = volume.coerceIn(0.05f, 1f)
+                val v = (rawV * rawV).coerceIn(0.02f, 1f)
                 setOnCompletionListener {
                     stop()
                     onComplete()
                 }
                 prepare()
+                setVolume(v, v)
                 start()
             }
             mediaPlayer = player

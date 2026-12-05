@@ -251,9 +251,9 @@ fun ZikirScreen(
                 } else {
                     when (innerTab) {
                         ZikirInnerTab.CATEGORIES -> ZikirHomeOverview(
-                            categoryCount = ZikirCatalog.categories.size,
                             onOpenAllVirtues = { showAllVirtuesDialog = true },
-                            onOpenZikirVeDualar = { showZikirVeDualar = true }
+                            onOpenZikirVeDualar = { showZikirVeDualar = true },
+                            onSelectCategory = { selectedCategory = it }
                         )
                         ZikirInnerTab.MANUAL -> ManualCounterView(
                             prefs = prefs,
@@ -285,11 +285,16 @@ private fun normalizeSearchTr(input: String): String {
 
 @Composable
 private fun ZikirHomeOverview(
-    categoryCount: Int,
     onOpenAllVirtues: () -> Unit,
-    onOpenZikirVeDualar: () -> Unit
+    onOpenZikirVeDualar: () -> Unit,
+    onSelectCategory: (ZikirCategory) -> Unit
 ) {
     val c = LocalHaydiColors.current
+    val afterPrayerCat = remember { ZikirCatalog.categories.firstOrNull { it.id == "after_prayer" } }
+    val kuranDualarCat = remember { ZikirCatalog.categories.firstOrNull { it.id == "kuran_hadis_dualar" } }
+    val zikirVeDualarCount = remember {
+        ZikirCatalog.categories.count { it.id != "after_prayer" && it.id != "kuran_hadis_dualar" }
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
@@ -314,10 +319,40 @@ private fun ZikirHomeOverview(
                     Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Zikir ve Dualar ($categoryCount)", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text("Tüm zikir ve dua kategorilerini açmak için dokunun", color = c.textSecondary, fontSize = 12.sp)
+                        Text("Zikir ve Dualar ($zikirVeDualarCount)", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Zikirler ve Dualar olarak iki grup halinde açmak için dokunun", color = c.textSecondary, fontSize = 12.sp)
                     }
                     Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                }
+            }
+        }
+        if (afterPrayerCat != null) {
+            item {
+                GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectCategory(afterPrayerCat) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(id = R.drawable.ic_salah_tasbih), contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(afterPrayerCat.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                            Text("${afterPrayerCat.items.size} tesbihat • Namaz sonrası zikirler", color = c.textSecondary, fontSize = 12.sp)
+                        }
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                    }
+                }
+            }
+        }
+        if (kuranDualarCat != null) {
+            item {
+                GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectCategory(kuranDualarCat) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(id = R.drawable.ic_salah_dua_book), contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(kuranDualarCat.title, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                            Text("${kuranDualarCat.items.size} sahih dua • Kur'an ve Sünnetten", color = c.textSecondary, fontSize = 12.sp)
+                        }
+                        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                    }
                 }
             }
         }
@@ -337,32 +372,16 @@ private fun ZikirVeDualarListView(
     onUpdateCount: (String, Int) -> Unit
 ) {
     val c = LocalHaydiColors.current
-    val normQ = remember(searchQuery) { normalizeSearchTr(searchQuery.trim()) }
-    val baseCategories = ZikirCatalog.categories
-
-    val filteredCategories = remember(normQ) {
-        if (normQ.isEmpty()) baseCategories
-        else baseCategories.filter { cat ->
-            normalizeSearchTr(cat.title).contains(normQ) ||
-                cat.items.any {
-                    normalizeSearchTr(it.title).contains(normQ) ||
-                        normalizeSearchTr(it.transliteration).contains(normQ) ||
-                        normalizeSearchTr(it.turkishMeaning).contains(normQ)
-                }
-        }
+    val baseCategories = remember {
+        ZikirCatalog.categories.filter { it.id != "after_prayer" && it.id != "kuran_hadis_dualar" }
     }
-
-    val matchingItems = remember(normQ) {
-        if (normQ.isEmpty()) emptyList()
-        else baseCategories.flatMap { cat ->
-            cat.items.filter { item ->
-                normalizeSearchTr(cat.title).contains(normQ) ||
-                    normalizeSearchTr(item.title).contains(normQ) ||
-                    normalizeSearchTr(item.transliteration).contains(normQ) ||
-                    normalizeSearchTr(item.turkishMeaning).contains(normQ)
-            }
-        }
+    val zikirGroupIds = remember {
+        setOf("morning", "evening", "sleep", "wakeup", "wudu", "home_io", "adhan_zikir", "salah_ruku_sujud", "weather", "council_kaffarah")
     }
+    val zikirGroup = remember(baseCategories) { baseCategories.filter { it.id in zikirGroupIds } }
+    val duaGroup = remember(baseCategories) { baseCategories.filter { it.id !in zikirGroupIds } }
+    var activeGroupTab by remember { mutableIntStateOf(0) } // 0 = Zikirler, 1 = Dualar
+    val shownCategories = if (activeGroupTab == 0) zikirGroup else duaGroup
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -370,47 +389,32 @@ private fun ZikirVeDualarListView(
         verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         item {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = onSearchChange,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("Hısnü'l-Müslim kategori veya zikir ara...", color = c.textSecondary, fontSize = 13.sp) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = c.gold) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { onSearchChange("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Temizle", tint = c.textSecondary)
-                        }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(c.cardBg)
+                    .border(1.dp, c.goldBorder, RoundedCornerShape(14.dp))
+                    .padding(4.dp)
+            ) {
+                listOf("Zikirler (${zikirGroup.size})", "Dualar (${duaGroup.size})").forEachIndexed { idx, label ->
+                    val active = activeGroupTab == idx
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (active) c.gold else Color.Transparent)
+                            .clickable { activeGroupTab = idx }
+                            .padding(vertical = 9.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(label, color = if (active) c.onGold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
-                },
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = c.gold,
-                    unfocusedBorderColor = c.goldBorder,
-                    focusedTextColor = c.textPrimary,
-                    unfocusedTextColor = c.textPrimary,
-                    focusedContainerColor = c.cardBg,
-                    unfocusedContainerColor = c.cardBg
-                )
-            )
-            Spacer(Modifier.height(4.dp))
-            Text("${filteredCategories.size} Kategori", color = c.textSecondary, fontSize = 12.sp)
-        }
-
-        if (filteredCategories.isEmpty()) {
-            item {
-                GoldCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Aramanızla eşleşen kategori veya zikir bulunamadı.",
-                        color = c.textSecondary,
-                        fontSize = 13.sp
-                    )
                 }
             }
         }
 
-        items(filteredCategories, key = { it.id }) { cat ->
+        items(shownCategories, key = { it.id }) { cat ->
             val done = cat.items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount }
             val allChecked = cat.items.isNotEmpty() && cat.items.all { it.id in prefs.selectedZikirIds }
             GoldCard(modifier = Modifier.fillMaxWidth(), onClick = { onSelectCategory(cat) }) {
@@ -457,34 +461,6 @@ private fun ZikirVeDualarListView(
                 }
             }
         }
-
-        if (normQ.isNotEmpty() && matchingItems.isNotEmpty()) {
-            item {
-                Text("Eşleşen Zikirler (${matchingItems.size})", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
-            }
-            items(matchingItems, key = { "search_${it.id}" }) { zikir ->
-                val current = prefs.zikirCounts[zikir.id] ?: 0
-                val isPlayingThis = zikirPlayback.isSpeaking && zikirPlayback.activeZikirId == zikir.id
-                ZikirReadCard(
-                    item = zikir,
-                    showArabic = prefs.zikirShowArabic,
-                    showLatin = prefs.zikirShowTransliteration,
-                    memorizeMode = false,
-                    isPlaying = isPlayingThis,
-                    activeLanguage = if (isPlayingThis) zikirPlayback.activeLanguage else null,
-                    remainingRepeats = if (isPlayingThis) zikirPlayback.remainingRepeats else 0,
-                    currentCount = current,
-                    isChecked = zikir.id in prefs.selectedZikirIds,
-                    onToggleChecked = { onToggleSelectedZikir(zikir.id) },
-                    onListenOnce = { lang -> onPlayZikirAudio(zikir, lang, 1) },
-                    onListenRepeat = { lang, reps -> onPlayZikirAudio(zikir, lang, reps) },
-                    onIncrement = { if (current < zikir.targetCount) onUpdateCount(zikir.id, current + 1) },
-                    onMarkComplete = { onUpdateCount(zikir.id, zikir.targetCount) }
-                )
-            }
-        }
-
-
     }
 }
 
@@ -641,12 +617,7 @@ private fun ManualCounterView(
                                 ) { Text(target.toString(), color = if (sel) c.gold else c.textPrimary, fontSize = 12.sp) }
                             }
                         }
-                        val isFreeTarget = prefs.zikirmatikTarget <= 0
-                        OutlinedButton(
-                            onClick = { onSelectConfig("Serbest Zikir", 0) },
-                            modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, if (isFreeTarget) c.gold else c.goldBorder)
-                        ) { Text("Serbest Zikret (İsimsiz / Sınırsız)", color = if (isFreeTarget) c.gold else c.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+
                     }
                 }
             },

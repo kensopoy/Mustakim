@@ -3,64 +3,13 @@ package com.haydinamaza.app.service
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.os.Bundle
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
-import com.haydinamaza.app.model.PrayerName
+import android.net.Uri
 import java.util.Locale
 
 class VoiceCountdownAnnouncer(context: Context) {
 
     private val appContext = context.applicationContext
     private var mediaPlayer: MediaPlayer? = null
-    private var tts: TextToSpeech? = null
-    private var isReady = false
-    private var pendingText: String? = null
-    private var pendingVolume: Float = 0.85f
-    private var pendingOnDone: (() -> Unit)? = null
-
-    init {
-        tts = TextToSpeech(appContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                configureMaleTurkishVoice()
-                isReady = true
-                pendingText?.let { text ->
-                    speakInternal(text, pendingVolume, pendingOnDone)
-                    pendingText = null
-                    pendingOnDone = null
-                }
-            }
-        }
-    }
-
-    private fun configureMaleTurkishVoice() {
-        val engine = tts ?: return
-        engine.language = Locale("tr", "TR")
-
-        val trVoices = runCatching {
-            engine.voices?.filter { it.locale.language.equals("tr", ignoreCase = true) }
-        }.getOrNull().orEmpty()
-
-        val femaleHints = listOf("female", "woman", "kadin", "kadın", "efu", "tmf", "f00", "f01")
-        val maleHints = listOf("ama", "tmc", "mfm", "male", "erkek", "man", "cem", "emre")
-
-        val maleVoice = trVoices.firstOrNull { v ->
-            val lower = v.name.lowercase(Locale.US)
-            maleHints.any { lower.contains(it) } && femaleHints.none { lower.contains(it) }
-        } ?: trVoices.firstOrNull { v ->
-            val lower = v.name.lowercase(Locale.US)
-            femaleHints.none { lower.contains(it) }
-        }
-
-        if (maleVoice != null) {
-            engine.voice = maleVoice
-            engine.setPitch(0.84f)
-            engine.setSpeechRate(0.95f)
-        } else {
-            engine.setPitch(0.72f)
-            engine.setSpeechRate(0.94f)
-        }
-    }
 
     fun playRawByName(resName: String, volume: Float, fallbackText: String = "", onComplete: () -> Unit = {}) {
         val resId = if (resName.isNotBlank()) {
@@ -68,8 +17,6 @@ class VoiceCountdownAnnouncer(context: Context) {
         } else 0
         if (resId != 0) {
             playSequence(listOf(resId), volume, onComplete)
-        } else if (fallbackText.isNotBlank()) {
-            speak(fallbackText, volume, onComplete)
         } else {
             onComplete()
         }
@@ -81,21 +28,23 @@ class VoiceCountdownAnnouncer(context: Context) {
         if (resId != 0) {
             playSequence(listOf(resId), volume, onComplete)
         } else {
-            val spoken = spokenPrayerName(prayerName)
-            val speech = if (key == "gunes") "Güneş doğuşu vakti girdi." else "$spoken namazı vakti girdi."
-            speak(speech, volume, onComplete)
+            onComplete()
         }
     }
 
     fun announcePrayerReminder(prayerName: String, minutesBefore: Int, volume: Float, onComplete: () -> Unit = {}) {
         val key = prayerSlug(prayerName)
         val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
-        val remRes = appContext.resources.getIdentifier("rem_$minutesBefore", "raw", appContext.packageName)
-        if (pRes != 0 && remRes != 0) {
-            playSequence(listOf(pRes, remRes), volume, onComplete)
+        val closestRem = listOf(5, 10, 15, 20, 30).minByOrNull { kotlin.math.abs(it - minutesBefore) } ?: 10
+        val remRes = appContext.resources.getIdentifier("rem_$closestRem", "raw", appContext.packageName)
+        val list = buildList {
+            if (pRes != 0) add(pRes)
+            if (remRes != 0) add(remRes)
+        }
+        if (list.isNotEmpty()) {
+            playSequence(list, volume, onComplete)
         } else {
-            val spoken = spokenPrayerName(prayerName)
-            speak("$spoken namazına $minutesBefore dakika kaldı.", volume, onComplete)
+            onComplete()
         }
     }
 
@@ -109,19 +58,18 @@ class VoiceCountdownAnnouncer(context: Context) {
         val hours = totalMin / 60L
         val mins = totalMin % 60L
 
-        // Eğer saat yoksa ve standart hatırlatma dakikalarındaysa doğrudan yerleşik doğal sesi çal
-        if (hours == 0L && mins in listOf(5L, 10L, 15L, 20L, 30L)) {
+        if (hours == 0L && mins <= 35L) {
             announcePrayerReminder(prayerName, mins.toInt(), volume, onComplete)
-            return
+        } else {
+            // Karar kılınan erkek sesi (res/raw) ile vakit anonsu çalınır, TTS kullanılmaz
+            val key = prayerSlug(prayerName)
+            val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
+            if (pRes != 0) {
+                playSequence(listOf(pRes), volume, onComplete)
+            } else {
+                onComplete()
+            }
         }
-
-        val spokenName = spokenPrayerName(prayerName)
-        val speech = when {
-            hours > 0 && mins > 0 -> "$spokenName namazına $hours saat $mins dakika kaldı."
-            hours > 0 -> "$spokenName namazına $hours saat kaldı."
-            else -> "$spokenName namazına $mins dakika kaldı."
-        }
-        speak(speech, volume, onComplete)
     }
 
     private fun playSequence(resIds: List<Int>, volume: Float, onComplete: () -> Unit) {
@@ -130,7 +78,9 @@ class VoiceCountdownAnnouncer(context: Context) {
             return
         }
         releasePlayer()
-        val vol = volume.coerceIn(0.1f, 1f)
+        val rawVol = volume.coerceIn(0.05f, 1f)
+        val vol = (rawVol * rawVol).coerceIn(0.02f, 1f)
+
         fun playAt(index: Int) {
             if (index >= resIds.size) {
                 releasePlayer()
@@ -138,29 +88,28 @@ class VoiceCountdownAnnouncer(context: Context) {
                 return
             }
             runCatching {
-                val mp = MediaPlayer.create(appContext, resIds[index])
-                if (mp == null) {
-                    releasePlayer()
-                    onComplete()
-                    return
+                val uri = Uri.parse("android.resource://${appContext.packageName}/${resIds[index]}")
+                val mp = MediaPlayer().apply {
+                    setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    setDataSource(appContext, uri)
+                    prepare()
+                    setVolume(vol, vol)
+                    setOnCompletionListener {
+                        playAt(index + 1)
+                    }
+                    setOnErrorListener { _, _, _ ->
+                        releasePlayer()
+                        onComplete()
+                        true
+                    }
+                    start()
                 }
                 mediaPlayer = mp
-                mp.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build()
-                )
-                mp.setVolume(vol, vol)
-                mp.setOnCompletionListener {
-                    playAt(index + 1)
-                }
-                mp.setOnErrorListener { _, _, _ ->
-                    releasePlayer()
-                    onComplete()
-                    true
-                }
-                mp.start()
             }.onFailure {
                 releasePlayer()
                 onComplete()
@@ -182,37 +131,9 @@ class VoiceCountdownAnnouncer(context: Context) {
         }
     }
 
-    private fun spokenPrayerName(prayerName: String): String {
-        return if (prayerName.contains("Namazı", ignoreCase = true)) {
-            prayerName.replace("Namazı", "").trim()
-        } else prayerName
-    }
-
     fun speak(text: String, volume: Float, onComplete: () -> Unit = {}) {
-        if (!isReady) {
-            pendingText = text
-            pendingVolume = volume
-            pendingOnDone = onComplete
-            return
-        }
-        speakInternal(text, volume, onComplete)
-    }
-
-    private fun speakInternal(text: String, volume: Float, onComplete: (() -> Unit)?) {
-        val engine = tts ?: run {
-            onComplete?.invoke()
-            return
-        }
-        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) {}
-            override fun onDone(utteranceId: String?) { onComplete?.invoke() }
-            @Deprecated("Deprecated in Java")
-            override fun onError(utteranceId: String?) { onComplete?.invoke() }
-        })
-        val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume.coerceIn(0.1f, 1f))
-        }
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, "haydi_namaza_tts")
+        // TTS tamamen devre dışı; yalnızca erkek ses dosyaları çalınır
+        onComplete()
     }
 
     private fun releasePlayer() {
@@ -222,15 +143,10 @@ class VoiceCountdownAnnouncer(context: Context) {
     }
 
     fun stop() {
-        pendingText = null
-        pendingOnDone = null
         releasePlayer()
-        runCatching { tts?.stop() }
     }
 
     fun shutdown() {
         stop()
-        runCatching { tts?.shutdown() }
-        tts = null
     }
 }
