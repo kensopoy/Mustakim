@@ -115,7 +115,7 @@ interface AlQuranCloudApi {
 enum class QuranReadingTheme(val label: String) {
     LIGHT("Açık (Krem)"),
     SEPIA("Sepya"),
-    NIGHT("Gece")
+    NIGHT("Lacivert & Altın")
 }
 
 enum class MealEditionOption(val editionId: String, val label: String) {
@@ -166,7 +166,7 @@ data class HatimPlan(
 
 @Serializable
 data class QuranProSettings(
-    val theme: QuranReadingTheme = QuranReadingTheme.LIGHT,
+    val theme: QuranReadingTheme = QuranReadingTheme.NIGHT,
     val arabicFontSizeSp: Float = 26f,
     val mealFontSizeSp: Float = 15f,
     val showMeal: Boolean = true,

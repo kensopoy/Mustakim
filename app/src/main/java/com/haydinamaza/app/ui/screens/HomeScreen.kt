@@ -246,25 +246,25 @@ fun HomeScreen(
             }
 
             if (hasAvailableUpdate) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFFDC2626).copy(alpha = 0.24f))
-                        .border(1.1.dp, Color(0xFFEF4444), RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF2B1215))
+                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.65f), RoundedCornerShape(10.dp))
                         .clickable(onClick = onClickUpdateIcon)
-                        .padding(start = 14.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
+                        .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelle", tint = Color(0xFFFCA5A5), modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelle", tint = Color(0xFFF87171), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = "Güncelleme Geldi! | Hayırlı Olsun!",
                         color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.5.sp,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(
@@ -274,31 +274,33 @@ fun HomeScreen(
                         },
                         modifier = Modifier.size(28.dp)
                     ) {
-                        Icon(Icons.Filled.Close, contentDescription = "Kapat", tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.Close, contentDescription = "Kapat", tint = Color(0xFFF87171), modifier = Modifier.size(18.dp))
                     }
                 }
+                Spacer(Modifier.height(10.dp))
             }
             if (showUpdateSettingsHint) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(c.cardElevated)
-                        .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF0E261B))
+                        .border(1.dp, Color(0xFF22C55E).copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.Info, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Filled.CheckCircleOutline, contentDescription = null, tint = Color(0xFF4ADE80), modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(10.dp))
                     Text(
                         text = "Ayarlardan Güncelleme Yapabilirsiniz",
-                        color = c.textPrimary,
-                        fontSize = 12.5.sp,
+                        color = Color.White,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
+                Spacer(Modifier.height(10.dp))
             }
 
             // 4. Sıradaki Namaz & Geri Sayım Hero Kartı (Referans 1001738350.png stili: Koyu lacivert + altın kenar + alt altın ışık yayı)

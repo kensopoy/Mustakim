@@ -348,9 +348,19 @@ fun ZikirmatikScreen(
                             )
 
                             val ringTarget = prefs.zikirmatikTarget.coerceAtLeast(1)
-                            val ringFrac = (prefs.zikirmatikCount.toFloat() / ringTarget.toFloat()).coerceIn(0f, 1f)
+                            val isCycleDone = !isFreeMode && prefs.zikirmatikCount > 0 && prefs.zikirmatikCount % ringTarget == 0
+                            val cycleCount = if (prefs.zikirmatikCount <= 0) 0 else ((prefs.zikirmatikCount - 1) % ringTarget) + 1
+                            val ringFrac = if (isFreeMode) 1f else (cycleCount.toFloat() / ringTarget.toFloat()).coerceIn(0f, 1f)
                             val animRing by animateFloatAsState(targetValue = ringFrac, label = "zikirmatikRing")
-                            val ringColor = if (prefs.zikirmatikCount >= ringTarget) Color(0xFF4ADE80) else c.gold
+                            val ringColor = if (isCycleDone) Color(0xFF4ADE80) else c.gold
+                            var completedVirtue by remember { mutableStateOf<com.haydinamaza.app.data.ZikirVirtueReminder?>(null) }
+                            LaunchedEffect(isCycleDone, prefs.zikirmatikCount) {
+                                if (isCycleDone) {
+                                    completedVirtue = com.haydinamaza.app.data.ZikirCatalog.advanceVirtueCycleDay(context)
+                                } else if (prefs.zikirmatikCount == 0 || prefs.zikirmatikCount % ringTarget == 1) {
+                                    completedVirtue = null
+                                }
+                            }
 
                             Box(
                                 modifier = Modifier.size(226.dp),
@@ -450,6 +460,23 @@ fun ZikirmatikScreen(
                                     Icon(Icons.Filled.Flag, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text("Hedef", color = c.textPrimary, fontSize = 12.sp)
+                                }
+                            }
+                            if (isCycleDone && completedVirtue != null) {
+                                Spacer(Modifier.height(12.dp))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(Color(0xFF102A24))
+                                        .border(1.dp, Color(0xFF4ADE80).copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                                        .padding(12.dp)
+                                ) {
+                                    Text("✓ ${completedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text("\"${completedVirtue!!.text}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(completedVirtue!!.source, color = c.textSecondary, fontSize = 11.sp)
                                 }
                             }
                             Spacer(Modifier.height(8.dp))

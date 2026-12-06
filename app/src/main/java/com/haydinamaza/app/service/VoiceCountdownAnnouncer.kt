@@ -33,18 +33,21 @@ class VoiceCountdownAnnouncer(context: Context) {
     }
 
     fun announcePrayerReminder(prayerName: String, minutesBefore: Int, volume: Float, onComplete: () -> Unit = {}) {
-        val key = prayerSlug(prayerName)
-        val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
-        val closestRem = listOf(5, 10, 15, 20, 30).minByOrNull { kotlin.math.abs(it - minutesBefore) } ?: 10
-        val remRes = appContext.resources.getIdentifier("rem_$closestRem", "raw", appContext.packageName)
-        val list = buildList {
-            if (pRes != 0) add(pRes)
-            if (remRes != 0) add(remRes)
-        }
-        if (list.isNotEmpty()) {
-            playSequence(list, volume, onComplete)
+        if (minutesBefore in listOf(5, 10, 15, 20, 30)) {
+            val key = prayerSlug(prayerName)
+            val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
+            val remRes = appContext.resources.getIdentifier("rem_$minutesBefore", "raw", appContext.packageName)
+            val list = buildList {
+                if (pRes != 0) add(pRes)
+                if (remRes != 0) add(remRes)
+            }
+            if (list.isNotEmpty()) {
+                playSequence(list, volume, onComplete)
+            } else {
+                onComplete()
+            }
         } else {
-            onComplete()
+            speakRemainingTime(prayerName, minutesBefore.coerceAtLeast(1) * 60_000L, volume, onComplete)
         }
     }
 
@@ -55,36 +58,41 @@ class VoiceCountdownAnnouncer(context: Context) {
         onComplete: () -> Unit = {}
     ) {
         val totalMin = ((remainingMillis + 59_999L) / 60_000L).coerceAtLeast(1L)
-        val hours = (totalMin / 60L).toInt().coerceIn(0, 23)
-        val mins = (totalMin % 60L).toInt().coerceIn(0, 59)
 
         val key = prayerSlug(prayerName)
         val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)
         val seq = mutableListOf<Int>()
         if (pRes != 0) seq.add(pRes)
 
-        if (hours > 0 && mins == 0) {
-            val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
-            val saatKaldiRes = appContext.resources.getIdentifier("unit_saat_kaldi", "raw", appContext.packageName)
-            if (hRes != 0 && saatKaldiRes != 0) {
-                seq.add(hRes)
-                seq.add(saatKaldiRes)
-            }
+        if (totalMin <= 60L) {
+            // 60 dakika ve altı: doğrudan dakika olarak söylenir (ör. "60 dakika kaldı")
+            val mInt = totalMin.toInt().coerceIn(1, 60)
+            val mRes = appContext.resources.getIdentifier("num_$mInt", "raw", appContext.packageName)
+            val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
+            if (mRes != 0) seq.add(mRes)
+            if (dkRes != 0) seq.add(dkRes)
         } else {
-            if (hours > 0) {
-                val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
+            // 60 dakikanın üzeri: önce saat, sonra dakika (ör. "1 saat 10 dakika kaldı")
+            val hours = (totalMin / 60L).toInt().coerceIn(1, 23)
+            val mins = (totalMin % 60L).toInt().coerceIn(0, 59)
+            val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
+            if (mins == 0) {
+                val saatKaldiRes = appContext.resources.getIdentifier("unit_saat_kaldi", "raw", appContext.packageName)
+                if (hRes != 0 && saatKaldiRes != 0) {
+                    seq.add(hRes)
+                    seq.add(saatKaldiRes)
+                }
+            } else {
                 val saatRes = appContext.resources.getIdentifier("unit_saat", "raw", appContext.packageName)
                 if (hRes != 0 && saatRes != 0) {
                     seq.add(hRes)
                     seq.add(saatRes)
                 }
-            }
-            if (mins > 0) {
                 val mRes = appContext.resources.getIdentifier("num_$mins", "raw", appContext.packageName)
+                val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
                 if (mRes != 0) seq.add(mRes)
+                if (dkRes != 0) seq.add(dkRes)
             }
-            val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
-            if (dkRes != 0) seq.add(dkRes)
         }
 
         if (seq.isNotEmpty()) {

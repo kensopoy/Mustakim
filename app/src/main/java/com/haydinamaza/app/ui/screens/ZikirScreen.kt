@@ -95,6 +95,7 @@ fun ZikirScreen(
     val context = LocalContext.current
     var innerTab by remember { mutableStateOf(ZikirInnerTab.CATEGORIES) }
     var showZikirVeDualar by remember { mutableStateOf(false) }
+    var showHisnulMuslim by remember { mutableStateOf(false) }
     var selectedCategory by remember { mutableStateOf<ZikirCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var showAllVirtuesDialog by remember { mutableStateOf(false) }
@@ -254,11 +255,22 @@ fun ZikirScreen(
                     )
                 } else {
                     when (innerTab) {
-                        ZikirInnerTab.CATEGORIES -> ZikirHomeOverview(
-                            onOpenAllVirtues = { showAllVirtuesDialog = true },
-                            onOpenZikirVeDualar = { showZikirVeDualar = true },
-                            onSelectCategory = { selectedCategory = it }
-                        )
+                        ZikirInnerTab.CATEGORIES -> {
+                            if (showHisnulMuslim) {
+                                HisnulMuslimBrowser(
+                                    showArabic = prefs.zikirShowArabic,
+                                    showLatin = prefs.zikirShowTransliteration,
+                                    onBack = { showHisnulMuslim = false }
+                                )
+                            } else {
+                                ZikirHomeOverview(
+                                    onOpenAllVirtues = { showAllVirtuesDialog = true },
+                                    onOpenZikirVeDualar = { showZikirVeDualar = true },
+                                    onOpenHisnulMuslim = { showHisnulMuslim = true },
+                                    onSelectCategory = { selectedCategory = it }
+                                )
+                            }
+                        }
                         ZikirInnerTab.MANUAL -> ManualCounterView(
                             prefs = prefs,
                             onIncrement = onIncrementZikirmatik,
@@ -291,6 +303,7 @@ private fun normalizeSearchTr(input: String): String {
 private fun ZikirHomeOverview(
     onOpenAllVirtues: () -> Unit,
     onOpenZikirVeDualar: () -> Unit,
+    onOpenHisnulMuslim: () -> Unit,
     onSelectCategory: (ZikirCategory) -> Unit
 ) {
     val c = LocalHaydiColors.current
@@ -312,6 +325,19 @@ private fun ZikirHomeOverview(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Zikrin Faziletleri — Ayet ve Sahih Hadisler", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         Text("${ZikirCatalog.virtueReminders.size} ayet ve sahih hadis • Sesli dinle", color = c.textSecondary, fontSize = 12.sp)
+                    }
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                }
+            }
+        }
+        item {
+            GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenHisnulMuslim) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.AutoStories, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Hisnü'l-Müslim (Dua ve Zikir)", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("15 kategori • 328 sahih dua • Arapça, okunuş ve meal", color = c.textSecondary, fontSize = 12.sp)
                     }
                     Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
                 }
@@ -493,6 +519,7 @@ private fun CategoryItemsView(
     val done = items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount || it.id in hiddenIds }
     val progress = if (items.isNotEmpty()) done.toFloat() / items.size else 0f
     var memorizeMode by remember { mutableStateOf(false) }
+    var showFourTesbihatCards by remember(category.id) { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
@@ -596,7 +623,32 @@ private fun CategoryItemsView(
                         AfterPrayerTesbihatCard()
                     }
                 }
-                items(visibleItems, key = { it.id }) { zikir ->
+                val isAfterPrayer = category.id == "after_prayer"
+                if (isAfterPrayer) {
+                    item(key = "toggle_four_zikir") {
+                        OutlinedButton(
+                            onClick = { showFourTesbihatCards = !showFourTesbihatCards },
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, c.goldBorder)
+                        ) {
+                            Icon(
+                                if (showFourTesbihatCards) Icons.Filled.VisibilityOff else Icons.Filled.Replay,
+                                contentDescription = null,
+                                tint = c.gold,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = if (showFourTesbihatCards) "4 Zikri Gizle" else "4 Zikri Geri Getir",
+                                color = c.gold,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+                val displayedItems = if (isAfterPrayer && !showFourTesbihatCards) emptyList() else visibleItems
+                items(displayedItems, key = { it.id }) { zikir ->
                     val current = prefs.zikirCounts[zikir.id] ?: 0
                     val isPlayingThis = zikirPlayback.isSpeaking && zikirPlayback.activeZikirId == zikir.id
                     ZikirReadCard(
@@ -739,26 +791,59 @@ private fun ManualCounterView(
                     animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
                     label = "m_btn_scale"
                 )
+                val ringTarget = prefs.zikirmatikTarget.coerceAtLeast(1)
+                val isCycleDone = !isFreeMode && prefs.zikirmatikCount > 0 && prefs.zikirmatikCount % ringTarget == 0
+                val cycleCount = if (prefs.zikirmatikCount <= 0) 0 else ((prefs.zikirmatikCount - 1) % ringTarget) + 1
+                val ringFrac = if (isFreeMode) 1f else (cycleCount.toFloat() / ringTarget.toFloat()).coerceIn(0f, 1f)
+                val animRing by animateFloatAsState(targetValue = ringFrac, label = "manualRing")
+                val ringColor = if (isCycleDone) Color(0xFF4ADE80) else c.gold
+                var manualCompletedVirtue by remember { mutableStateOf<com.haydinamaza.app.data.ZikirVirtueReminder?>(null) }
+                LaunchedEffect(isCycleDone, prefs.zikirmatikCount) {
+                    if (isCycleDone) {
+                        manualCompletedVirtue = ZikirCatalog.advanceVirtueCycleDay(context)
+                    } else if (prefs.zikirmatikCount == 0 || prefs.zikirmatikCount % ringTarget == 1) {
+                        manualCompletedVirtue = null
+                    }
+                }
 
-                Box(
-                    modifier = Modifier
-                        .size(180.dp)
-                        .scale(btnScale)
-                        .clip(CircleShape)
-                        .background(Brush.radialGradient(listOf(c.goldLight, c.gold, c.goldDark)))
-                        .border(3.dp, c.goldLight, CircleShape)
-                        .clickable(interactionSource = interactionSource, indication = null) {
-                            if (prefs.zikirVibrationEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            if (prefs.zikirmatikSoundEnabled) {
-                                soundPoolHolder.first.play(soundPoolHolder.second, prefs.appAudioVolume, prefs.appAudioVolume, 1, 0, 1.0f)
-                            }
-                            onIncrement()
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(prefs.zikirmatikCount.toString(), color = c.onGold, fontSize = 52.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("DOKUN", color = c.onGold.copy(alpha = 0.78f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Box(modifier = Modifier.size(216.dp), contentAlignment = Alignment.Center) {
+                    Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                        val strokeW = 7.dp.toPx()
+                        drawArc(
+                            color = c.goldBorder.copy(alpha = 0.28f),
+                            startAngle = 0f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            style = Stroke(width = strokeW)
+                        )
+                        drawArc(
+                            color = ringColor,
+                            startAngle = -90f,
+                            sweepAngle = animRing * 360f,
+                            useCenter = false,
+                            style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(180.dp)
+                            .scale(btnScale)
+                            .clip(CircleShape)
+                            .background(Brush.radialGradient(listOf(c.goldLight, c.gold, c.goldDark)))
+                            .border(3.dp, if (isCycleDone) Color(0xFF4ADE80) else c.goldLight, CircleShape)
+                            .clickable(interactionSource = interactionSource, indication = null) {
+                                if (prefs.zikirVibrationEnabled) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                if (prefs.zikirmatikSoundEnabled) {
+                                    soundPoolHolder.first.play(soundPoolHolder.second, prefs.appAudioVolume, prefs.appAudioVolume, 1, 0, 1.0f)
+                                }
+                                onIncrement()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(prefs.zikirmatikCount.toString(), color = c.onGold, fontSize = 52.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("DOKUN", color = c.onGold.copy(alpha = 0.78f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        }
                     }
                 }
 
@@ -776,6 +861,23 @@ private fun ManualCounterView(
                         Icon(Icons.Filled.Flag, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Hedef", color = c.textPrimary, fontSize = 12.sp)
+                    }
+                }
+                if (isCycleDone && manualCompletedVirtue != null) {
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Color(0xFF102A24))
+                            .border(1.dp, Color(0xFF4ADE80).copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                            .padding(12.dp)
+                    ) {
+                        Text("✓ ${manualCompletedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text("\"${manualCompletedVirtue!!.text}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(manualCompletedVirtue!!.source, color = c.textSecondary, fontSize = 11.sp)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1377,17 +1479,24 @@ private fun AfterPrayerTesbihatCard() {
                         .size(104.dp)
                         .clip(CircleShape)
                         .background(if (completed) Color(0xFF1F4D3A) else c.gold)
-                        .padding(8.dp),
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
+                    val circleLabel = if (completed) "Tamamlandı ✓" else currentStep.zikir
+                    val circleFontSize = when {
+                        circleLabel.length >= 13 -> 9.5.sp
+                        circleLabel.length >= 11 -> 10.5.sp
+                        else -> 12.sp
+                    }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = if (completed) "Tamamlandı ✓" else currentStep.zikir,
+                            text = circleLabel,
                             color = if (completed) doneGreen else c.onGold,
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 12.sp,
+                            fontSize = circleFontSize,
                             textAlign = TextAlign.Center,
-                            maxLines = 2
+                            maxLines = 1,
+                            softWrap = false
                         )
                         if (!completed) {
                             Spacer(Modifier.height(2.dp))

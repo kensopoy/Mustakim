@@ -1241,9 +1241,7 @@ private fun FixedBottomNavBar(
                     Icon(tab.icon, contentDescription = tab.label, tint = if (selected) c.gold else c.textSecondary, modifier = Modifier.size(23.dp))
                 }
                 Spacer(Modifier.height(2.dp))
-                if (tab.badgeKey != null && tab.badgeKey !in seenNewBadges) {
-                    Text("Yeni", color = Color(0xFF4ADE80), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                }
+
                 Text(tab.label, color = if (selected) c.gold else c.textSecondary, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

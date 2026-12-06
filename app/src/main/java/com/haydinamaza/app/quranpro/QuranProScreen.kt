@@ -1,6 +1,9 @@
 package com.haydinamaza.app.quranpro
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -64,32 +67,32 @@ private fun paletteFor(theme: QuranReadingTheme): ProPalette = when (theme) {
     QuranReadingTheme.LIGHT -> ProPalette(
         bg = Color(0xFFFBF8F1),
         card = Color(0xFFFFFFFF),
-        accent = Color(0xFF1B5E20),
-        onAccent = Color.White,
-        textPrimary = Color(0xFF1C241E),
-        textSecondary = Color(0xFF5A655D),
-        border = Color(0xFFDDE5DC),
-        activeAyahBg = Color(0xFFE6F4EA)
+        accent = Color(0xFF102040),
+        onAccent = Color(0xFFD4AF37),
+        textPrimary = Color(0xFF102040),
+        textSecondary = Color(0xFF4B5563),
+        border = Color(0xFFD4AF37).copy(alpha = 0.45f),
+        activeAyahBg = Color(0xFFFEF3C7)
     )
     QuranReadingTheme.SEPIA -> ProPalette(
         bg = Color(0xFFF4ECD8),
         card = Color(0xFFFAF3E3),
-        accent = Color(0xFF5D4037),
+        accent = Color(0xFF9A6B16),
         onAccent = Color.White,
         textPrimary = Color(0xFF2D241E),
         textSecondary = Color(0xFF6B5B4F),
-        border = Color(0xFFE0D2B8),
+        border = Color(0xFFD4AF37).copy(alpha = 0.50f),
         activeAyahBg = Color(0xFFEDE0C8)
     )
     QuranReadingTheme.NIGHT -> ProPalette(
-        bg = Color(0xFF0E1513),
-        card = Color(0xFF16211E),
-        accent = Color(0xFF4ADE80),
-        onAccent = Color(0xFF062014),
-        textPrimary = Color(0xFFECFDF5),
-        textSecondary = Color(0xFF9CA3AF),
-        border = Color(0xFF253832),
-        activeAyahBg = Color(0xFF1C352B)
+        bg = Color(0xFF0A1429),
+        card = Color(0xFF101D38),
+        accent = Color(0xFFD4AF37),
+        onAccent = Color(0xFF0A1429),
+        textPrimary = Color(0xFFF8FAFC),
+        textSecondary = Color(0xFF94A3B8),
+        border = Color(0xFFD4AF37).copy(alpha = 0.45f),
+        activeAyahBg = Color(0xFF172B52)
     )
 }
 
@@ -112,8 +115,20 @@ fun QuranProScreen(
     var activeTab by remember { mutableStateOf(ProTab.HOME) }
     var isMushafMode by remember { mutableStateOf(false) }
 
-    // Keep Screen On while reading
+    // Keep Screen On & Mushaf Landscape Orientation support
     val activity = context as? Activity
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isFullscreenMushaf = isMushafMode && isLandscape && state.activeSurah != null
+    DisposableEffect(isMushafMode, state.activeSurah) {
+        if (isMushafMode && state.activeSurah != null) {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
+        } else {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+        onDispose {
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
     DisposableEffect(state.activeSurah, state.settings.keepScreenOn) {
         if (state.activeSurah != null && state.settings.keepScreenOn) {
             activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -132,7 +147,7 @@ fun QuranProScreen(
     Scaffold(
         containerColor = pal.bg,
         bottomBar = {
-            if (state.activeSurah == null) {
+            if (state.activeSurah == null && !isFullscreenMushaf) {
                 NavigationBar(containerColor = pal.card, tonalElevation = 2.dp) {
                     ProTab.entries.forEach { tab ->
                         val selected = activeTab == tab
@@ -819,47 +834,94 @@ private fun QuranProReaderView(
             }
         }
 
+        val isLandscapeReader = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (isMushafMode) {
-            // Tam Mushaf Sayfa Modu (RTL Arabic flow)
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(vertical = 12.dp)
-            ) {
-                val pages = bundle.ayahs.groupBy { it.page }
-                pages.forEach { (pageNo, pageAyahs) ->
-                    item(key = "page_$pageNo") {
-                        Card(
-                            colors = CardDefaults.cardColors(containerColor = pal.card),
-                            border = BorderStroke(1.dp, pal.border),
-                            shape = RoundedCornerShape(16.dp),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text("Sayfa $pageNo", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                Spacer(Modifier.height(8.dp))
-                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                    val combined = buildAnnotatedString {
-                                        pageAyahs.forEach { a ->
-                                            if (state.settings.tecvidEnabled) {
-                                                append(QuranProRepository.applyTecvidColors(a.text))
-                                            } else {
-                                                append(a.text)
+            // Tam Mushaf Sayfa Modu (RTL Arabic flow; yatayda tam ekran + hafif şeffaf araçlar)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().padding(horizontal = if (isLandscapeReader) 8.dp else 16.dp),
+                    contentPadding = PaddingValues(top = if (isLandscapeReader) 54.dp else 12.dp, bottom = if (isLandscapeReader) 20.dp else 12.dp)
+                ) {
+                    val pages = bundle.ayahs.groupBy { it.page }
+                    pages.forEach { (pageNo, pageAyahs) ->
+                        item(key = "page_$pageNo") {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = pal.card),
+                                border = BorderStroke(1.dp, pal.border),
+                                shape = RoundedCornerShape(16.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text("Sayfa $pageNo", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Spacer(Modifier.height(8.dp))
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        val combined = buildAnnotatedString {
+                                            pageAyahs.forEach { a ->
+                                                if (state.settings.tecvidEnabled) {
+                                                    append(QuranProRepository.applyTecvidColors(a.text))
+                                                } else {
+                                                    append(a.text)
+                                                }
+                                                append(" ﴿${a.numberInSurah}﴾ ")
                                             }
-                                            append(" ﴿${a.numberInSurah}﴾ ")
                                         }
+                                        Text(
+                                            text = combined,
+                                            fontFamily = QuranArabicFontFamily,
+                                            fontSize = state.settings.arabicFontSizeSp.sp,
+                                            lineHeight = (state.settings.arabicFontSizeSp * 1.7f).sp,
+                                            color = pal.textPrimary,
+                                            textAlign = TextAlign.Right,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
                                     }
-                                    Text(
-                                        text = combined,
-                                        fontFamily = QuranArabicFontFamily,
-                                        fontSize = state.settings.arabicFontSizeSp.sp,
-                                        lineHeight = (state.settings.arabicFontSizeSp * 1.7f).sp,
-                                        color = pal.textPrimary,
-                                        textAlign = TextAlign.Right,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
                                 }
                             }
+                        }
+                    }
+                }
+                if (isLandscapeReader) {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(pal.card.copy(alpha = 0.72f))
+                            .border(1.dp, pal.border.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(34.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = pal.accent)
+                        }
+                        Text(
+                            "${bundle.meta.turkishName} • Mushaf",
+                            color = pal.accent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = {
+                                val next = (state.settings.arabicFontSizeSp - 2f).coerceAtLeast(18f)
+                                vm.updateSettings { it.copy(arabicFontSizeSp = next) }
+                            },
+                            modifier = Modifier.size(32.dp)
+                        ) { Text("A-", color = pal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                        IconButton(
+                            onClick = {
+                                val next = (state.settings.arabicFontSizeSp + 2f).coerceAtMost(42f)
+                                vm.updateSettings { it.copy(arabicFontSizeSp = next) }
+                            },
+                            modifier = Modifier.size(32.dp)
+                        ) { Text("A+", color = pal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+                        TextButton(onClick = onToggleMode, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                            Text("Liste", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                        IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Filled.Settings, contentDescription = "Ayarlar", tint = pal.accent, modifier = Modifier.size(18.dp))
                         }
                     }
                 }

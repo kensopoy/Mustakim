@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "0.20",
+  "versionCode": 21,
+  "versionName": "0.21",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.20: Zikir ve dualardaki tüm Arapça, Latince (okunuş) ve Türkçe (anlam) metinler birebir uyumlu hale getirilerek ayet sonu işareti çakışmaları giderildi; güncelleme uyarısına kalıcı kapatma (×) ve 5 saniyelik bilgilendirme eklendi; kurulum ekranı adımlandırılıp sadeleştirildi ve kurulum sonrası otomatik ipuçları kaldırıldı."
+  "releaseNotes": "v0.21: Zikirler bölümüne 15 kategorili 328 dualı Hisnü'l-Müslim eklendi; Zikirmatik ve Dokunarak Zikret çemberleri tamamlanınca yeşil, tekrar başlayınca sarıya döner ve altta 30 ayet / 30 hadis arasından farklı fazilet gösterilir; Tesbihat çemberi yazısı ve altındaki 4 zikir gizle/geri getir düzenlendi; Sesli kalan sürede 60 dk ve altı dakika olarak düzeltildi; Sohbetler 'Yeni' rozeti kaldırıldı; Dijital Kur'an Lacivert-Sarı temaya ve Mushaf yatay tam ekran moduna geçti."
 }

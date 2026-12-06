@@ -369,17 +369,43 @@ object ZikirCatalog {
     )
 
 
+    // Zikirle ilgili 30 Ayet + 30 Hadis = 60 fazilet havuzu (aynı gün içinde her bitişte farklı biri çıkar)
     val dailyZikirVirtues30: List<ZikirVirtueReminder> = listOf(
-        ZikirVirtueReminder("Bakara Sûresi, 152", "Siz beni zikredin (anın) ki, ben de sizi anayım. Bana şükredin, sakın nankörlük etmeyin.", "Kur'ân-ı Kerîm • Bakara, 152"),
-        ZikirVirtueReminder("Ra'd Sûresi, 28", "Bilesiniz ki, kalpler ancak Allah'ı zikretmekle (anmakla) huzur bulur.", "Kur'ân-ı Kerîm • Ra'd, 28"),
+        // --- 30 AYET ---
+        ZikirVirtueReminder("Bakara Sûresi, 152", "Beni anın ki ben de sizi anayım. Bana şükredin, sakın nankörlük etmeyin.", "Kur'ân-ı Kerîm • Bakara, 152"),
+        ZikirVirtueReminder("Ra'd Sûresi, 28", "Bilesiniz ki, kalpler ancak Allah'ı anmakla huzur bulur.", "Kur'ân-ı Kerîm • Ra'd, 28"),
         ZikirVirtueReminder("Ahzâb Sûresi, 41-42", "Ey iman edenler! Allah'ı çokça zikredin. O'nu sabah akşam tesbih edin.", "Kur'ân-ı Kerîm • Ahzâb, 41-42"),
-        ZikirVirtueReminder("Ankebût Sûresi, 45", "Elbette Allah'ı zikretmek (namaz ve anmak) en büyük ibadettir.", "Kur'ân-ı Kerîm • Ankebût, 45"),
-        ZikirVirtueReminder("Tâhâ Sûresi, 14", "Beni anmak için dosdoğru namaz kıl.", "Kur'ân-ı Kerîm • Tâhâ, 14"),
-        ZikirVirtueReminder("A'râf Sûresi, 205", "Rabbini içinden yalvararak ve korkarak, yüksek olmayan bir sesle sabah akşam zikret.", "Kur'ân-ı Kerîm • A'râf, 205"),
-        ZikirVirtueReminder("Cum'a Sûresi, 10", "Allah'ı çokça zikredin ki kurtuluşa eresiniz.", "Kur'ân-ı Kerîm • Cum'a, 10"),
+        ZikirVirtueReminder("Ahzâb Sûresi, 35", "Allah'ı çokça zikreden erkekler ve zikreden kadınlar için Allah büyük bir bağışlama ve mükâfat hazırlamıştır.", "Kur'ân-ı Kerîm • Ahzâb, 35"),
+        ZikirVirtueReminder("Ankebût Sûresi, 45", "Elbette Allah'ı zikretmek en büyük ibadettir. Allah yaptıklarınızı bilir.", "Kur'ân-ı Kerîm • Ankebût, 45"),
+        ZikirVirtueReminder("Tâhâ Sûresi, 14", "Şüphesiz ben Allah'ım. Benden başka ilah yoktur. Bana kulluk et ve beni anmak için namaz kıl.", "Kur'ân-ı Kerîm • Tâhâ, 14"),
+        ZikirVirtueReminder("A'râf Sûresi, 205", "Rabbini içinden yalvararak ve korkarak, yüksek olmayan bir sesle sabah akşam zikret; gafillerden olma.", "Kur'ân-ı Kerîm • A'râf, 205"),
+        ZikirVirtueReminder("Cum'a Sûresi, 10", "Allah'ın lütfundan rızık arayın ve Allah'ı çokça zikredin ki kurtuluşa eresiniz.", "Kur'ân-ı Kerîm • Cum'a, 10"),
+        ZikirVirtueReminder("Âl-i İmrân Sûresi, 191", "Onlar ayaktayken, otururken ve yanları üzerine yatarken Allah'ı zikrederler.", "Kur'ân-ı Kerîm • Âl-i İmrân, 191"),
+        ZikirVirtueReminder("Nisâ Sûresi, 103", "Namazı kıldığınızda ayakta, otururken ve yan yatarken Allah'ı zikredin.", "Kur'ân-ı Kerîm • Nisâ, 103"),
+        ZikirVirtueReminder("Enfâl Sûresi, 45", "Ey iman edenler! Bir toplulukla karşılaştığınızda sebat edin ve Allah'ı çokça anın ki kurtuluşa eresiniz.", "Kur'ân-ı Kerîm • Enfâl, 45"),
+        ZikirVirtueReminder("Kehf Sûresi, 24", "Unuttuğun zaman Rabbini zikret ve: 'Umarım Rabbim beni bundan daha doğru olana ulaştırır' de.", "Kur'ân-ı Kerîm • Kehf, 24"),
+        ZikirVirtueReminder("Müzzemmil Sûresi, 8", "Rabbinin adını zikret ve bütün gönlünle O'na yönel.", "Kur'ân-ı Kerîm • Müzzemmil, 8"),
+        ZikirVirtueReminder("İnsân Sûresi, 25", "Sabah akşam Rabbinin adını zikret.", "Kur'ân-ı Kerîm • İnsân, 25"),
+        ZikirVirtueReminder("A'lâ Sûresi, 14-15", "Arınan ve Rabbinin adını anıp namaz kılan kimse kesinlikle kurtuluşa ermiştir.", "Kur'ân-ı Kerîm • A'lâ, 14-15"),
+        ZikirVirtueReminder("Kâf Sûresi, 39", "Güneşin doğmasından önce de batmasından önce de Rabbini hamd ile tesbih et.", "Kur'ân-ı Kerîm • Kâf, 39"),
+        ZikirVirtueReminder("Tûr Sûresi, 48-49", "Rabbini hamd ile tesbih et. Gecenin bir bölümünde ve yıldızların batışından sonra da O'nu tesbih et.", "Kur'ân-ı Kerîm • Tûr, 48-49"),
+        ZikirVirtueReminder("İsrâ Sûresi, 44", "Yedi gök, yer ve bunlarda bulunan her şey O'nu tesbih eder. O'nu hamd ile tesbih etmeyen hiçbir şey yoktur.", "Kur'ân-ı Kerîm • İsrâ, 44"),
+        ZikirVirtueReminder("Rûm Sûresi, 17-18", "Akşama girdiğinizde ve sabaha erdiğinizde Allah'ı tesbih edin. Hamd yalnızca O'na mahsustur.", "Kur'ân-ı Kerîm • Rûm, 17-18"),
+        ZikirVirtueReminder("Hadîd Sûresi, 16", "İman edenlerin kalplerinin Allah'ı anmaya ve inen hakka karşı saygıyla yumuşama zamanı gelmedi mi?", "Kur'ân-ı Kerîm • Hadîd, 16"),
+        ZikirVirtueReminder("Münâfikûn Sûresi, 9", "Ey iman edenler! Mallarınız ve çocuklarınız sizi Allah'ı zikretmekten alıkoymasın.", "Kur'ân-ı Kerîm • Münâfikûn, 9"),
+        ZikirVirtueReminder("Nûr Sûresi, 37", "Onları ne ticaret ne de alışveriş Allah'ı zikretmekten, namaz kılmaktan ve zekât vermekten alıkoyar.", "Kur'ân-ı Kerîm • Nûr, 37"),
+        ZikirVirtueReminder("Zümer Sûresi, 23", "Sonra derileri ve kalpleri Allah'ın zikrine karşı yumuşar ve yatışır.", "Kur'ân-ı Kerîm • Zümer, 23"),
+        ZikirVirtueReminder("Hac Sûresi, 34", "Kendilerine rızık olarak verdiği kurbanlık hayvanlar üzerine Allah'ın adını ansınlar.", "Kur'ân-ı Kerîm • Hac, 34"),
+        ZikirVirtueReminder("Sâffât Sûresi, 143-144", "Eğer (Yûnus) Allah'ı tesbih edenlerden olmasaydı, insanların diriltileceği güne kadar balığın karnında kalırdı.", "Kur'ân-ı Kerîm • Sâffât, 143-144"),
+        ZikirVirtueReminder("Tâhâ Sûresi, 130", "Güneşin doğuşundan önce ve batışından önce Rabbini hamd ile tesbih et.", "Kur'ân-ı Kerîm • Tâhâ, 130"),
+        ZikirVirtueReminder("Hicr Sûresi, 98", "Sen Rabbini hamd ile tesbih et ve secde edenlerden ol.", "Kur'ân-ı Kerîm • Hicr, 98"),
+        ZikirVirtueReminder("Furkan Sûresi, 58", "Ölümsüz ve daima diri olan Allah'a tevekkül et ve O'nu hamd ile tesbih et.", "Kur'ân-ı Kerîm • Furkan, 58"),
+        ZikirVirtueReminder("Feth Sûresi, 9", "Allah'a ve Rasûlü'ne iman edesiniz, O'na saygı gösteresiniz ve sabah akşam O'nu tesbih edesiniz.", "Kur'ân-ı Kerîm • Feth, 9"),
+        ZikirVirtueReminder("Vâkıa Sûresi, 96", "Öyleyse o büyük Rabbinin adını tesbih et.", "Kur'ân-ı Kerîm • Vâkıa, 96"),
+        // --- 30 HADİS ---
         ZikirVirtueReminder("Diri ile Ölü Misali", "Rabbini zikreden ile zikretmeyen kimsenin misali, diri ile ölünün misali gibidir.", "Sahîh-i Buhârî, 6407"),
         ZikirVirtueReminder("Kulum Beni Andıkça", "Allah Teâlâ buyurur ki: Ben kulumun beni zannettiği gibiyim ve beni zikrettiği sürece onunla beraberim.", "Sahîh-i Buhârî, 7405; Sahîh-i Müslim, 2675"),
-        ZikirVirtueReminder("En Hayırlı Amel", "Size amellerinizin en hayırlısını, Rabbinizin katında en temiz olanını, derecenizi en çok yükseltenini haber vereyim mi? Allah'ı zikretmektir.", "Sünen-i Tirmizî, 3377"),
+        ZikirVirtueReminder("En Hayırlı Amel", "Size amellerinizin en hayırlısını, Rabbinizin katında en temiz olanını haber vereyim mi? Allah'ı zikretmektir.", "Sünen-i Tirmizî, 3377"),
         ZikirVirtueReminder("Dilde Hafif, Mizanda Ağır", "Dile hafif, mizanda ağır, Rahmân'a sevgili iki söz vardır: Subhanallahi ve bihamdihi, Subhanallahil-Azim.", "Sahîh-i Buhârî, 6406"),
         ZikirVirtueReminder("Müferridûn Öne Geçti", "Müferridûn öne geçti! Onlar Allah'ı çokça zikreden erkekler ve Allah'ı çokça zikreden kadınlardır.", "Sahîh-i Müslim, 2676"),
         ZikirVirtueReminder("Cennetin Hazinesi", "Lâ havle ve lâ kuvvete illâ billâh demek cennet hazinelerinden bir hazinedir.", "Sahîh-i Buhârî, 4205"),
@@ -389,7 +415,7 @@ object ZikirCatalog {
         ZikirVirtueReminder("Cennet Bahçeleri", "Cennet bahçelerine uğradığınızda oradan faydalanın. Cennet bahçeleri zikir halkalarıdır.", "Sünen-i Tirmizî, 3510"),
         ZikirVirtueReminder("Günahların Bağışlanması", "Kim günde yüz defa 'Subhanallahi ve bihamdihi' derse, deniz köpüğü kadar bile olsa günahları bağışlanır.", "Sahîh-i Buhârî, 6405"),
         ZikirVirtueReminder("En Faziletli Zikir", "Zikrin en faziletlisi 'Lâ ilâhe illallâh', duanın en faziletlisi 'Elhamdülillâh'tır.", "Sünen-i Tirmizî, 3383"),
-        ZikirVirtueReminder("Mîzanı Dolduran Söz", "Elhamdulillah sözü mîzanı (sevap terazisini) doldurur; Subhanallah ve Elhamdulillah ise göklerle yerin arasını doldurur.", "Sahîh-i Müslim, 223"),
+        ZikirVirtueReminder("Mîzanı Dolduran Söz", "Elhamdulillah sözü mîzanı doldurur; Subhanallah ve Elhamdulillah ise göklerle yerin arasını doldurur.", "Sahîh-i Müslim, 223"),
         ZikirVirtueReminder("Günde Yüz İstiğfar", "Ey insanlar! Allah'a tövbe edin; zira ben günde yüz defa Allah'a tövbe ve istiğfar ediyorum.", "Sahîh-i Müslim, 2702"),
         ZikirVirtueReminder("On Salavata Yüz Rahmet", "Kim bana bir defa salavat getirirse, Allah ona on rahmet eder, on günahını siler ve onu on derece yükseltir.", "Sünen-i Nesâî, 1297"),
         ZikirVirtueReminder("Cennette Hurma Ağacı", "Kim 'Subhanallahil-Azim ve bihamdihi' derse, onun için cennette bir hurma ağacı dikilir.", "Sünen-i Tirmizî, 3464"),
@@ -399,7 +425,14 @@ object ZikirCatalog {
         ZikirVirtueReminder("Şeytana Karşı Kalkan", "Günde yüz defa 'La ilahe illallahu vahdehu la şerike leh...' diyen kimse akşama kadar şeytandan korunur.", "Sahîh-i Buhârî, 3293"),
         ZikirVirtueReminder("En Büyük Zikir: Sabır ve Şükür", "Müminin hali ne hoştur! Hayırla karşılaşırsa şükreder hayır olur, darlıkla karşılaşırsa sabreder yine hayır olur.", "Sahîh-i Müslim, 2999"),
         ZikirVirtueReminder("Gafletten Uzak Kalp", "Allah'ı zikredenler arasında O'nu gizlice anıp gözleri yaşaran kimse kıyamette Arş'ın gölgesindedir.", "Sahîh-i Buhârî, 660"),
-        ZikirVirtueReminder("Zikrin Bereketi", "Evlerinizde Allah'ı anın; içinde Allah zikredilen ev ile zikredilmeyen evin misali diri ile ölü gibidir.", "Sahîh-i Müslim, 779")
+        ZikirVirtueReminder("Zikrin Bereketi", "Evlerinizde Allah'ı anın; içinde Allah zikredilen ev ile zikredilmeyen evin misali diri ile ölü gibidir.", "Sahîh-i Müslim, 779"),
+        ZikirVirtueReminder("Allah'a En Sevimli Dört Söz", "Allah'a en sevimli dört söz vardır: Subhanallah, Elhamdulillah, La ilahe illallah, Allahu Ekber.", "Sahîh-i Müslim, 2137"),
+        ZikirVirtueReminder("Her Tesbih Bir Sadaka", "Her tesbih (Subhanallah) bir sadakadır, her tekbir bir sadakadır, her hamd bir sadakadır ve her tehlil bir sadakadır.", "Sahîh-i Müslim, 1006"),
+        ZikirVirtueReminder("Cennet Ağaçları", "Cennetin toprağı güzel, suyu tatlıdır; orası düz bir arazidir ve fidanları 'Subhanallah, Elhamdulillah, La ilahe illallah, Allahu Ekber'dir.", "Sünen-i Tirmizî, 3462"),
+        ZikirVirtueReminder("Gıyabında Duanın Kabulü", "Müslümanın din kardeşi arkasından yaptığı dua kabul olunur; başucunda görevli bir melek vardır.", "Sahîh-i Müslim, 2733"),
+        ZikirVirtueReminder("İstiğfara Devam", "Kim istiğfara devam ederse Allah ona her darlıktan bir çıkış, her üzüntüden bir ferahlık verir.", "Sünen-i Ebû Dâvûd, 1518"),
+        ZikirVirtueReminder("Sabah Akşam Yeterlilik", "Kim sabah akşam yedi defa 'Hasbiyallahu la ilahe illa hu...' derse Allah dünya ve ahiret işlerinde ona kâfi gelir.", "Sünen-i Ebû Dâvûd, 5081"),
+        ZikirVirtueReminder("Meclis Kefareti", "Bir meclisten kalkarken 'Subhanekellahumme ve bihamdike...' diyen kimsenin o meclisteki kusurları bağışlanır.", "Sünen-i Tirmizî, 3433")
     )
 
     fun virtueForCycleDay(context: android.content.Context): ZikirVirtueReminder {
@@ -408,10 +441,23 @@ object ZikirCatalog {
         return dailyZikirVirtues30[idx % dailyZikirVirtues30.size]
     }
 
-    fun advanceVirtueCycleDay(context: android.content.Context) {
+    fun advanceVirtueCycleDay(context: android.content.Context): ZikirVirtueReminder {
         val sp = context.getSharedPreferences("mustakim_virtue_cycle", android.content.Context.MODE_PRIVATE)
-        val idx = (sp.getInt("idx", 0) + 1) % dailyZikirVirtues30.size
-        sp.edit().putInt("idx", idx).apply()
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        val savedDate = sp.getString("order_date", "")
+        var orderStr = sp.getString("order_list", null)
+        var pos = sp.getInt("order_pos", 0)
+        if (savedDate != today || orderStr.isNullOrBlank()) {
+            val shuffled = (dailyZikirVirtues30.indices).shuffled(java.util.Random(System.currentTimeMillis()))
+            orderStr = shuffled.joinToString(",")
+            pos = 0
+            sp.edit().putString("order_date", today).putString("order_list", orderStr).putInt("order_pos", 0).apply()
+        }
+        val indices = orderStr.split(",").mapNotNull { it.toIntOrNull() }.ifEmpty { dailyZikirVirtues30.indices.toList() }
+        val chosenIdx = indices[pos % indices.size]
+        val nextPos = (pos + 1) % indices.size
+        sp.edit().putInt("order_pos", nextPos).putInt("idx", chosenIdx).apply()
+        return dailyZikirVirtues30[chosenIdx]
     }
 
     val virtueReminders: List<ZikirVirtueReminder> = listOf(
