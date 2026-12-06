@@ -797,7 +797,7 @@ private fun ManualCounterView(
                 val ringFrac = if (isFreeMode) 1f else (cycleCount.toFloat() / ringTarget.toFloat()).coerceIn(0f, 1f)
                 val animRing by animateFloatAsState(targetValue = ringFrac, label = "manualRing")
                 val ringColor = if (isCycleDone) Color(0xFF4ADE80) else c.gold
-                var manualCompletedVirtue by remember { mutableStateOf<com.haydinamaza.app.data.ZikirVirtueReminder?>(null) }
+                var manualCompletedVirtue by remember { mutableStateOf<com.haydinamaza.app.data.ZikirCatalog.ZikirVirtueReminder?>(null) }
                 LaunchedEffect(isCycleDone, prefs.zikirmatikCount) {
                     if (isCycleDone) {
                         manualCompletedVirtue = ZikirCatalog.advanceVirtueCycleDay(context)

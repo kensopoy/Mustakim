@@ -353,7 +353,7 @@ fun ZikirmatikScreen(
                             val ringFrac = if (isFreeMode) 1f else (cycleCount.toFloat() / ringTarget.toFloat()).coerceIn(0f, 1f)
                             val animRing by animateFloatAsState(targetValue = ringFrac, label = "zikirmatikRing")
                             val ringColor = if (isCycleDone) Color(0xFF4ADE80) else c.gold
-                            var completedVirtue by remember { mutableStateOf<com.haydinamaza.app.data.ZikirVirtueReminder?>(null) }
+                            var completedVirtue by remember { mutableStateOf<com.haydinamaza.app.data.ZikirCatalog.ZikirVirtueReminder?>(null) }
                             LaunchedEffect(isCycleDone, prefs.zikirmatikCount) {
                                 if (isCycleDone) {
                                     completedVirtue = com.haydinamaza.app.data.ZikirCatalog.advanceVirtueCycleDay(context)
