@@ -875,7 +875,7 @@ private fun ManualCounterView(
                     ) {
                         Text("✓ ${manualCompletedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         Spacer(Modifier.height(4.dp))
-                        Text("\"${manualCompletedVirtue!!.text}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
+                        Text("\"${manualCompletedVirtue!!.message}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
                         Spacer(Modifier.height(4.dp))
                         Text(manualCompletedVirtue!!.source, color = c.textSecondary, fontSize = 11.sp)
                     }

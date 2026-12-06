@@ -474,7 +474,7 @@ fun ZikirmatikScreen(
                                 ) {
                                     Text("✓ ${completedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                     Spacer(Modifier.height(4.dp))
-                                    Text("\"${completedVirtue!!.text}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
+                                    Text("\"${completedVirtue!!.message}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
                                     Spacer(Modifier.height(4.dp))
                                     Text(completedVirtue!!.source, color = c.textSecondary, fontSize = 11.sp)
                                 }
