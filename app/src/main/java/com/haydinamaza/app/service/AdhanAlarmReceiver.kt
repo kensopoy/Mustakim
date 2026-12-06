@@ -88,13 +88,24 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
 
         WidgetUpdater.updateAll(context.applicationContext)
 
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Mustakim:AdhanAlarm").apply {
+            acquire(35_000L)
+        }
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val prefs = AppPreferencesRepository(context.applicationContext).preferencesFlow.first()
                 val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 val ringerMode = audioManager.ringerMode
-                if (isDelayed || AlertSilenceManager.shouldSuppressAlert(context.applicationContext, isReminder) || ringerMode == AudioManager.RINGER_MODE_SILENT || prefs.appSoundQuickMode == AppSoundQuickMode.SILENT_ALL) {
+                val delayedNow = triggerAtMs <= 0L || (System.currentTimeMillis() - triggerAtMs) > 2 * 60_000L
+                val diagSp = context.applicationContext.getSharedPreferences("mustakim_alarm_diag", Context.MODE_PRIVATE)
+                val tsFmt = java.text.SimpleDateFormat("dd.MM HH:mm:ss", java.util.Locale("tr", "TR")).format(java.util.Date())
+                val prevLog = diagSp.getString("log", "") ?: ""
+                val entry = "$tsFmt | $prayerName | mod=${prefs.notificationSoundMode.name} | rem=$isReminder | gecikme=$delayedNow"
+                diagSp.edit().putString("log", (listOf(entry) + prevLog.lines().filter { it.isNotBlank() }).take(12).joinToString("\n")).apply()
+
+                if (isDelayed || delayedNow || AlertSilenceManager.shouldSuppressAlert(context.applicationContext, isReminder) || ringerMode == AudioManager.RINGER_MODE_SILENT || prefs.appSoundQuickMode == AppSoundQuickMode.SILENT_ALL) {
                     return@launch
                 }
                 if (ringerMode == AudioManager.RINGER_MODE_VIBRATE || prefs.appSoundQuickMode == AppSoundQuickMode.VIBRATE_ONLY) {
@@ -168,6 +179,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     }
                 }
             } finally {
+                runCatching { if (wakeLock.isHeld) wakeLock.release() }
                 pendingResult.finish()
             }
         }

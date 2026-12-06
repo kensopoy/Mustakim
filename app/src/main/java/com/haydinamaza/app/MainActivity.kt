@@ -131,6 +131,8 @@ class MainActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
 
             var reopenOnboarding by remember { mutableStateOf(false) }
+                        val tipsSp = remember { getSharedPreferences("mustakim_tips", MODE_PRIVATE) }
+                        var showTipsOverlay by remember { mutableStateOf(false) }
             var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
             var showUpdateDialog by remember { mutableStateOf(false) }
 
@@ -178,7 +180,7 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .then(if (popupData != null) Modifier.blur(14.dp) else Modifier)
+                            .then(if (popupData != null || showTipsOverlay) Modifier.blur(12.dp) else Modifier)
                     ) {
                         if (!prefs.onboardingCompleted || reopenOnboarding) {
                             OnboardingScreen(
@@ -186,6 +188,7 @@ class MainActivity : ComponentActivity() {
                                 onSelectCityDistrict = { city, dist -> vm.selectCityAndDistrict(city, dist) },
                                 onRequestGps = { vm.refreshGpsLocation() },
                                 onSelectTheme = { mode -> scope.launch { vm.prefsRepo.setThemeMode(mode) } },
+                                onSelectLanguage = { lang -> scope.launch { vm.prefsRepo.setAppLanguage(lang) } },
                                 onToggleMasterNotif = { scope.launch { vm.prefsRepo.setMasterNotifications(it) } },
                                 onSelectReminderMinutes = { scope.launch { vm.prefsRepo.setReminderMinutes(it) } },
                                 onSetCalculationMethod = { scope.launch { vm.prefsRepo.setCalculationMethod(it) } },
@@ -217,6 +220,10 @@ class MainActivity : ComponentActivity() {
                                     reopenOnboarding = false
                                     scope.launch {
                                         vm.prefsRepo.setOnboardingCompleted(true)
+                                        if (!tipsSp.getBoolean("tips_shown", false)) {
+                                            tipsSp.edit().putBoolean("tips_shown", true).apply()
+                                            showTipsOverlay = true
+                                        }
                                         vm.prefsRepo.setLastSeenVersionCode(BuildConfig.VERSION_CODE)
                                     }
                                 }
@@ -335,6 +342,13 @@ class MainActivity : ComponentActivity() {
                             onDismiss = {
                                 scope.launch { vm.prefsRepo.setLastSeenVersionCode(BuildConfig.VERSION_CODE) }
                             }
+                        )
+                    }
+
+                    if (showTipsOverlay) {
+                        AppCoachMarksOverlay(
+                            lang = prefs.appLanguage,
+                            onDismiss = { showTipsOverlay = false }
                         )
                     }
 
@@ -663,19 +677,20 @@ private fun HaydiNamazaRoot(
         )
     }
 
-    val bottomTabs = remember(prefs.enabledSections) {
+    val appStr = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
+    val bottomTabs = remember(prefs.enabledSections, prefs.appLanguage) {
         buildList {
-            add(BottomTab(Routes.HOME, "Ana Sayfa", icon = Icons.Filled.Home))
+            add(BottomTab(Routes.HOME, appStr.tabHome, icon = Icons.Filled.Home))
             if (com.haydinamaza.app.model.AppSection.TIMES.key in prefs.enabledSections) {
-                add(BottomTab(Routes.TIMES, "Vakitler", iconRes = R.drawable.ic_salah_adhan))
+                add(BottomTab(Routes.TIMES, appStr.tabTimes, iconRes = R.drawable.ic_salah_adhan))
             }
             if (com.haydinamaza.app.model.AppSection.ZIKIR.key in prefs.enabledSections) {
-                add(BottomTab(Routes.ZIKIR, "Zikirler", iconRes = R.drawable.ic_salah_tasbih))
+                add(BottomTab(Routes.ZIKIR, appStr.tabZikir, iconRes = R.drawable.ic_salah_tasbih))
             }
             if (com.haydinamaza.app.model.AppSection.LECTURES.key in prefs.enabledSections) {
-                add(BottomTab(Routes.LECTURES, "Sohbetler", icon = Icons.Filled.OndemandVideo, badgeKey = "lectures"))
+                add(BottomTab(Routes.LECTURES, appStr.tabLectures, icon = Icons.Filled.OndemandVideo, badgeKey = "lectures"))
             }
-            add(BottomTab(Routes.MORE, "Ayarlar", icon = Icons.Filled.Settings))
+            add(BottomTab(Routes.MORE, appStr.tabSettings, icon = Icons.Filled.Settings))
         }
     }
 
@@ -827,18 +842,36 @@ private fun HaydiNamazaRoot(
             }
 
             composable(Routes.MORE) {
-                MoreScreen(
-                    enabledSections = prefs.enabledSections,
-                    seenNewBadges = prefs.seenNewBadges,
-                    onMarkBadgeSeen = { key -> scope.launch { vm.prefsRepo.markNewBadgeSeen(key) } },
-                    onOpenQuran = { scope.launch { vm.prefsRepo.incrementQuranOpenCount() }; navController.navigate(Routes.QURAN) },
-                    onOpenQuranAudioTest = { navController.navigate(Routes.QURAN_AUDIO_TEST) },
-                    onOpenQibla = { navController.navigate(Routes.QIBLA) },
-                    onOpenLibrary = { navController.navigate(Routes.LIBRARY) },
-                    onOpenWomen = { navController.navigate(Routes.WOMEN) },
-                    onOpenCalendar = { navController.navigate(Routes.CALENDAR) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onOpenHelp = { navController.navigate(Routes.HELP) }
+                SettingsScreen(
+                    prefs = prefs,
+                    isTestingAudio = isTestingAdhan,
+                    onBack = { goBack() },
+                    onSelectCityDistrict = { city, dist -> vm.selectCityAndDistrict(city, dist) },
+                    onUseGps = { vm.refreshGpsLocation() },
+                    onSetCalculationMethod = { scope.launch { vm.prefsRepo.setCalculationMethod(it) } },
+                    onSetAsrJuristic = { scope.launch { vm.prefsRepo.setAsrJuristic(it) } },
+                    onSetHighLatitude = { scope.launch { vm.prefsRepo.setHighLatitudeRule(it) } },
+                    onOpenNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                    onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+                    onSetZikirReminder = { p, e, h, m -> scope.launch { vm.prefsRepo.setZikirReminder(p, e, h, m) } },
+                    onSetVirtueReminder = { en, hrs, mode, speak -> scope.launch { vm.prefsRepo.setZikirVirtueReminder(en, hrs, mode, speak) } },
+                    onSetPeriodicVoiceZikir = { en, mins -> scope.launch { vm.prefsRepo.setPeriodicVoiceZikir(en, mins) } },
+                    onSetDailyLecture = { en -> scope.launch { vm.prefsRepo.setDailyLectureSuggestion(en) } },
+                    onSetThemeMode = { scope.launch { vm.prefsRepo.setThemeMode(it) } },
+                    onSetAppearance = { scale, hc -> scope.launch { vm.prefsRepo.setUiAppearance(scale, hc) } },
+                    onSetVolume = { scope.launch { vm.prefsRepo.setAppAudioVolume(it) } },
+                    onTestAudio = { vm.testNotificationSound() },
+                    onStopAudio = { vm.stopAdhanPreview() },
+                    onToggleSection = { k, en -> scope.launch { vm.prefsRepo.setSectionEnabled(k, en) } },
+                    onOpenHelp = { navController.navigate(Routes.HELP) },
+                    onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
+                    onCheckUpdate = onCheckUpdateNow,
+                    onSelectLanguage = { lang -> scope.launch { vm.prefsRepo.setAppLanguage(lang) } },
+                    onShowTips = {
+                        navigateTopLevel(Routes.HOME)
+                        onShowTips()
+                    },
+                    onRestartOnboarding = onReopenOnboarding
                 )
             }
 
@@ -936,6 +969,11 @@ private fun HaydiNamazaRoot(
                     onOpenHelp = { navController.navigate(Routes.HELP) },
                     onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                     onCheckUpdate = onCheckUpdateNow,
+                    onSelectLanguage = { lang -> scope.launch { vm.prefsRepo.setAppLanguage(lang) } },
+                    onShowTips = {
+                        navigateTopLevel(Routes.HOME)
+                        onShowTips()
+                    },
                     onRestartOnboarding = onReopenOnboarding
                 )
             }
@@ -1153,4 +1191,108 @@ private fun UpdateNotesDialog(
             }
         }
     )
+}
+
+
+@Composable
+private fun AppCoachMarksOverlay(
+    lang: String,
+    onDismiss: () -> Unit
+) {
+    val c = LocalHaydiColors.current
+    val s = com.haydinamaza.app.model.AppStrings.forLang(lang)
+    var step by remember { mutableIntStateOf(0) }
+
+    val tips = remember(lang) {
+        listOf(
+            Triple(s.tip1Title, s.tip1Desc, Alignment.TopCenter),
+            Triple(s.tip2Title, s.tip2Desc, Alignment.Center),
+            Triple(s.tip3Title, s.tip3Desc, Alignment.BottomCenter),
+            Triple(s.tip4Title, s.tip4Desc, Alignment.BottomEnd)
+        )
+    }
+    val (title, desc, targetAlign) = tips[step]
+    val isBottomTarget = targetAlign == Alignment.BottomCenter || targetAlign == Alignment.BottomEnd
+    val isTopTarget = targetAlign == Alignment.TopCenter
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.65f))
+            .clickable(enabled = true, onClick = {})
+            .padding(horizontal = 20.dp, vertical = 28.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .align(targetAlign)
+                .fillMaxWidth(if (targetAlign == Alignment.BottomEnd) 0.92f else 1f)
+                .padding(
+                    top = if (isTopTarget) 54.dp else 0.dp,
+                    bottom = if (isBottomTarget) 64.dp else 0.dp
+                ),
+            horizontalAlignment = when (targetAlign) {
+                Alignment.BottomEnd -> Alignment.End
+                else -> Alignment.CenterHorizontally
+            }
+        ) {
+            if (isTopTarget) {
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowUp,
+                    contentDescription = null,
+                    tint = c.gold,
+                    modifier = Modifier.size(38.dp)
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(c.cardBg)
+                    .border(1.4.dp, c.gold, RoundedCornerShape(18.dp))
+                    .padding(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(title, color = c.gold, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    Text("${step + 1} / ${tips.size}", color = c.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(desc, color = c.textPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(s.tipsSkip, color = c.textSecondary, fontWeight = FontWeight.SemiBold)
+                    }
+                    Button(
+                        onClick = {
+                            if (step + 1 < tips.size) step++ else onDismiss()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(if (step + 1 < tips.size) s.tipsNext else s.tipsDone, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            if (isBottomTarget) {
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = c.gold,
+                    modifier = Modifier
+                        .padding(end = if (targetAlign == Alignment.BottomEnd) 18.dp else 0.dp)
+                        .size(38.dp)
+                )
+            }
+        }
+    }
 }

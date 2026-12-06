@@ -204,6 +204,8 @@ data class ZikirItem(
 
 data class AppPreferences(
     val onboardingCompleted: Boolean = false,
+    val appLanguage: String = "tr",
+    val appLanguage: String = "tr",
     val useAutoLocation: Boolean = false,
     val cityName: String = "Bursa",
     val latitude: Double = 40.1885,
@@ -361,8 +363,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 15,
-        versionName = "0.15",
+        versionCode = 16,
+        versionName = "0.16",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

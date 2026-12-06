@@ -397,6 +397,8 @@ fun SettingsScreen(
     onOpenHelp: () -> Unit = {},
     onSetAccentColor: (Long) -> Unit = {},
     onCheckUpdate: () -> Unit = {},
+    onSelectLanguage: (String) -> Unit = {},
+    onShowTips: () -> Unit = {},
     onRestartOnboarding: () -> Unit
 ) {
     val c = LocalHaydiColors.current
@@ -416,6 +418,27 @@ fun SettingsScreen(
     var showAudioDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showSectionsDialog by remember { mutableStateOf(false) }
+    var showAlarmDiagDialog by remember { mutableStateOf(false) }
+
+    if (showAlarmDiagDialog) {
+        val diagLog = remember {
+            context.getSharedPreferences("mustakim_alarm_diag", Context.MODE_PRIVATE)
+                .getString("log", "")
+                ?.takeIf { it.isNotBlank() }
+                ?: "Henüz kaydedilmiş alarm tetiklemesi yok."
+        }
+        AlertDialog(
+            onDismissRequest = { showAlarmDiagDialog = false },
+            containerColor = c.cardBg,
+            title = { Text("Son Alarm Kayıtları", color = c.gold, fontWeight = FontWeight.Bold) },
+            text = { Text(diagLog, color = c.textPrimary, fontSize = 11.5.sp, lineHeight = 17.sp) },
+            confirmButton = {
+                Button(onClick = { showAlarmDiagDialog = false }, colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold)) {
+                    Text("Kapat")
+                }
+            }
+        )
+    }
 
     if (showCityDialog) {
         CityPickerDialog(
@@ -877,23 +900,79 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(10.dp))
 
-            val settingsTiles = listOf(
-                GridTileItem("Şehir & İlçe", icon = Icons.Filled.LocationOn) { showCityDialog = true },
-                GridTileItem("Namaz Vakitleri", icon = Icons.Filled.Mosque) { showPrayerCalcDialog = true },
-                GridTileItem("Görünüm & Tema", icon = Icons.Filled.Palette) { showAppearanceDialog = true },
-                GridTileItem("Widget & Bildirim Stili", icon = Icons.Filled.Widgets) { onOpenWidgets() },
-                GridTileItem("Vakit Bildirimleri", icon = Icons.Filled.Notifications) { onOpenNotifications() },
-                GridTileItem("Ses Ayarları", icon = Icons.Filled.VolumeUp) { showAudioDialog = true },
-                GridTileItem("Görünür Sekmeler", icon = Icons.Filled.ViewModule) { showSectionsDialog = true },
-                GridTileItem("Hatırlatıcılar", icon = Icons.Filled.NotificationsActive) { showZikirReminderDialog = true },
-                GridTileItem("Yardım & Görüş", icon = Icons.Filled.HelpOutline) { onOpenHelp() },
-                GridTileItem("Kurulum Sihirbazı", icon = Icons.Filled.Tune) { onRestartOnboarding() },
-                GridTileItem("Güncelleme Kontrol", icon = Icons.Filled.SystemUpdate) { onCheckUpdate() },
-                GridTileItem("Hakkında", icon = Icons.Filled.Info) { showAboutDialog = true }
+            val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
+
+            GoldCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Text(s.languageTitle, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                Spacer(Modifier.height(6.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple("tr", "🇹🇷", "Türkçe"),
+                        Triple("az", "🇦🇿", "Azərbaycanca")
+                    ).forEach { (code, flag, label) ->
+                        val sel = prefs.appLanguage == code
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (sel) c.gold else c.cardElevated)
+                                .border(1.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
+                                .clickable { onSelectLanguage(code) }
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Text(flag, fontSize = 17.sp)
+                            Spacer(Modifier.width(6.dp))
+                            Text(label, color = if (sel) c.onGold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Text(s.secNotificationsAudio, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+            TwoColumnIconGrid(
+                items = listOf(
+                    GridTileItem("Vakit Bildirimleri", icon = Icons.Filled.Notifications) { onOpenNotifications() },
+                    GridTileItem("Ses Ayarları", icon = Icons.Filled.VolumeUp) { showAudioDialog = true },
+                    GridTileItem("Hatırlatıcılar", icon = Icons.Filled.NotificationsActive) { showZikirReminderDialog = true },
+                    GridTileItem("Son Alarm Kayıtları", icon = Icons.Filled.History) { showAlarmDiagDialog = true }
+                ),
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
 
+            Spacer(Modifier.height(10.dp))
+            Text(s.secWidgetAppearance, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
             TwoColumnIconGrid(
-                items = settingsTiles,
+                items = listOf(
+                    GridTileItem("Widget & Bildirim Stili", icon = Icons.Filled.Widgets) { onOpenWidgets() },
+                    GridTileItem("Görünüm & Tema", icon = Icons.Filled.Palette) { showAppearanceDialog = true },
+                    GridTileItem("Görünür Sekmeler", icon = Icons.Filled.ViewModule) { showSectionsDialog = true }
+                ),
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+
+            Spacer(Modifier.height(10.dp))
+            Text(s.secLocationTimes, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+            TwoColumnIconGrid(
+                items = listOf(
+                    GridTileItem("Şehir & İlçe", icon = Icons.Filled.LocationOn) { showCityDialog = true },
+                    GridTileItem("Namaz Vakitleri", icon = Icons.Filled.Mosque) { showPrayerCalcDialog = true }
+                ),
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+
+            Spacer(Modifier.height(10.dp))
+            Text(s.secLanguageApp, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+            TwoColumnIconGrid(
+                items = listOf(
+                    GridTileItem("Nasıl Kullanılır?", icon = Icons.Filled.Lightbulb) { onShowTips() },
+                    GridTileItem("Kurulum Sihirbazı", icon = Icons.Filled.Tune) { onRestartOnboarding() },
+                    GridTileItem("Güncelleme Kontrol", icon = Icons.Filled.SystemUpdate) { onCheckUpdate() },
+                    GridTileItem("Yardım & Görüş", icon = Icons.Filled.HelpOutline) { onOpenHelp() },
+                    GridTileItem("Hakkında", icon = Icons.Filled.Info) { showAboutDialog = true }
+                ),
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
 

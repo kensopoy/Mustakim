@@ -72,6 +72,16 @@ object ZikirCatalog {
             targetCount = 10,
             sourceCitation = "Sünen-i Ebû Dâvûd, 5077; Sahîh-i Buhârî, 6040",
             period = ZikirPeriod.MORNING
+        ),
+        ZikirItem(
+            id = "morning_istighfar_100",
+            title = "Günde 100 İstiğfar ve Tevbe",
+            arabicText = "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+            transliteration = "Estağfirullahe ve etubu ileyh.",
+            turkishMeaning = "Allah'tan bağışlanma diler ve O'na tövbe ederim.",
+            targetCount = 100,
+            sourceCitation = "Sahîh-i Buhârî, 6307",
+            period = ZikirPeriod.MORNING
         )
     )
 

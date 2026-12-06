@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "0.15",
+  "versionCode": 16,
+  "versionName": "0.16",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.15: Namaz Sonrası Tesbihat dairesel mini zikirmatik butonu, zikir kartlarından checkbox kaldırma, okunuşlarda ü->u düzeltmesi, Mushaf sağdan sola (RTL) sayfa çevirme, Hafız Osman yeni Diyanet PDF adresi, daha dolgun geniş widget ve canlı yeşil ton."
+  "releaseNotes": "v0.16: Sağ altta doğrudan Ayarlar ekranı ve kategorize menü, ilk kurulum sonrası bulanık arka planlı ok yönlendirmeli İpuçları rehberi, Türkçe/Azerbaycanca bayraklı dil desteği ve Azerbaycan şehirleri, tamamlanan zikirleri gizleyip geri getirme, Sabah Zikirlerine İstiğfar & Tevbe eklenmesi, konum altı şeffaf kırmızı güncelleme uyarısı ve derin uyku WakeLock koruması."
 }

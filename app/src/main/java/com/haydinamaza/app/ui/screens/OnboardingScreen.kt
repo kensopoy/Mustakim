@@ -57,6 +57,7 @@ fun OnboardingScreen(
     onSelectCityDistrict: (City, String) -> Unit,
     onRequestGps: () -> Unit,
     onSelectTheme: (ThemeMode) -> Unit,
+    onSelectLanguage: (String) -> Unit = {},
     onToggleMasterNotif: (Boolean) -> Unit = {},
     onSelectReminderMinutes: (Int) -> Unit = {},
     onSetCalculationMethod: (CalculationMethod) -> Unit = {},
@@ -290,6 +291,38 @@ fun OnboardingScreen(
             ) {
                 when (step) {
                     0 -> {
+                        GoldCard(modifier = Modifier.fillMaxWidth()) {
+                            Text("Dil Seçimi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(
+                                    Triple("tr", "🇹🇷", "Türkçe"),
+                                    Triple("az", "🇦🇿", "Azərbaycanca")
+                                ).forEach { (code, flag, label) ->
+                                    val sel = prefs.appLanguage == code
+                                    Row(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(if (sel) c.gold else c.cardElevated)
+                                            .border(1.2.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
+                                            .clickable { onSelectLanguage(code) }
+                                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Text(flag, fontSize = 18.sp)
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(
+                                            text = label,
+                                            color = if (sel) c.onGold else c.textPrimary,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))

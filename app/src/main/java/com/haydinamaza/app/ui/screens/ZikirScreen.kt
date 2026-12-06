@@ -473,8 +473,24 @@ private fun CategoryItemsView(
     onToggleSelectedZikir: (String) -> Unit
 ) {
     val c = LocalHaydiColors.current
+    val context = LocalContext.current
+    val hiddenSp = remember { context.getSharedPreferences("mustakim_zikir_hidden", Context.MODE_PRIVATE) }
+    var hiddenIds by remember(category.id) {
+        mutableStateOf(hiddenSp.getStringSet("hidden_${category.id}", emptySet()) ?: emptySet())
+    }
+    fun hideCompletedId(id: String) {
+        val next = hiddenIds + id
+        hiddenIds = next
+        hiddenSp.edit().putStringSet("hidden_${category.id}", next).apply()
+    }
+    fun restoreAllHidden() {
+        hiddenIds = emptySet()
+        hiddenSp.edit().remove("hidden_${category.id}").apply()
+    }
+
     val items = if (onlySelectedFilter) category.items.filter { it.id in prefs.selectedZikirIds } else category.items
-    val done = items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount }
+    val visibleItems = items.filter { it.id !in hiddenIds }
+    val done = items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount || it.id in hiddenIds }
     val progress = if (items.isNotEmpty()) done.toFloat() / items.size else 0f
     var memorizeMode by remember { mutableStateOf(false) }
 
@@ -523,37 +539,78 @@ private fun CategoryItemsView(
             )
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (category.id == "after_prayer") {
-                item(key = "after_prayer_tesbihat_modes") {
-                    AfterPrayerTesbihatCard()
+        if (visibleItems.isEmpty() && items.isNotEmpty() && category.id != "after_prayer") {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Button(
+                    onClick = {
+                        items.forEach { onUpdateCount(it.id, 0) }
+                        restoreAllHidden()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
+                    shape = RoundedCornerShape(18.dp),
+                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 18.dp)
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(30.dp))
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Elhamdulillah zikirler tamamlandı, tekrar geri getir",
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.5.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
-            items(items, key = { it.id }) { zikir ->
-                val current = prefs.zikirCounts[zikir.id] ?: 0
-                val isPlayingThis = zikirPlayback.isSpeaking && zikirPlayback.activeZikirId == zikir.id
-                ZikirReadCard(
-                    item = zikir,
-                    showArabic = prefs.zikirShowArabic,
-                    showLatin = prefs.zikirShowTransliteration,
-                    memorizeMode = if (category.id == "kuran_hadis_dualar") false else memorizeMode,
-                    showCheckbox = category.id != "kuran_hadis_dualar",
-                    showAudioControls = category.id != "kuran_hadis_dualar",
-                    isPlaying = isPlayingThis,
-                    activeLanguage = if (isPlayingThis) zikirPlayback.activeLanguage else null,
-                    remainingRepeats = if (isPlayingThis) zikirPlayback.remainingRepeats else 0,
-                    currentCount = current,
-                    isChecked = zikir.id in prefs.selectedZikirIds,
-                    onToggleChecked = { onToggleSelectedZikir(zikir.id) },
-                    onListenOnce = { lang -> onPlayZikirAudio(zikir, lang, 1) },
-                    onListenRepeat = { lang, reps -> onPlayZikirAudio(zikir, lang, reps) },
-                    onIncrement = { if (current < zikir.targetCount) onUpdateCount(zikir.id, current + 1) },
-                    onMarkComplete = { onUpdateCount(zikir.id, zikir.targetCount) }
-                )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (category.id == "after_prayer") {
+                    item(key = "after_prayer_tesbihat_modes") {
+                        AfterPrayerTesbihatCard()
+                    }
+                }
+                items(visibleItems, key = { it.id }) { zikir ->
+                    val current = prefs.zikirCounts[zikir.id] ?: 0
+                    val isPlayingThis = zikirPlayback.isSpeaking && zikirPlayback.activeZikirId == zikir.id
+                    ZikirReadCard(
+                        item = zikir,
+                        showArabic = prefs.zikirShowArabic,
+                        showLatin = prefs.zikirShowTransliteration,
+                        memorizeMode = if (category.id == "kuran_hadis_dualar") false else memorizeMode,
+                        showCheckbox = false,
+                        showAudioControls = category.id != "kuran_hadis_dualar",
+                        isPlaying = isPlayingThis,
+                        activeLanguage = if (isPlayingThis) zikirPlayback.activeLanguage else null,
+                        remainingRepeats = if (isPlayingThis) zikirPlayback.remainingRepeats else 0,
+                        currentCount = current,
+                        isChecked = zikir.id in prefs.selectedZikirIds,
+                        onToggleChecked = { onToggleSelectedZikir(zikir.id) },
+                        onListenOnce = { lang -> onPlayZikirAudio(zikir, lang, 1) },
+                        onListenRepeat = { lang, reps -> onPlayZikirAudio(zikir, lang, reps) },
+                        onIncrement = {
+                            if (current < zikir.targetCount) {
+                                val nextVal = current + 1
+                                onUpdateCount(zikir.id, nextVal)
+                                if (nextVal >= zikir.targetCount && category.id != "after_prayer") {
+                                    hideCompletedId(zikir.id)
+                                }
+                            }
+                        },
+                        onMarkComplete = {
+                            onUpdateCount(zikir.id, zikir.targetCount)
+                            if (category.id != "after_prayer") {
+                                hideCompletedId(zikir.id)
+                            }
+                        }
+                    )
+                }
             }
         }
     }
