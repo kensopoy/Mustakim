@@ -22,7 +22,6 @@ class AppPreferencesRepository(private val context: Context) {
     private object Keys {
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
-        val APP_LANGUAGE = stringPreferencesKey("app_language")
         val USE_AUTO_LOCATION = booleanPreferencesKey("use_auto_location")
         val CITY_NAME = stringPreferencesKey("city_name")
         val LATITUDE = doublePreferencesKey("latitude")
@@ -120,7 +119,6 @@ class AppPreferencesRepository(private val context: Context) {
             AppPreferences(
                 onboardingCompleted = p[Keys.ONBOARDING_DONE] ?: false,
                 appLanguage = p[Keys.APP_LANGUAGE] ?: "tr",
-                appLanguage = p[Keys.APP_LANGUAGE] ?: "tr",
                 useAutoLocation = p[Keys.USE_AUTO_LOCATION] ?: false,
                 cityName = p[Keys.CITY_NAME] ?: "Bursa",
                 latitude = p[Keys.LATITUDE] ?: 40.1885,
@@ -202,10 +200,6 @@ class AppPreferencesRepository(private val context: Context) {
                 notifiedUpdateVersionCode = p[Keys.NOTIFIED_UPDATE_VERSION] ?: 0
             )
         }
-
-    suspend fun setAppLanguage(lang: String) {
-        context.dataStore.edit { it[Keys.APP_LANGUAGE] = if (lang == "az") "az" else "tr" }
-    }
 
     suspend fun setAppLanguage(lang: String) {
         context.dataStore.edit { it[Keys.APP_LANGUAGE] = if (lang == "az") "az" else "tr" }

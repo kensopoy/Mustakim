@@ -205,7 +205,6 @@ data class ZikirItem(
 data class AppPreferences(
     val onboardingCompleted: Boolean = false,
     val appLanguage: String = "tr",
-    val appLanguage: String = "tr",
     val useAutoLocation: Boolean = false,
     val cityName: String = "Bursa",
     val latitude: Double = 40.1885,

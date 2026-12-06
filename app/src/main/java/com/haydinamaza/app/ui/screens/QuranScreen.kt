@@ -232,6 +232,7 @@ fun QuranScreen(
             } else 0
         )
     }
+    var refreshTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(initialOpenMushaf) {
         if (initialOpenMushaf != null) {
             val total = if (initialOpenMushaf == QuranMushafType.KELIME_MEALI) 605 else 604
@@ -245,7 +246,6 @@ fun QuranScreen(
     }
     var hubTab by remember { mutableStateOf(QuranHubTab.SURAHS) }
     var searchQuery by remember { mutableStateOf("") }
-    var refreshTick by remember { mutableIntStateOf(0) }
 
     BackHandler(enabled = selectedMushaf != null || mainCategory != QuranMainCategory.HUB) {
         if (selectedMushaf != null) {
