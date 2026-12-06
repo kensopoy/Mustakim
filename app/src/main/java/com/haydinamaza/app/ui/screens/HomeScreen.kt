@@ -232,6 +232,31 @@ fun HomeScreen(
                 }
             }
 
+                        if (hasAvailableUpdate) {
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFFDC2626).copy(alpha = 0.24f))
+                        .border(1.1.dp, Color(0xFFEF4444), RoundedCornerShape(14.dp))
+                        .clickable(onClick = onClickUpdateIcon)
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelle", tint = Color(0xFFFCA5A5), modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Güncelleme Geldi! | Hayırlı Olsun!",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
+                }
+
             // 4. Sıradaki Namaz & Geri Sayım Hero Kartı (Referans 1001738350.png stili: Koyu lacivert + altın kenar + alt altın ışık yayı)
             Box(
                 modifier = Modifier
@@ -284,30 +309,6 @@ fun HomeScreen(
 
 
             // 5. Günün Namaz Vakitleri (Sıradaki vakitte sol altın şerit, aktif vakitte belirgin altın alt zemin)
-                        if (hasAvailableUpdate) {
-                Spacer(Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFFDC2626).copy(alpha = 0.24f))
-                        .border(1.1.dp, Color(0xFFEF4444), RoundedCornerShape(14.dp))
-                        .clickable(onClick = onClickUpdateIcon)
-                        .padding(horizontal = 14.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelle", tint = Color(0xFFFCA5A5), modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Güncelleme Geldi! | Hayırlı Olsun!",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
-                }
             }
 
 GoldCard(

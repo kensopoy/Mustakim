@@ -1,5 +1,6 @@
 package com.haydinamaza.app.ui.screens
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
