@@ -90,7 +90,8 @@ fun ZikirScreen(
     onToggleSelectedZikir: (String) -> Unit = {},
     onToggleSelectedCategory: (List<String>, Boolean) -> Unit = { _, _ -> },
     onPlayVirtueAudio: (Int) -> Unit = {},
-    onStopVirtueAudio: () -> Unit = {}
+    onStopVirtueAudio: () -> Unit = {},
+    onSelectZikirmatikStyle: (ZikirmatikStyle) -> Unit = {}
 ) {
     val c = LocalHaydiColors.current
     val context = LocalContext.current
@@ -281,7 +282,7 @@ fun ZikirScreen(
                             onToggleSound = { enabled ->
                                 onUpdateZikirSettings(prefs.zikirShowArabic, prefs.zikirShowTransliteration, prefs.zikirVibrationEnabled, prefs.zikirKeepScreenOn, enabled, prefs.zikirAutoIntervalSec)
                             },
-                            onSelectStyle = onSelectZikirmatikStyle
+                            onSelectZikirmatikStyle = onSelectZikirmatikStyle
                         )
 
                         ZikirInnerTab.ZIKIR_SETTINGS -> ZikirInternalSettingsView(
@@ -289,7 +290,7 @@ fun ZikirScreen(
                             onUpdate = onUpdateZikirSettings,
                             onResetAll = onResetAllStats,
                             onOpenVirtueSettings = onOpenVirtueSettings,
-                            onSelectStyle = onSelectZikirmatikStyle
+                            onSelectZikirmatikStyle = onSelectZikirmatikStyle
                         )
                     }
                 }
@@ -1056,7 +1057,7 @@ private fun ZikirInternalSettingsView(
                 ) {
                     RadioButton(
                         selected = sel,
-                        onClick = { onSelectStyle(st) },
+                        onClick = { onSelectZikirmatikStyle(st) },
                         colors = RadioButtonDefaults.colors(selectedColor = c.gold, unselectedColor = c.textSecondary)
                     )
                     Column(modifier = Modifier.weight(1f)) {

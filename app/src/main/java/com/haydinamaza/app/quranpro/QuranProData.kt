@@ -177,7 +177,8 @@ data class QuranProSettings(
     val dailyReminderEnabled: Boolean = false,
     val fridayKehfReminderEnabled: Boolean = true,
     val reminderHour: Int = 21,
-    val reminderMinute: Int = 0
+    val reminderMinute: Int = 0,
+    val themeMigratedToNavyV22: Boolean = false
 )
 
 @Serializable
