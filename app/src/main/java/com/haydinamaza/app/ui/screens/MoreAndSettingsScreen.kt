@@ -565,7 +565,7 @@ fun SettingsScreen(
             text = {
                 Column(modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Hesaplama Yöntemi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    CalculationMethod.entries.forEach { m ->
+                    CalculationMethod.entries.filter { it != CalculationMethod.AZERBAIJAN_QMI }.forEach { m ->
                         CompactDialogRadioRow(
                             label = m.displayName,
                             selected = prefs.calculationMethod == m,
@@ -903,35 +903,7 @@ fun SettingsScreen(
 
             val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
 
-            GoldCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                Text(s.languageTitle, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-                Spacer(Modifier.height(6.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        Triple("tr", "🇹🇷", "Türkçe"),
-                        Triple("az", "🇦🇿", "Azərbaycan dili")
-                    ).forEach { (code, flag, label) ->
-                        val sel = prefs.appLanguage == code
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (sel) c.gold else c.cardElevated)
-                                .border(1.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
-                                .clickable { onSelectLanguage(code) }
-                                .padding(horizontal = 10.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(flag, fontSize = 17.sp)
-                            Spacer(Modifier.width(6.dp))
-                            Text(label, color = if (sel) c.onGold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
-                        }
-                    }
-                }
-            }
 
-            Spacer(Modifier.height(10.dp))
             Text(s.secNotificationsAudio, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
             TwoColumnIconGrid(
                 items = listOf(

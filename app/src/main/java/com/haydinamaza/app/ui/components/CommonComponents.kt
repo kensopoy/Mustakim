@@ -290,7 +290,7 @@ fun CityPickerDialog(
     onUseGps: () -> Unit
 ) {
     val c = LocalHaydiColors.current
-    var selectedCountry by remember { mutableStateOf(if (currentCity.contains("Azərbaycan") || currentCity.contains("Bak")) "az" else "tr") }
+    val selectedCountry = "tr"
     var selectedProvince by remember { mutableStateOf<City?>(null) }
     var query by remember { mutableStateOf("") }
 
@@ -318,7 +318,7 @@ fun CityPickerDialog(
                     Spacer(Modifier.width(4.dp))
                 }
                 Text(
-                    text = if (selectedProvince == null) (if (selectedCountry == "az") "Şəhər Seçimi (Azərbaycan)" else "İl Seçimi (81 İl)") else "${selectedProvince!!.name} — İlçe / Rayon",
+                    text = if (selectedProvince == null) "İl Seçimi (81 İl)" else "${selectedProvince!!.name} — İlçe",
                     color = c.textPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
@@ -327,27 +327,7 @@ fun CityPickerDialog(
             Spacer(Modifier.height(10.dp))
 
             if (selectedProvince == null) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("tr" to "🇹🇷 Türkiye", "az" to "🇦🇿 Azərbaycan").forEach { (code, lbl) ->
-                        val sel = selectedCountry == code
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (sel) c.gold else c.cardElevated)
-                                .border(1.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(10.dp))
-                                .clickable {
-                                    selectedCountry = code
-                                    query = ""
-                                }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(lbl, color = if (sel) c.onGold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
+
                 OutlinedButton(
                     onClick = {
                         onUseGps()

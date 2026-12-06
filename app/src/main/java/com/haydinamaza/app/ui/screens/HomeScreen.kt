@@ -62,6 +62,7 @@ fun HomeScreen(
     onOpenQuran: () -> Unit = {},
     hasAvailableUpdate: Boolean = false,
     onClickUpdateIcon: () -> Unit = {},
+    onDismissUpdateBanner: () -> Unit = {},
     onMarkQuranReadToday: () -> Unit = {},
     onSetQuickSoundMode: (AppSoundQuickMode) -> Unit = {},
     flashFridayCard: Boolean = false,
@@ -71,6 +72,13 @@ fun HomeScreen(
     val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     val context = LocalContext.current
     var showCityPicker by remember { mutableStateOf(false) }
+    var showUpdateSettingsHint by remember { mutableStateOf(false) }
+    LaunchedEffect(showUpdateSettingsHint) {
+        if (showUpdateSettingsHint) {
+            kotlinx.coroutines.delay(5000L)
+            showUpdateSettingsHint = false
+        }
+    }
     var showFridayDialog by remember { mutableStateOf(false) }
     val isFriday = remember(state.todayTimes.aksam.timestampMillis) {
         val nowMs = System.currentTimeMillis()
@@ -198,6 +206,7 @@ fun HomeScreen(
             ) {
                 Row(
                     modifier = Modifier
+                        .weight(1f, fill = false)
                         .clip(RoundedCornerShape(20.dp))
                         .background(c.cardBg)
                         .border(1.dp, c.goldBorder, RoundedCornerShape(20.dp))
@@ -218,12 +227,15 @@ fun HomeScreen(
                     Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(15.dp))
                 }
 
+                Spacer(Modifier.width(8.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = state.hijriDate,
                         color = c.textPrimary,
                         fontSize = 11.5.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = state.gregorianDate,
@@ -233,7 +245,7 @@ fun HomeScreen(
                 }
             }
 
-                        if (hasAvailableUpdate) {
+            if (hasAvailableUpdate) {
                 Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier
@@ -243,7 +255,7 @@ fun HomeScreen(
                         .background(Color(0xFFDC2626).copy(alpha = 0.24f))
                         .border(1.1.dp, Color(0xFFEF4444), RoundedCornerShape(14.dp))
                         .clickable(onClick = onClickUpdateIcon)
-                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                        .padding(start = 14.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelle", tint = Color(0xFFFCA5A5), modifier = Modifier.size(20.dp))
@@ -255,7 +267,37 @@ fun HomeScreen(
                         fontSize = 13.sp,
                         modifier = Modifier.weight(1f)
                     )
-                    Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
+                    IconButton(
+                        onClick = {
+                            onDismissUpdateBanner()
+                            showUpdateSettingsHint = true
+                        },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Kapat", tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+            if (showUpdateSettingsHint) {
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(c.cardElevated)
+                        .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Info, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Ayarlardan Güncelleme Yapabilirsiniz",
+                        color = c.textPrimary,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Medium
+                    )
                 }
             }
 
@@ -282,7 +324,7 @@ fun HomeScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = if (prefs.appLanguage == "az") "Növbəti: " else "Sıradaki: ",
+                            text = "Sıradaki: ",
                             color = c.textPrimary,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Medium
@@ -325,7 +367,7 @@ fun HomeScreen(
                     Icon(painterResource(id = R.drawable.ic_salah_adhan), contentDescription = null, tint = c.gold, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (prefs.appLanguage == "az") "Günün Namaz Vaxtları" else "Günün Namaz Vakitleri",
+                        text = "Günün Namaz Vakitleri",
                         color = c.textPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.5.sp,

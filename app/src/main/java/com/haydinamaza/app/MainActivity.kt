@@ -241,10 +241,7 @@ class MainActivity : ComponentActivity() {
                                     reopenOnboarding = false
                                     scope.launch {
                                         vm.prefsRepo.setOnboardingCompleted(true)
-                                        if (!tipsSp.getBoolean("tips_shown", false)) {
-                                            tipsSp.edit().putBoolean("tips_shown", true).apply()
-                                            showTipsOverlay = true
-                                        }
+
                                         vm.prefsRepo.setLastSeenVersionCode(BuildConfig.VERSION_CODE)
                                     }
                                 }
@@ -257,8 +254,13 @@ class MainActivity : ComponentActivity() {
                                 zikirPlayback = zikirPlayback,
                                 locationStatus = locationStatus,
                                 isTestingAdhan = isTestingAdhan,
-                                hasAvailableUpdate = availableUpdate != null,
+                                hasAvailableUpdate = availableUpdate != null && prefs.dismissedUpdateVersionCode != (availableUpdate?.versionCode ?: -1),
                                 onClickUpdateIcon = { showUpdateDialog = true },
+                                onDismissUpdateBanner = {
+                                    availableUpdate?.let { upd ->
+                                        scope.launch { vm.prefsRepo.setDismissedUpdateVersionCode(upd.versionCode) }
+                                    }
+                                },
                                 quranDownload = quranDownload,
                                 onStartMushafDownload = { m, u -> vm.startMushafDownload(m, u) },
                                 onClearMushafNotice = { vm.clearQuranDownloadNotice() },
@@ -675,6 +677,7 @@ private fun HaydiNamazaRoot(
     isTestingAdhan: Boolean,
     hasAvailableUpdate: Boolean = false,
     onClickUpdateIcon: () -> Unit = {},
+    onDismissUpdateBanner: () -> Unit = {},
     quranDownload: com.haydinamaza.app.viewmodel.QuranDownloadState = com.haydinamaza.app.viewmodel.QuranDownloadState(),
     onStartMushafDownload: (com.haydinamaza.app.model.QuranMushafType, String) -> Unit = { _, _ -> },
     onClearMushafNotice: () -> Unit = {},
@@ -857,6 +860,7 @@ private fun HaydiNamazaRoot(
                     onOpenQuran = { scope.launch { vm.prefsRepo.incrementQuranOpenCount() }; navController.navigate(Routes.QURAN) },
                     hasAvailableUpdate = hasAvailableUpdate,
                     onClickUpdateIcon = onClickUpdateIcon,
+                    onDismissUpdateBanner = onDismissUpdateBanner,
                     onOpenQibla = { navController.navigate(Routes.QIBLA) },
                     onOpenLibrary = { navigateTopLevel(Routes.LIBRARY) },
                     onOpenZikir = { navigateTopLevel(Routes.ZIKIR) },

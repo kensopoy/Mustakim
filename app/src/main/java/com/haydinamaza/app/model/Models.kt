@@ -284,7 +284,8 @@ data class AppPreferences(
     val libraryLastPageIndex: Int = 0,
     val accentColorHex: Long = 0xFFE9B83F,
     val widgetNotificationStyle: WidgetNotificationStyle = WidgetNotificationStyle.DARK_GOLD,
-    val notifiedUpdateVersionCode: Int = 0
+    val notifiedUpdateVersionCode: Int = 0,
+    val dismissedUpdateVersionCode: Int = 0
 ) {
     fun isPrayerNotificationEnabled(prayer: PrayerName): Boolean {
         if (!masterNotificationsEnabled) return false
@@ -363,15 +364,14 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 17,
-        versionName = "0.17",
+        versionCode = 20,
+        versionName = "0.20",
         requiresOnboarding = false,
         notes = listOf(
-            "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",
-            "Kur'an okuyucuya 114 Sûre & 30 Cüz fihristi, arama, yer imleri (bookmark), kaldığım yerden devam et ve Gündüz/Sepya/Gece okuma modları eklendi.",
-            "Kurulum ekranına Kur'an Okuma Motivasyonu & Hatırlatıcı seçeneği eklendi.",
-            "Ezan ve Bildirim Sesi Tercihi'ne 6 makamda Kısa Ezan ve Uzun Ezan seçenekleri ile dosya yöneticisinden özel zil sesi seçimi eklendi.",
-            "Diğer ve Kur'an kategori kartlarına tema uyumlu yumuşak pastel renk tonları uygulandı."
+            "Zikirler ve Dualar bölümündeki tüm Arapça, Latince (okunuş) ve Türkçe (anlam) metinler birebir uyumlu olacak şekilde tashih edildi; ayet sonu işareti çakışmaları giderildi.",
+            "Ana ekrandaki güncelleme uyarısının sağına kalıcı kapatma (×) butonu ve 5 saniyelik 'Ayarlardan Güncelleme Yapabilirsiniz' bilgilendirmesi eklendi.",
+            "Kurulum ekranı sadeleştirildi (1. Adım..5. Adım göstergesi eklendi, Hızlı Kurulum ve tekrarlayan kilit ekranı izni kaldırıldı) ve kurulum sonrası otomatik ipuçları (Tips) kapatıldı.",
+            "Ana ekran konum kapsülü uzun ilçe/şehir adlarında Hicri tarihle çakışmayacak şekilde düzenlendi; uygulama şimdilik yalnızca Türkçe olarak sadeleştirildi."
         )
     )
 }

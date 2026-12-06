@@ -267,6 +267,13 @@ fun OnboardingScreen(
             )
             Spacer(Modifier.height(6.dp))
 
+            Text(
+                text = "${step + 1}. Adım",
+                color = c.gold,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(6.dp))
             // 5 adımlı gösterge
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (i in 0..4) {
@@ -292,38 +299,6 @@ fun OnboardingScreen(
             ) {
                 when (step) {
                     0 -> {
-                        GoldCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Dil Seçimi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Spacer(Modifier.height(6.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(
-                                    Triple("tr", "🇹🇷", "Türkçe"),
-                                    Triple("az", "🇦🇿", "Azərbaycan dili")
-                                ).forEach { (code, flag, label) ->
-                                    val sel = prefs.appLanguage == code
-                                    Row(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(if (sel) c.gold else c.cardElevated)
-                                            .border(1.2.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
-                                            .clickable { onSelectLanguage(code) }
-                                            .padding(horizontal = 10.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(flag, fontSize = 18.sp)
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            text = label,
-                                            color = if (sel) c.onGold else c.textPrimary,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp
-                                        )
-                                    }
-                                }
-                            }
-                        }
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))
@@ -366,40 +341,9 @@ fun OnboardingScreen(
                         }
 
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Hızlı Kurulum", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "Diyanet vakitleri, sesli kalan süre ve tüm temel bölümleri otomatik seçerek kurulumu hızla tamamlayın.",
-                                color = c.textSecondary,
-                                fontSize = 12.sp
-                            )
-                            Spacer(Modifier.height(10.dp))
-                            Button(
-                                onClick = {
-                                    onSetCalculationMethod(CalculationMethod.DIYANET)
-                                    onSetSoundMode(NotificationSoundMode.VOICE_COUNTDOWN)
-                                    onSelectReminderMinutes(10)
-                                    onToggleMasterNotif(true)
-                                    onSetEnabledSections(AppSection.defaultKeys)
-                                    if (allPermsGranted || canSkip) {
-                                        onFinish()
-                                    } else {
-                                        Toast.makeText(context, "Zorunlu izinler için 2. adıma geçildi.", Toast.LENGTH_SHORT).show()
-                                        step = 1
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 46.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold)
-                            ) {
-                                Icon(Icons.Filled.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Benim İçin Seç (Hızlı Kurulum)", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-                            }
-                        }
-                        GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Text(s.obCalcMethodTitle, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             Spacer(Modifier.height(6.dp))
-                            CalculationMethod.entries.forEach { m ->
+                            CalculationMethod.entries.filter { it != CalculationMethod.AZERBAIJAN_QMI }.forEach { m ->
                                 val sel = prefs.calculationMethod == m
                                 Row(
                                     modifier = Modifier
@@ -540,7 +484,7 @@ fun OnboardingScreen(
                             Spacer(Modifier.height(8.dp))
                             Text("Hesaplama Yöntemi", color = c.textSecondary, fontSize = 12.sp)
                             Spacer(Modifier.height(4.dp))
-                            CalculationMethod.entries.forEach { method ->
+                            CalculationMethod.entries.filter { it != CalculationMethod.AZERBAIJAN_QMI }.forEach { method ->
                                 OnboardingRadioRow(
                                     label = method.displayName,
                                     selected = prefs.calculationMethod == method,
@@ -548,40 +492,6 @@ fun OnboardingScreen(
                                 )
                             }
                         }
-                        GoldCard(modifier = Modifier.fillMaxWidth()) {
-
-                                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Kilit Ekranında Gösterme İzni", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
-                                    Text("Kilit ekranında vakitlerin ve bildirimlerin görünmesi için 'Kilit ekranında göster' iznini açın.", color = c.textSecondary, fontSize = 11.5.sp)
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                OutlinedButton(
-                                    onClick = {
-                                        val opened = runCatching {
-                                            val miui = Intent("miui.intent.action.APP_PERM_EDITOR").apply {
-                                                setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
-                                                putExtra("extra_pkgname", context.packageName)
-                                            }
-                                            context.startActivity(miui)
-                                        }.isSuccess
-                                        if (!opened) {
-                                            runCatching {
-                                                val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                                                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                                                }
-                                                context.startActivity(fallback)
-                                            }
-                                        }
-                                    },
-                                    border = BorderStroke(1.dp, c.goldBorder),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                    Text("İzin Ver", color = c.gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(22.dp))
@@ -615,7 +525,7 @@ fun OnboardingScreen(
                             HorizontalDivider(color = c.divider, modifier = Modifier.padding(vertical = 8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(if (prefs.appLanguage == "az") "Cümə vaxtında Cümə namazı sünnələri haqqında məlumat görmək istəyirsiniz?" else "Cuma vaktinde Cuma namazı sünnetleri ile ilgili bilgi görmek ister misiniz?", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                    Text("Cuma vaktinde Cuma namazı sünnetleri ile ilgili bilgi görmek ister misiniz?", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                     Text("Perşembe akşamından Cuma akşamına kadar ana sayfada göster ve hatırlat", color = c.textSecondary, fontSize = 11.5.sp)
                                 }
                                 Spacer(Modifier.width(8.dp))
@@ -693,10 +603,6 @@ fun OnboardingScreen(
                                     fontSize = 12.5.sp
                                 )
                             }
-                            HorizontalDivider(color = c.divider, modifier = Modifier.padding(vertical = 8.dp))
-                            Text("Uygulama Dili", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Spacer(Modifier.height(4.dp))
-                            OnboardingRadioRow(label = "Türkçe", selected = true, onClick = {})
                         }
                     }
 

@@ -101,6 +101,7 @@ class AppPreferencesRepository(private val context: Context) {
         val ACCENT_COLOR_HEX = longPreferencesKey("accent_color_hex")
         val WIDGET_NOTIF_STYLE = stringPreferencesKey("widget_notif_style")
         val NOTIFIED_UPDATE_VERSION = intPreferencesKey("notified_update_version")
+        val DISMISSED_UPDATE_VERSION_CODE = intPreferencesKey("dismissed_update_version_code")
     }
 
     val preferencesFlow: Flow<AppPreferences> = context.dataStore.data
@@ -118,12 +119,12 @@ class AppPreferencesRepository(private val context: Context) {
 
             AppPreferences(
                 onboardingCompleted = p[Keys.ONBOARDING_DONE] ?: false,
-                appLanguage = p[Keys.APP_LANGUAGE] ?: "tr",
+                appLanguage = "tr",
                 useAutoLocation = p[Keys.USE_AUTO_LOCATION] ?: false,
                 cityName = p[Keys.CITY_NAME] ?: "Bursa",
                 latitude = p[Keys.LATITUDE] ?: 40.1885,
                 longitude = p[Keys.LONGITUDE] ?: 29.0610,
-                calculationMethod = p[Keys.CALC_METHOD]?.let { runCatching { CalculationMethod.valueOf(it) }.getOrNull() } ?: CalculationMethod.DIYANET,
+                calculationMethod = p[Keys.CALC_METHOD]?.let { runCatching { CalculationMethod.valueOf(it) }.getOrNull() }?.let { if (it == CalculationMethod.AZERBAIJAN_QMI) CalculationMethod.DIYANET else it } ?: CalculationMethod.DIYANET,
                 asrJuristic = p[Keys.ASR_JURISTIC]?.let { runCatching { AsrJuristic.valueOf(it) }.getOrNull() } ?: AsrJuristic.STANDARD,
                 highLatitudeRule = p[Keys.HIGH_LAT_RULE]?.let { runCatching { HighLatitudeRule.valueOf(it) }.getOrNull() } ?: HighLatitudeRule.MIDDLE_OF_NIGHT,
                 masterNotificationsEnabled = p[Keys.MASTER_NOTIF] ?: true,
@@ -197,12 +198,17 @@ class AppPreferencesRepository(private val context: Context) {
                 libraryLastPageIndex = p[Keys.LIBRARY_LAST_PAGE_IDX] ?: 0,
                 accentColorHex = p[Keys.ACCENT_COLOR_HEX] ?: 0xFFE9B83F,
                 widgetNotificationStyle = p[Keys.WIDGET_NOTIF_STYLE]?.let { runCatching { WidgetNotificationStyle.valueOf(it) }.getOrNull() } ?: WidgetNotificationStyle.DARK_GOLD,
-                notifiedUpdateVersionCode = p[Keys.NOTIFIED_UPDATE_VERSION] ?: 0
+                notifiedUpdateVersionCode = p[Keys.NOTIFIED_UPDATE_VERSION] ?: 0,
+                dismissedUpdateVersionCode = p[Keys.DISMISSED_UPDATE_VERSION_CODE] ?: 0
             )
         }
 
     suspend fun setAppLanguage(lang: String) {
         context.dataStore.edit { it[Keys.APP_LANGUAGE] = if (lang == "az") "az" else "tr" }
+    }
+
+    suspend fun setDismissedUpdateVersionCode(code: Int) {
+        context.dataStore.edit { it[Keys.DISMISSED_UPDATE_VERSION_CODE] = code }
     }
 
     suspend fun setOnboardingCompleted(done: Boolean) {

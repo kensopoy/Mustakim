@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "0.18",
+  "versionCode": 20,
+  "versionName": "0.20",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.18: Sistem düzeyinde Türkçe/Azərbaycan dili (Per-App Locale, anlık widget/kısayol güncellemesi ve dil değişiminde şehir seçme uyarısı), düzenlenmiş kurulum ekranı ve Ayarlar eşitliği, Zikirmatik dairesel progress bar, konfeti patlamalı zikir geri getirme butonu ve 30 günlük ayet/hadis arşivi."
+  "releaseNotes": "v0.20: Zikir ve dualardaki tüm Arapça, Latince (okunuş) ve Türkçe (anlam) metinler birebir uyumlu hale getirilerek ayet sonu işareti çakışmaları giderildi; güncelleme uyarısına kalıcı kapatma (×) ve 5 saniyelik bilgilendirme eklendi; kurulum ekranı adımlandırılıp sadeleştirildi ve kurulum sonrası otomatik ipuçları kaldırıldı."
 }
