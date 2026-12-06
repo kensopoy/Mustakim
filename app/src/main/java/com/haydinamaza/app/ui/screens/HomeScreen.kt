@@ -68,6 +68,7 @@ fun HomeScreen(
     onConsumedFridayFlash: () -> Unit = {}
 ) {
     val c = LocalHaydiColors.current
+    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     val context = LocalContext.current
     var showCityPicker by remember { mutableStateOf(false) }
     var showFridayDialog by remember { mutableStateOf(false) }
@@ -256,6 +257,7 @@ fun HomeScreen(
                     )
                     Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
                 }
+            }
 
             // 4. Sıradaki Namaz & Geri Sayım Hero Kartı (Referans 1001738350.png stili: Koyu lacivert + altın kenar + alt altın ışık yayı)
             Box(
@@ -280,13 +282,13 @@ fun HomeScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Sıradaki: ",
+                            text = if (prefs.appLanguage == "az") "Növbəti: " else "Sıradaki: ",
                             color = c.textPrimary,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "${state.nextPrayer.prayer.displayName} (${state.nextPrayer.formattedTime})",
+                            text = "${s.prayerLabel(state.nextPrayer.prayer)} (${state.nextPrayer.formattedTime})",
                             color = c.gold,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -309,9 +311,7 @@ fun HomeScreen(
 
 
             // 5. Günün Namaz Vakitleri (Sıradaki vakitte sol altın şerit, aktif vakitte belirgin altın alt zemin)
-            }
-
-GoldCard(
+            GoldCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
@@ -325,7 +325,7 @@ GoldCard(
                     Icon(painterResource(id = R.drawable.ic_salah_adhan), contentDescription = null, tint = c.gold, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "Günün Namaz Vakitleri",
+                        text = if (prefs.appLanguage == "az") "Günün Namaz Vaxtları" else "Günün Namaz Vakitleri",
                         color = c.textPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.5.sp,
@@ -517,6 +517,7 @@ private fun ShortcutTile(
     onClick: () -> Unit
 ) {
     val c = LocalHaydiColors.current
+    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     val context = LocalContext.current
     val shape = RoundedCornerShape(14.dp)
     Column(

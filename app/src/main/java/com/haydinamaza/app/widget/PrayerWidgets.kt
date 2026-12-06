@@ -128,7 +128,12 @@ object WidgetUpdater {
             val openPi = PendingIntent.getActivity(context, 7701, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
             val isFriday = todayCal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
-            fun labelFor(p: PrayerName): String = if (isFriday && p == PrayerName.OGLE) "Cuma" else p.fullLabel()
+            val isAz = prefs.appLanguage == "az"
+            fun labelFor(p: PrayerName): String = when {
+                isFriday && p == PrayerName.OGLE -> if (isAz) "Cümə" else "Cuma"
+                isAz -> com.haydinamaza.app.model.AppStrings.AZ.prayerLabel(p)
+                else -> p.fullLabel()
+            }
 
             // 1. Compact Icon Widget
             compactIds.forEach { id ->

@@ -188,7 +188,19 @@ class MainActivity : ComponentActivity() {
                                 onSelectCityDistrict = { city, dist -> vm.selectCityAndDistrict(city, dist) },
                                 onRequestGps = { vm.refreshGpsLocation() },
                                 onSelectTheme = { mode -> scope.launch { vm.prefsRepo.setThemeMode(mode) } },
-                                onSelectLanguage = { lang -> scope.launch { vm.prefsRepo.setAppLanguage(lang) } },
+                                onSelectLanguage = { lang ->
+                                scope.launch {
+                                    vm.prefsRepo.setAppLanguage(lang)
+                                    if (lang == "az") {
+                                        if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
+                                            vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
+                                        }
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI)
+                                    } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
+                                    }
+                                }
+                            },
                                 onToggleMasterNotif = { scope.launch { vm.prefsRepo.setMasterNotifications(it) } },
                                 onSelectReminderMinutes = { scope.launch { vm.prefsRepo.setReminderMinutes(it) } },
                                 onSetCalculationMethod = { scope.launch { vm.prefsRepo.setCalculationMethod(it) } },
@@ -644,6 +656,34 @@ private fun HaydiNamazaRoot(
                     launchSingleTop = true
                 }
             }
+            "quran" -> {
+                onConsumedTabNav()
+                navController.navigate(Routes.QURAN) {
+                    popUpTo(Routes.HOME) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
+            "lectures" -> {
+                onConsumedTabNav()
+                navController.navigate(Routes.LECTURES) {
+                    popUpTo(Routes.HOME) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
+            "qibla" -> {
+                onConsumedTabNav()
+                navController.navigate(Routes.QIBLA) {
+                    popUpTo(Routes.HOME) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
+            "zikirmatik" -> {
+                onConsumedTabNav()
+                navController.navigate(Routes.ZIKIRMATIK) {
+                    popUpTo(Routes.HOME) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
             "lectures" -> {
                 onConsumedTabNav()
                 navController.navigate(Routes.LECTURES) {
@@ -868,7 +908,19 @@ private fun HaydiNamazaRoot(
                     onOpenHelp = { navController.navigate(Routes.HELP) },
                     onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                     onCheckUpdate = onCheckUpdateNow,
-                    onSelectLanguage = { lang -> scope.launch { vm.prefsRepo.setAppLanguage(lang) } },
+                    onSelectLanguage = { lang ->
+                                scope.launch {
+                                    vm.prefsRepo.setAppLanguage(lang)
+                                    if (lang == "az") {
+                                        if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
+                                            vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
+                                        }
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI)
+                                    } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
+                                    }
+                                }
+                            },
                     onShowTips = {
                         navigateTopLevel(Routes.HOME)
                         onShowTips()
@@ -971,7 +1023,19 @@ private fun HaydiNamazaRoot(
                     onOpenHelp = { navController.navigate(Routes.HELP) },
                     onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                     onCheckUpdate = onCheckUpdateNow,
-                    onSelectLanguage = { lang -> scope.launch { vm.prefsRepo.setAppLanguage(lang) } },
+                    onSelectLanguage = { lang ->
+                                scope.launch {
+                                    vm.prefsRepo.setAppLanguage(lang)
+                                    if (lang == "az") {
+                                        if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
+                                            vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
+                                        }
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI)
+                                    } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
+                                    }
+                                }
+                            },
                     onShowTips = {
                         navigateTopLevel(Routes.HOME)
                         onShowTips()

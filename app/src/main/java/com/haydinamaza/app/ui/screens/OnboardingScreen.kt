@@ -591,7 +591,7 @@ fun OnboardingScreen(
                             HorizontalDivider(color = c.divider, modifier = Modifier.padding(vertical = 8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Cuma Günü Sünnetleri ve Faziletleri", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                                    Text(if (prefs.appLanguage == "az") "Cümə vaxtında Cümə namazı sünnələri haqqında məlumat görmək istəyirsiniz?" else "Cuma vaktinde Cuma namazı sünnetleri ile ilgili bilgi görmek ister misiniz?", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                     Text("Perşembe akşamından Cuma akşamına kadar ana sayfada göster ve hatırlat", color = c.textSecondary, fontSize = 11.5.sp)
                                 }
                                 Spacer(Modifier.width(8.dp))

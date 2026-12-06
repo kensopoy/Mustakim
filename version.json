@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "0.16",
+  "versionCode": 17,
+  "versionName": "0.17",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.16: Sağ altta doğrudan Ayarlar ekranı ve kategorize menü, ilk kurulum sonrası bulanık arka planlı ok yönlendirmeli İpuçları rehberi, Türkçe/Azerbaycanca bayraklı dil desteği ve Azerbaycan şehirleri, tamamlanan zikirleri gizleyip geri getirme, Sabah Zikirlerine İstiğfar & Tevbe eklenmesi, konum altı şeffaf kırmızı güncelleme uyarısı ve derin uyku WakeLock koruması."
+  "releaseNotes": "v0.17: Uygulama ikonuna uzun basma kısayolları (Kur'an-ı Kerim, Videolar, Kıble, Zikirmatik), iki ülkeli (Türkiye & Azərbaycan) şehir/rayon seçimi, Azerbaycan Qafqaz Müsəlmanları İdarəsi hesaplama yöntemi ve tam Azerbaycan Türkçesi uyumu, kurulumda Cuma sünnetleri onay sorusu."
 }

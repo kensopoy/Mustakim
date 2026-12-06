@@ -24,7 +24,7 @@ object PrayerTimeCalculator {
         val year = cal.get(Calendar.YEAR)
         val month = cal.get(Calendar.MONTH) + 1
         val day = cal.get(Calendar.DAY_OF_MONTH)
-        val tzHours = TimeZone.getDefault().getOffset(cal.timeInMillis) / 3_600_000.0
+        val tzHours = if (method == CalculationMethod.AZERBAIJAN_QMI) 4.0 else TimeZone.getDefault().getOffset(cal.timeInMillis) / 3_600_000.0
 
         val jd = julianDate(year, month, day) - longitude / (15.0 * 24.0)
 

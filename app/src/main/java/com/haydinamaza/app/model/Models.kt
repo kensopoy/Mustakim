@@ -59,7 +59,8 @@ enum class CalculationMethod(
     MWL("Müslüman Dünya Birliği (MWL)", 18.0, 17.0),
     ISNA("Kuzey Amerika (ISNA)", 15.0, 15.0),
     UMM_AL_QURA("Ümmü'l-Kura (Mekke)", 18.5, 0.0, 90),
-    EGYPTIAN("Mısır Genel Kurumu", 19.5, 17.5)
+    EGYPTIAN("Mısır Genel Kurumu", 19.5, 17.5),
+    AZERBAIJAN_QMI("Azərbaycan (Qafqaz Müsəlmanları İdarəsi)", 18.0, 17.0)
 }
 
 enum class AsrJuristic(val displayName: String, val shadowFactor: Int) {
@@ -362,8 +363,8 @@ data class ReleaseNotesInfo(
 
 object ReleaseNotesCatalog {
     val current = ReleaseNotesInfo(
-        versionCode = 16,
-        versionName = "0.16",
+        versionCode = 17,
+        versionName = "0.17",
         requiresOnboarding = false,
         notes = listOf(
             "Kur'an-ı Kerim bölümü eklendi: Hafız Osman Hattı, Medine Mushafı ve 605 sayfalık tam Kelime Meali okuyucu.",

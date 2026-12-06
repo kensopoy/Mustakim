@@ -85,7 +85,7 @@ object TurkishCities {
         City(79, "Kilis", 36.7184, 37.1212),
         City(80, "Osmaniye", 37.0742, 36.2478),
         City(81, "Düzce", 40.8438, 31.1565),
-        City(101, "Bakü (Azərbaycan)", 40.4093, 49.8671),
+        City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671),
         City(102, "Gəncə (Azərbaycan)", 40.6828, 46.3606),
         City(103, "Sumqayıt (Azərbaycan)", 40.5855, 49.6317),
         City(104, "Mingəçevir (Azərbaycan)", 40.7703, 47.0496),
@@ -94,6 +94,16 @@ object TurkishCities {
         City(107, "Şəki (Azərbaycan)", 41.1919, 47.1706),
         City(108, "Quba (Azərbaycan)", 41.3611, 48.5134),
         City(109, "Şamaxı (Azərbaycan)", 40.6319, 48.6364),
-        City(110, "Şuşa (Azərbaycan)", 39.7601, 46.7499)
+        City(110, "Şuşa (Azərbaycan)", 39.7601, 46.7499),
+        City(111, "Yevlax (Azərbaycan)", 40.6183, 47.1500),
+        City(112, "Bərdə (Azərbaycan)", 40.3744, 47.1267),
+        City(113, "Qəbələ (Azərbaycan)", 40.9814, 47.8458),
+        City(114, "Zaqatala (Azərbaycan)", 41.6316, 46.6448),
+        City(115, "İsmayıllı (Azərbaycan)", 40.7849, 48.1514),
+        City(116, "Masallı (Azərbaycan)", 39.0353, 48.6654),
+        City(117, "Cəlilabad (Azərbaycan)", 39.2096, 48.4919),
+        City(118, "Salyan (Azərbaycan)", 39.5962, 48.9848),
+        City(119, "Şirvan (Azərbaycan)", 39.9378, 48.9290),
+        City(120, "Xankəndi (Azərbaycan)", 39.8177, 46.7528)
     )
 }
