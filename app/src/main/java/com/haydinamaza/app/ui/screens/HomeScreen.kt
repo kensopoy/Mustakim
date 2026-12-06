@@ -517,7 +517,6 @@ private fun ShortcutTile(
     onClick: () -> Unit
 ) {
     val c = LocalHaydiColors.current
-    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     val context = LocalContext.current
     val shape = RoundedCornerShape(14.dp)
     Column(
