@@ -644,6 +644,20 @@ private fun QuranProReaderView(
     var shareTemplateAyah by remember { mutableStateOf<AyahItem?>(null) }
     var showNoteDialogAyah by remember { mutableStateOf<AyahItem?>(null) }
     var showRepeatDialogAyah by remember { mutableStateOf<AyahItem?>(null) }
+    val isLandscapeReader = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isMushafLandscape = isMushafMode && isLandscapeReader
+    var showLandscapeControls by remember { mutableStateOf(false) }
+    LaunchedEffect(showLandscapeControls, isMushafLandscape) {
+        if (isMushafLandscape && showLandscapeControls) {
+            kotlinx.coroutines.delay(4500L)
+            showLandscapeControls = false
+        }
+    }
+    LaunchedEffect(listState.isScrollInProgress, isMushafLandscape) {
+        if (isMushafLandscape && listState.isScrollInProgress) {
+            showLandscapeControls = true
+        }
+    }
 
     // Auto-scroll when playing ayah changes
     LaunchedEffect(state.playingAyahNumberInSurah) {
@@ -805,8 +819,10 @@ private fun QuranProReaderView(
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top Bar
+        // Top Bar (yatay Mushaf modunda gizli; dokununca/kaydırınca açılır)
+        if (!isMushafLandscape) {
         Row(
             modifier = Modifier.fillMaxWidth().background(pal.card).padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -833,15 +849,15 @@ private fun QuranProReaderView(
                 Text("● Med", color = Color(0xFFDC2626), fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
             }
         }
+        }
 
-        val isLandscapeReader = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (isMushafMode) {
             // Tam Mushaf Sayfa Modu (RTL Arabic flow; yatayda tam ekran + hafif şeffaf araçlar)
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().padding(horizontal = if (isLandscapeReader) 8.dp else 16.dp),
-                    contentPadding = PaddingValues(top = if (isLandscapeReader) 54.dp else 12.dp, bottom = if (isLandscapeReader) 20.dp else 12.dp)
+                    modifier = Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { if (isMushafLandscape) showLandscapeControls = !showLandscapeControls }.padding(horizontal = if (isLandscapeReader) 12.dp else 16.dp),
+                    contentPadding = PaddingValues(top = if (isLandscapeReader) 16.dp else 12.dp, bottom = if (isLandscapeReader) 16.dp else 12.dp)
                 ) {
                     val pages = bundle.ayahs.groupBy { it.page }
                     pages.forEach { (pageNo, pageAyahs) ->
@@ -881,50 +897,7 @@ private fun QuranProReaderView(
                         }
                     }
                 }
-                if (isLandscapeReader) {
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(pal.card.copy(alpha = 0.72f))
-                            .border(1.dp, pal.border.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = onBack, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = pal.accent)
-                        }
-                        Text(
-                            "${bundle.meta.turkishName} • Mushaf",
-                            color = pal.accent,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(
-                            onClick = {
-                                val next = (state.settings.arabicFontSizeSp - 2f).coerceAtLeast(18f)
-                                vm.updateSettings { it.copy(arabicFontSizeSp = next) }
-                            },
-                            modifier = Modifier.size(32.dp)
-                        ) { Text("A-", color = pal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                        IconButton(
-                            onClick = {
-                                val next = (state.settings.arabicFontSizeSp + 2f).coerceAtMost(42f)
-                                vm.updateSettings { it.copy(arabicFontSizeSp = next) }
-                            },
-                            modifier = Modifier.size(32.dp)
-                        ) { Text("A+", color = pal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
-                        TextButton(onClick = onToggleMode, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
-                            Text("Liste", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        }
-                        IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Filled.Settings, contentDescription = "Ayarlar", tint = pal.accent, modifier = Modifier.size(18.dp))
-                        }
-                    }
-                }
+
             }
         } else {
             // Ayet + Meal Liste Modu
@@ -1004,7 +977,8 @@ private fun QuranProReaderView(
             }
         }
 
-        // Mini Media3 Audio Player Bar
+        // Mini Media3 Audio Player Bar (yatay Mushaf modunda sabit kalmaz)
+        if (!isMushafLandscape) {
         Surface(color = pal.card, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -1044,6 +1018,97 @@ private fun QuranProReaderView(
                 }
             }
         }
+        }
+    }
+    if (isMushafLandscape && showLandscapeControls) {
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(pal.card.copy(alpha = 0.78f))
+                .border(1.dp, pal.border.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = pal.accent)
+            }
+            Text(
+                "${bundle.meta.turkishName} • Mushaf",
+                color = pal.accent,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = {
+                    val next = (state.settings.arabicFontSizeSp - 2f).coerceAtLeast(18f)
+                    vm.updateSettings { it.copy(arabicFontSizeSp = next) }
+                },
+                modifier = Modifier.size(32.dp)
+            ) { Text("A-", color = pal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+            IconButton(
+                onClick = {
+                    val next = (state.settings.arabicFontSizeSp + 2f).coerceAtMost(42f)
+                    vm.updateSettings { it.copy(arabicFontSizeSp = next) }
+                },
+                modifier = Modifier.size(32.dp)
+            ) { Text("A+", color = pal.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp) }
+            TextButton(onClick = onToggleMode, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                Text("Liste", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+            IconButton(onClick = onOpenSettings, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Filled.Settings, contentDescription = "Ayarlar", tint = pal.accent, modifier = Modifier.size(18.dp))
+            }
+        }
+        Surface(
+            color = pal.card.copy(alpha = 0.78f),
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(1.dp, pal.border.copy(alpha = 0.7f)),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { vm.playPrevAyah() }, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Filled.SkipPrevious, contentDescription = "Önceki Ayet", tint = pal.accent)
+                }
+                IconButton(onClick = { vm.togglePlayPause() }, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        imageVector = if (state.isPlaying) Icons.Filled.PauseCircle else Icons.Filled.PlayCircle,
+                        contentDescription = "Oynat/Duraklat",
+                        tint = pal.accent,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+                IconButton(onClick = { vm.playNextAyah() }, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Filled.SkipNext, contentDescription = "Sonraki Ayet", tint = pal.accent)
+                }
+                Text(
+                    text = if (state.playingAyahNumberInSurah != null) "${bundle.meta.turkishName} • ${state.playingAyahNumberInSurah}. Ayet" else state.settings.reciter.label,
+                    color = pal.textPrimary,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp)
+                )
+                TextButton(onClick = {
+                    val speeds = listOf(0.75f, 1.0f, 1.25f, 1.5f)
+                    val nextIdx = (speeds.indexOf(state.playbackSpeed) + 1) % speeds.size
+                    vm.setPlaybackSpeed(speeds[nextIdx])
+                }) {
+                    Text("${state.playbackSpeed}x", color = pal.accent, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                }
+            }
+        }
+    }
     }
 }
 

@@ -53,6 +53,7 @@ import com.haydinamaza.app.R
 import com.haydinamaza.app.data.ZikirCatalog
 import com.haydinamaza.app.data.ZikirCategory
 import com.haydinamaza.app.model.AppPreferences
+import com.haydinamaza.app.model.ZikirmatikStyle
 import com.haydinamaza.app.model.ZikirItem
 import com.haydinamaza.app.model.ZikirListenLanguage
 import com.haydinamaza.app.service.ZikirPlaybackState
@@ -276,7 +277,11 @@ fun ZikirScreen(
                             onIncrement = onIncrementZikirmatik,
                             onDecrement = onDecrementZikirmatik,
                             onReset = onResetZikirmatik,
-                            onSelectConfig = onSelectZikirConfig
+                            onSelectConfig = onSelectZikirConfig,
+                            onToggleSound = { enabled ->
+                                onUpdateZikirSettings(prefs.zikirShowArabic, prefs.zikirShowTransliteration, prefs.zikirVibrationEnabled, prefs.zikirKeepScreenOn, enabled, prefs.zikirAutoIntervalSec)
+                            },
+                            onSelectStyle = onSelectZikirmatikStyle
                         )
 
                         ZikirInnerTab.ZIKIR_SETTINGS -> ZikirInternalSettingsView(
@@ -284,6 +289,7 @@ fun ZikirScreen(
                             onUpdate = onUpdateZikirSettings,
                             onResetAll = onResetAllStats,
                             onOpenVirtueSettings = onOpenVirtueSettings,
+                            onSelectStyle = onSelectZikirmatikStyle
                         )
                     }
                 }
@@ -623,31 +629,7 @@ private fun CategoryItemsView(
                         AfterPrayerTesbihatCard()
                     }
                 }
-                val isAfterPrayer = category.id == "after_prayer"
-                if (isAfterPrayer) {
-                    item(key = "toggle_four_zikir") {
-                        OutlinedButton(
-                            onClick = { showFourTesbihatCards = !showFourTesbihatCards },
-                            modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, c.goldBorder)
-                        ) {
-                            Icon(
-                                if (showFourTesbihatCards) Icons.Filled.VisibilityOff else Icons.Filled.Replay,
-                                contentDescription = null,
-                                tint = c.gold,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = if (showFourTesbihatCards) "4 Zikri Gizle" else "4 Zikri Geri Getir",
-                                color = c.gold,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
-                            )
-                        }
-                    }
-                }
-                val displayedItems = if (isAfterPrayer && !showFourTesbihatCards) emptyList() else visibleItems
+                val displayedItems = if (category.id == "after_prayer") emptyList() else visibleItems
                 items(displayedItems, key = { it.id }) { zikir ->
                     val current = prefs.zikirCounts[zikir.id] ?: 0
                     val isPlayingThis = zikirPlayback.isSpeaking && zikirPlayback.activeZikirId == zikir.id
@@ -694,12 +676,26 @@ private fun ManualCounterView(
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
     onReset: () -> Unit,
-    onSelectConfig: (String, Int) -> Unit
+    onSelectConfig: (String, Int) -> Unit,
+    onToggleSound: (Boolean) -> Unit = {},
+    onSelectStyle: (ZikirmatikStyle) -> Unit = {}
 ) {
     val c = LocalHaydiColors.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     var showTargetDialog by remember { mutableStateOf(false) }
+    var showFullscreen by remember { mutableStateOf(false) }
+    if (showFullscreen) {
+        FullscreenZikirmatikOverlay(
+            prefs = prefs,
+            onDismiss = { showFullscreen = false },
+            onIncrement = onIncrement,
+            onResetSession = onReset,
+            onSelectConfig = onSelectConfig,
+            onToggleSound = onToggleSound,
+            onSelectStyle = onSelectStyle
+        )
+    }
 
     val soundPoolHolder = remember {
         val attrs = AudioAttributes.Builder()
@@ -849,18 +845,21 @@ private fun ManualCounterView(
 
                 Spacer(Modifier.height(18.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    OutlinedButton(onClick = onReset, border = BorderStroke(1.dp, c.goldBorder)) {
+                    OutlinedButton(onClick = onReset, border = BorderStroke(1.dp, c.goldBorder), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
                         Icon(Icons.Filled.Refresh, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Sıfırla", color = c.textPrimary, fontSize = 12.sp)
+                        Spacer(Modifier.width(3.dp))
+                        Text("Sıfırla", color = c.textPrimary, fontSize = 11.5.sp)
                     }
-                    OutlinedButton(onClick = onDecrement, border = BorderStroke(1.dp, c.goldBorder)) {
+                    OutlinedButton(onClick = onDecrement, border = BorderStroke(1.dp, c.goldBorder), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
                         Icon(Icons.Filled.Remove, contentDescription = "Azalt", tint = c.gold, modifier = Modifier.size(16.dp))
                     }
-                    OutlinedButton(onClick = { showTargetDialog = true }, border = BorderStroke(1.dp, c.goldBorder)) {
+                    OutlinedButton(onClick = { showTargetDialog = true }, border = BorderStroke(1.dp, c.goldBorder), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
                         Icon(Icons.Filled.Flag, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Hedef", color = c.textPrimary, fontSize = 12.sp)
+                        Spacer(Modifier.width(3.dp))
+                        Text("Hedef", color = c.textPrimary, fontSize = 11.5.sp)
+                    }
+                    OutlinedButton(onClick = { showFullscreen = true }, border = BorderStroke(1.dp, c.gold), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                        Icon(Icons.Filled.Fullscreen, contentDescription = "Tam Ekran", tint = c.gold, modifier = Modifier.size(18.dp))
                     }
                 }
                 if (isCycleDone && manualCompletedVirtue != null) {
@@ -975,7 +974,8 @@ private fun ZikirInternalSettingsView(
     prefs: AppPreferences,
     onUpdate: (Boolean, Boolean, Boolean, Boolean, Boolean, Int) -> Unit,
     onResetAll: () -> Unit,
-    onOpenVirtueSettings: () -> Unit
+    onOpenVirtueSettings: () -> Unit,
+    onSelectZikirmatikStyle: (ZikirmatikStyle) -> Unit = {}
 ) {
     val c = LocalHaydiColors.current
     var showConfirmReset by remember { mutableStateOf(false) }
@@ -1037,6 +1037,33 @@ private fun ZikirInternalSettingsView(
             HorizontalDivider(color = c.divider, modifier = Modifier.padding(vertical = 6.dp))
             ZikirToggleRow("Ses", "Zikir çekerken tık sesi çal", prefs.zikirmatikSoundEnabled) {
                 onUpdate(prefs.zikirShowArabic, prefs.zikirShowTransliteration, prefs.zikirVibrationEnabled, prefs.zikirKeepScreenOn, it, prefs.zikirAutoIntervalSec)
+            }
+        }
+
+        GoldCard(modifier = Modifier.fillMaxWidth()) {
+            Text("Zikirmatik Tam Ekran Temaları", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+            Spacer(Modifier.height(6.dp))
+            ZikirmatikStyle.entries.forEachIndexed { idx, st ->
+                val sel = prefs.zikirmatikStyle == st
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (sel) c.gold.copy(alpha = 0.14f) else Color.Transparent)
+                        .clickable { onSelectStyle(st) }
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = sel,
+                        onClick = { onSelectStyle(st) },
+                        colors = RadioButtonDefaults.colors(selectedColor = c.gold, unselectedColor = c.textSecondary)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("${idx + 1}. ${st.displayName}", color = if (sel) c.gold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(st.subtitle, color = c.textSecondary, fontSize = 11.sp)
+                    }
+                }
             }
         }
 

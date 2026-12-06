@@ -4,7 +4,8 @@ data class City(
     val plateCode: Int,
     val name: String,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val timeZoneId: String = ""
 )
 
 enum class PrayerName(val displayName: String, val shortName: String, val isFard: Boolean = true) {
@@ -203,6 +204,15 @@ data class ZikirItem(
     val period: ZikirPeriod? = null
 )
 
+
+enum class ZikirmatikStyle(val displayName: String, val subtitle: String) {
+    NUR_SUTUNU("Nûr Sütunu", "Dikey kapsül içinde nurlu ilerleme sütunu"),
+    ALTIN_KANDIL("Altın Kandil", "Tam ekran aşağıdan yukarıya sıvı altın dolgu"),
+    SIDRE_HALKASI("Sidre Çerçevesi", "Koyu cam yüzey ve kenar boyunca akan ışık"),
+    MIHRAB_INCI("Mihrâb-ı Tesbîh", "Mihrap kemerinde parlayan tesbih taneleri"),
+    FECR_DALGASI("Fecr Dalgası", "Çerçevesiz gün doğumu dalgası ve halkalar")
+}
+
 data class AppPreferences(
     val onboardingCompleted: Boolean = false,
     val appLanguage: String = "tr",
@@ -285,7 +295,9 @@ data class AppPreferences(
     val accentColorHex: Long = 0xFFE9B83F,
     val widgetNotificationStyle: WidgetNotificationStyle = WidgetNotificationStyle.DARK_GOLD,
     val notifiedUpdateVersionCode: Int = 0,
-    val dismissedUpdateVersionCode: Int = 0
+    val dismissedUpdateVersionCode: Int = 0,
+    val zikirmatikStyle: ZikirmatikStyle = ZikirmatikStyle.ALTIN_KANDIL,
+    val timeZoneId: String = ""
 ) {
     fun isPrayerNotificationEnabled(prayer: PrayerName): Boolean {
         if (!masterNotificationsEnabled) return false

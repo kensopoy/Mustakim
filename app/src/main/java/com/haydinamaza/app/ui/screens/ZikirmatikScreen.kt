@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import com.haydinamaza.app.R
 import com.haydinamaza.app.model.AppPreferences
+import com.haydinamaza.app.model.ZikirmatikStyle
 import com.haydinamaza.app.ui.components.BrandTitleHeader
 import com.haydinamaza.app.ui.components.CircularIconAction
 import com.haydinamaza.app.ui.components.GoldCard
@@ -65,6 +66,7 @@ fun ZikirmatikScreen(
     onResetSession: () -> Unit,
     onSelectConfig: (String, Int) -> Unit,
     onToggleSound: (Boolean) -> Unit,
+    onSelectStyle: (ZikirmatikStyle) -> Unit = {}
 ) {
     val c = LocalHaydiColors.current
     val context = LocalContext.current
@@ -92,6 +94,18 @@ fun ZikirmatikScreen(
     var showResumeDialog by remember { mutableStateOf(prefs.zikirmatikCount > 0) }
     var showExitWarningDialog by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
+    var showFullscreen by remember { mutableStateOf(false) }
+    if (showFullscreen) {
+        FullscreenZikirmatikOverlay(
+            prefs = prefs,
+            onDismiss = { showFullscreen = false },
+            onIncrement = onIncrement,
+            onResetSession = onResetSession,
+            onSelectConfig = onSelectConfig,
+            onToggleSound = onToggleSound,
+            onSelectStyle = onSelectStyle
+        )
+    }
 
     val zikirOptions = remember {
         listOf("Subhanallah", "Elhamdulillah", "Allahu Ekber", "La ilahe illallah", "Estağfirullah", "Serbest Zikir")
@@ -456,10 +470,15 @@ fun ZikirmatikScreen(
                                 OutlinedButton(onClick = onDecrement, border = BorderStroke(1.dp, c.goldBorder)) {
                                     Icon(Icons.Filled.Remove, contentDescription = "Azalt", tint = c.gold, modifier = Modifier.size(16.dp))
                                 }
-                                OutlinedButton(onClick = { showTargetDialog = true }, border = BorderStroke(1.dp, c.goldBorder)) {
+                                OutlinedButton(onClick = { showTargetDialog = true }, border = BorderStroke(1.dp, c.goldBorder), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
                                     Icon(Icons.Filled.Flag, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Hedef", color = c.textPrimary, fontSize = 12.sp)
+                                    Text("Hedef", color = c.textPrimary, fontSize = 11.5.sp)
+                                }
+                                OutlinedButton(onClick = { showFullscreen = true }, border = BorderStroke(1.dp, c.gold), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                                    Icon(Icons.Filled.Fullscreen, contentDescription = "Tam Ekran", tint = c.gold, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Tam Ekran", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
                                 }
                             }
                             if (isCycleDone && completedVirtue != null) {

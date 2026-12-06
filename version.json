@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "0.21",
+  "versionCode": 22,
+  "versionName": "0.22",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.21: Zikirler bölümüne 15 kategorili 328 dualı Hisnü'l-Müslim eklendi; Zikirmatik ve Dokunarak Zikret çemberleri tamamlanınca yeşil, tekrar başlayınca sarıya döner ve altta 30 ayet / 30 hadis arasından farklı fazilet gösterilir; Tesbihat çemberi yazısı ve altındaki 4 zikir gizle/geri getir düzenlendi; Sesli kalan sürede 60 dk ve altı dakika olarak düzeltildi; Sohbetler 'Yeni' rozeti kaldırıldı; Dijital Kur'an Lacivert-Sarı temaya ve Mushaf yatay tam ekran moduna geçti."
+  "releaseNotes": "v0.22: Zikirmatik ve Dokunarak Zikret ekranlarına 5 İslami stilli (Nûr Sütunu, Altın Kandil, Sidre Çerçevesi, Mihrâb-ı Tesbîh, Fecr Dalgası) Tam Ekran Modu eklendi; Ayarlar > Zikirmatik Temaları'na eklendi; Dijital Kur'an bölümü Müstakim Lacivert & Altın temasına geçirildi ve yatay Mushaf modunda dokununca açılıp gizlenen barlar eklendi; Tesbihat altındaki 4 Zikri Geri Getir bölümü kaldırıldı."
 }

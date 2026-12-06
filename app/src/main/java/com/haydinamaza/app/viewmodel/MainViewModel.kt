@@ -239,11 +239,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         val today = PrayerTimeCalculator.calculateForDate(
             todayCal, prefs.latitude, prefs.longitude,
-            prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule
+            prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId
         )
         val tomorrow = PrayerTimeCalculator.calculateForDate(
             tomorrowCal, prefs.latitude, prefs.longitude,
-            prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule
+            prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId
         )
         val next = PrayerTimeCalculator.getNextPrayer(now, today, tomorrow)
         // Şu an içinde bulunulan vakti bul (en son girmiş olan vakit)
@@ -271,14 +271,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun selectCityAndDistrict(city: City, district: String) {
         viewModelScope.launch {
             _locationStatus.value = "Konum ayarlanıyor..."
-            val resolved = locationHelper.resolveDistrictCoordinates(
-                provinceName = city.name,
-                districtName = district,
-                fallbackLat = city.latitude,
-                fallbackLon = city.longitude
-            )
-            prefsRepo.updateLocation(resolved.cityName, resolved.latitude, resolved.longitude, isAuto = false)
-            _locationStatus.value = "${resolved.cityName} seçildi."
+            if (district.isBlank()) {
+                prefsRepo.updateLocation(city.name, city.latitude, city.longitude, isAuto = false, timeZoneId = city.timeZoneId)
+                _locationStatus.value = "${city.name} seçildi."
+            } else {
+                val resolved = locationHelper.resolveDistrictCoordinates(
+                    provinceName = city.name,
+                    districtName = district,
+                    fallbackLat = city.latitude,
+                    fallbackLon = city.longitude
+                )
+                prefsRepo.updateLocation(resolved.cityName, resolved.latitude, resolved.longitude, isAuto = false, timeZoneId = city.timeZoneId)
+                _locationStatus.value = "${resolved.cityName} seçildi."
+            }
         }
     }
 

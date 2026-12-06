@@ -58,7 +58,13 @@ class QuranProViewModel(application: Application) : AndroidViewModel(application
     private val appCtx = application.applicationContext
     private val _uiState = MutableStateFlow(
         QuranProUiState(
-            settings = QuranProStore.loadSettings(appCtx),
+            settings = QuranProStore.loadSettings(appCtx).let { s ->
+                if (!s.themeMigratedToNavyV22) {
+                    val migrated = s.copy(theme = QuranReadingTheme.NIGHT, themeMigratedToNavyV22 = true)
+                    QuranProStore.saveSettings(appCtx, migrated)
+                    migrated
+                } else s
+            },
             lastRead = QuranProStore.loadLastRead(appCtx),
             bookmarks = QuranProStore.loadBookmarks(appCtx),
             markers = QuranProStore.loadMarkers(appCtx),

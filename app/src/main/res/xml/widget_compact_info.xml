@@ -5,6 +5,8 @@
     android:targetCellWidth="1"
     android:targetCellHeight="1"
     android:updatePeriodMillis="1800000"
+    android:previewImage="@drawable/widget_preview_compact"
+    android:previewLayout="@layout/widget_compact"
     android:initialLayout="@layout/widget_compact"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen|keyguard"

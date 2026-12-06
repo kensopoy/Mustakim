@@ -13,9 +13,12 @@ object PrayerTimeCalculator {
         longitude: Double,
         method: CalculationMethod,
         asrJuristic: AsrJuristic,
-        highLatitudeRule: HighLatitudeRule
+        highLatitudeRule: HighLatitudeRule,
+        timeZoneId: String = ""
     ): DailyPrayerTimes {
-        val cal = (calendar.clone() as Calendar).apply {
+        val tz = if (timeZoneId.isNotBlank()) TimeZone.getTimeZone(timeZoneId) else TimeZone.getDefault()
+        val cal = Calendar.getInstance(tz).apply {
+            timeInMillis = calendar.timeInMillis
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
@@ -24,7 +27,7 @@ object PrayerTimeCalculator {
         val year = cal.get(Calendar.YEAR)
         val month = cal.get(Calendar.MONTH) + 1
         val day = cal.get(Calendar.DAY_OF_MONTH)
-        val tzHours = if (method == CalculationMethod.AZERBAIJAN_QMI) 4.0 else TimeZone.getDefault().getOffset(cal.timeInMillis) / 3_600_000.0
+        val tzHours = if (method == CalculationMethod.AZERBAIJAN_QMI) 4.0 else tz.getOffset(cal.timeInMillis) / 3_600_000.0
 
         val jd = julianDate(year, month, day) - longitude / (15.0 * 24.0)
 

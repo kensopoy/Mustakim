@@ -196,8 +196,8 @@ object AdhanScheduler {
         val nowMs = System.currentTimeMillis()
         val todayC = Calendar.getInstance()
         val tmrC = (todayC.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
-        val todayT = PrayerTimeCalculator.calculateForDate(todayC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule)
-        val tmrT = PrayerTimeCalculator.calculateForDate(tmrC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule)
+        val todayT = PrayerTimeCalculator.calculateForDate(todayC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId)
+        val tmrT = PrayerTimeCalculator.calculateForDate(tmrC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId)
         val nextP = PrayerTimeCalculator.getNextPrayer(nowMs, todayT, tmrT)
         val widgetFlipIntent = Intent(context, AdhanAlarmReceiver::class.java).apply {
             putExtra(EXTRA_WIDGET_ONLY, true)
@@ -228,8 +228,8 @@ object AdhanScheduler {
         val now = System.currentTimeMillis()
         val todayC = Calendar.getInstance()
         val tmrC = (todayC.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
-        val todayT = PrayerTimeCalculator.calculateForDate(todayC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule)
-        val tmrT = PrayerTimeCalculator.calculateForDate(tmrC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule)
+        val todayT = PrayerTimeCalculator.calculateForDate(todayC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId)
+        val tmrT = PrayerTimeCalculator.calculateForDate(tmrC, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId)
         val next = PrayerTimeCalculator.getNextPrayer(now, todayT, tmrT)
         val currentPrayer = todayT.allItems.lastOrNull { it.timestampMillis <= now }?.prayer
 

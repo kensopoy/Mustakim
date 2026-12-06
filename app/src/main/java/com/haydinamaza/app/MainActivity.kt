@@ -976,6 +976,7 @@ private fun HaydiNamazaRoot(
                     onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                     onCheckUpdate = onCheckUpdateNow,
                     onSelectLanguage = onSelectLanguage,
+                    onSelectZikirmatikStyle = { st -> scope.launch { vm.prefsRepo.setZikirmatikStyle(st) } },
                     onShowTips = {
                         navigateTopLevel(Routes.HOME)
                         onShowTips()

@@ -55,8 +55,8 @@ object WidgetUpdater {
             val now = System.currentTimeMillis()
             val todayCal = Calendar.getInstance()
             val tmrCal = (todayCal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
-            val today = PrayerTimeCalculator.calculateForDate(todayCal, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule)
-            val tmr = PrayerTimeCalculator.calculateForDate(tmrCal, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule)
+            val today = PrayerTimeCalculator.calculateForDate(todayCal, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId)
+            val tmr = PrayerTimeCalculator.calculateForDate(tmrCal, prefs.latitude, prefs.longitude, prefs.calculationMethod, prefs.asrJuristic, prefs.highLatitudeRule, prefs.timeZoneId)
             val next = PrayerTimeCalculator.getNextPrayer(now, today, tmr)
             val currentPrayer = today.allItems.lastOrNull { it.timestampMillis <= now }?.prayer
 

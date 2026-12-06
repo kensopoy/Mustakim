@@ -399,6 +399,7 @@ fun SettingsScreen(
     onSetAccentColor: (Long) -> Unit = {},
     onCheckUpdate: () -> Unit = {},
     onSelectLanguage: (String) -> Unit = {},
+    onSelectZikirmatikStyle: (ZikirmatikStyle) -> Unit = {},
     onShowTips: () -> Unit = {},
     onRestartOnboarding: () -> Unit
 ) {
@@ -416,6 +417,50 @@ fun SettingsScreen(
     var showPeriodicVoiceDialog by remember { mutableStateOf(false) }
     var showFridayDialog by remember { mutableStateOf(false) }
     var showAppearanceDialog by remember { mutableStateOf(false) }
+    var showZikirmatikStyleDialog by remember { mutableStateOf(false) }
+    if (showZikirmatikStyleDialog) {
+        AlertDialog(
+            onDismissRequest = { showZikirmatikStyleDialog = false },
+            containerColor = c.cardBg,
+            title = { Text("Zikirmatik Tam Ekran Temaları", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ZikirmatikStyle.entries.forEachIndexed { idx, st ->
+                        val sel = prefs.zikirmatikStyle == st
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (sel) c.gold.copy(alpha = 0.16f) else c.cardElevated)
+                                .border(1.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(12.dp))
+                                .clickable {
+                                    onSelectZikirmatikStyle(st)
+                                    showZikirmatikStyleDialog = false
+                                }
+                                .padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = sel,
+                                onClick = {
+                                    onSelectZikirmatikStyle(st)
+                                    showZikirmatikStyleDialog = false
+                                },
+                                colors = RadioButtonDefaults.colors(selectedColor = c.gold, unselectedColor = c.textSecondary)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("${idx + 1}. ${st.displayName}", color = if (sel) c.gold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                                Text(st.subtitle, color = c.textSecondary, fontSize = 11.5.sp)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showZikirmatikStyleDialog = false }) { Text("Kapat", color = c.gold) }
+            }
+        )
+    }
     var showAudioDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     var showSectionsDialog by remember { mutableStateOf(false) }
@@ -921,7 +966,8 @@ fun SettingsScreen(
                 items = listOf(
                     GridTileItem("Widget & Bildirim Stili", icon = Icons.Filled.Widgets) { onOpenWidgets() },
                     GridTileItem("Görünüm & Tema", icon = Icons.Filled.Palette) { showAppearanceDialog = true },
-                    GridTileItem("Görünür Sekmeler", icon = Icons.Filled.ViewModule) { showSectionsDialog = true }
+                    GridTileItem("Görünür Sekmeler", icon = Icons.Filled.ViewModule) { showSectionsDialog = true },
+                    GridTileItem("Zikirmatik Temaları", icon = Icons.Filled.AutoAwesome) { showZikirmatikStyleDialog = true }
                 ),
                 modifier = Modifier.padding(horizontal = 16.dp)
             )

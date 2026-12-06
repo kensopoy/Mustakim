@@ -290,8 +290,9 @@ fun CityPickerDialog(
     onUseGps: () -> Unit
 ) {
     val c = LocalHaydiColors.current
-    val selectedCountry = "tr"
+    var selectedTab by remember { mutableStateOf("tr") }
     var selectedProvince by remember { mutableStateOf<City?>(null) }
+    var selectedWorldCountry by remember { mutableStateOf<com.haydinamaza.app.data.WorldCountry?>(null) }
     var query by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -305,20 +306,26 @@ fun CityPickerDialog(
                 .padding(16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (selectedProvince != null) {
+                if (selectedProvince != null || selectedWorldCountry != null) {
                     IconButton(
                         onClick = {
                             selectedProvince = null
+                            selectedWorldCountry = null
                             query = ""
                         },
                         modifier = Modifier.size(32.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "İllere Dön", tint = c.gold)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = c.gold)
                     }
                     Spacer(Modifier.width(4.dp))
                 }
                 Text(
-                    text = if (selectedProvince == null) "İl Seçimi (81 İl)" else "${selectedProvince!!.name} — İlçe",
+                    text = when {
+                        selectedProvince != null -> "${selectedProvince!!.name} — İlçe"
+                        selectedWorldCountry != null -> "${selectedWorldCountry!!.flag} ${selectedWorldCountry!!.name}"
+                        selectedTab == "world" -> "Dünya Ülkeleri & Kıble"
+                        else -> "İl Seçimi (81 İl)"
+                    },
                     color = c.textPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
@@ -326,7 +333,28 @@ fun CityPickerDialog(
             }
             Spacer(Modifier.height(10.dp))
 
-            if (selectedProvince == null) {
+            if (selectedProvince == null && selectedWorldCountry == null) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("tr" to "🇹🇷 Türkiye (81 İl)", "world" to "🌍 Diğer Ülkeler").forEach { (code, lbl) ->
+                        val sel = selectedTab == code
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (sel) c.gold else c.cardElevated)
+                                .border(1.dp, if (sel) c.gold else c.goldBorder, RoundedCornerShape(10.dp))
+                                .clickable {
+                                    selectedTab = code
+                                    query = ""
+                                }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(lbl, color = if (sel) c.onGold else c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
 
                 OutlinedButton(
                     onClick = {
@@ -349,7 +377,12 @@ fun CityPickerDialog(
                 onValueChange = { query = it },
                 placeholder = {
                     Text(
-                        if (selectedProvince == null) "İl ara..." else "İlçe ara veya yaz...",
+                        when {
+                            selectedProvince != null -> "İlçe ara veya yaz..."
+                            selectedWorldCountry != null -> "Şehir ara..."
+                            selectedTab == "world" -> "Ülke veya şehir ara..."
+                            else -> "İl ara..."
+                        },
                         color = c.textSecondary
                     )
                 },
@@ -365,11 +398,68 @@ fun CityPickerDialog(
 
             Spacer(Modifier.height(8.dp))
 
-            if (selectedProvince == null) {
-                val filteredCities = remember(query, selectedCountry) {
-                    val byCountry = TurkishCities.all.filter {
-                        if (selectedCountry == "az") it.plateCode >= 100 else it.plateCode < 100
+            if (selectedWorldCountry != null) {
+                val wc = selectedWorldCountry!!
+                val wCities = remember(wc, query) {
+                    if (query.isBlank()) wc.cities else wc.cities.filter { it.name.contains(query, ignoreCase = true) }
+                }
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(wCities, key = { it.name }) { wCity ->
+                        val qiblaDeg = remember(wCity) {
+                            com.haydinamaza.app.domain.QiblaCalculator.calculateQiblaBearing(wCity.latitude, wCity.longitude).toInt()
+                        }
+                        val isSel = currentCity.equals(wCity.name, ignoreCase = true)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isSel) c.gold.copy(alpha = 0.16f) else Color.Transparent)
+                                .clickable {
+                                    onSelectCityDistrict(wCity, "")
+                                    onDismiss()
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(wCity.name, color = if (isSel) c.gold else c.textPrimary, fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium)
+                                Text("Kıble Açısı: $qiblaDeg°", color = c.textSecondary, fontSize = 11.5.sp)
+                            }
+                            if (isSel) Icon(Icons.Filled.Check, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                        }
                     }
+                }
+            } else if (selectedProvince == null && selectedTab == "world") {
+                val q = query.trim()
+                val matchingCountries = remember(q) {
+                    if (q.isBlank()) com.haydinamaza.app.data.WorldCities.countries
+                    else com.haydinamaza.app.data.WorldCities.countries.filter { country ->
+                        country.name.contains(q, ignoreCase = true) || country.cities.any { it.name.contains(q, ignoreCase = true) }
+                    }
+                }
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(matchingCountries, key = { it.code }) { country ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    selectedWorldCountry = country
+                                    query = ""
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("${country.flag}  ${country.name}", color = c.textPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text("${country.cities.size} şehir", color = c.textSecondary, fontSize = 12.sp)
+                            Spacer(Modifier.width(4.dp))
+                            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+            } else if (selectedProvince == null) {
+                val filteredCities = remember(query) {
+                    val byCountry = TurkishCities.all.filter { it.plateCode < 100 }
                     if (query.isBlank()) byCountry
                     else byCountry.filter { it.name.contains(query, ignoreCase = true) }
                 }

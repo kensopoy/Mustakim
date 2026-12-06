@@ -102,6 +102,8 @@ class AppPreferencesRepository(private val context: Context) {
         val WIDGET_NOTIF_STYLE = stringPreferencesKey("widget_notif_style")
         val NOTIFIED_UPDATE_VERSION = intPreferencesKey("notified_update_version")
         val DISMISSED_UPDATE_VERSION_CODE = intPreferencesKey("dismissed_update_version_code")
+        val ZIKIRMATIK_STYLE = stringPreferencesKey("zikirmatik_style")
+        val TIME_ZONE_ID = stringPreferencesKey("time_zone_id")
     }
 
     val preferencesFlow: Flow<AppPreferences> = context.dataStore.data
@@ -199,7 +201,9 @@ class AppPreferencesRepository(private val context: Context) {
                 accentColorHex = p[Keys.ACCENT_COLOR_HEX] ?: 0xFFE9B83F,
                 widgetNotificationStyle = p[Keys.WIDGET_NOTIF_STYLE]?.let { runCatching { WidgetNotificationStyle.valueOf(it) }.getOrNull() } ?: WidgetNotificationStyle.DARK_GOLD,
                 notifiedUpdateVersionCode = p[Keys.NOTIFIED_UPDATE_VERSION] ?: 0,
-                dismissedUpdateVersionCode = p[Keys.DISMISSED_UPDATE_VERSION_CODE] ?: 0
+                dismissedUpdateVersionCode = p[Keys.DISMISSED_UPDATE_VERSION_CODE] ?: 0,
+                zikirmatikStyle = p[Keys.ZIKIRMATIK_STYLE]?.let { runCatching { ZikirmatikStyle.valueOf(it) }.getOrNull() } ?: ZikirmatikStyle.ALTIN_KANDIL,
+                timeZoneId = p[Keys.TIME_ZONE_ID] ?: ""
             )
         }
 
@@ -211,16 +215,21 @@ class AppPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[Keys.DISMISSED_UPDATE_VERSION_CODE] = code }
     }
 
+    suspend fun setZikirmatikStyle(style: ZikirmatikStyle) {
+        context.dataStore.edit { it[Keys.ZIKIRMATIK_STYLE] = style.name }
+    }
+
     suspend fun setOnboardingCompleted(done: Boolean) {
         context.dataStore.edit { it[Keys.ONBOARDING_DONE] = done }
     }
 
-    suspend fun updateLocation(cityName: String, lat: Double, lon: Double, isAuto: Boolean) {
+    suspend fun updateLocation(cityName: String, lat: Double, lon: Double, isAuto: Boolean, timeZoneId: String = "") {
         context.dataStore.edit {
             it[Keys.CITY_NAME] = cityName
             it[Keys.LATITUDE] = lat
             it[Keys.LONGITUDE] = lon
             it[Keys.USE_AUTO_LOCATION] = isAuto
+            it[Keys.TIME_ZONE_ID] = timeZoneId
         }
     }
 
