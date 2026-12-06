@@ -279,6 +279,23 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 },
+                                onSelectLanguage = { lang ->
+                                scope.launch {
+                                    val changed = prefs.appLanguage != lang
+                                    vm.prefsRepo.setAppLanguage(lang)
+                                    com.haydinamaza.app.service.LocaleHelper.applyAppLocale(this@MainActivity, lang)
+                                    if (lang == "az") {
+                                        if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
+                                            vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
+                                        }
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI)
+                                    } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
+                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
+                                    }
+                                    com.haydinamaza.app.widget.WidgetUpdater.updateAll(this@MainActivity)
+                                    if (changed) showLangCityDialog = true
+                                }
+                            },
                                 onShowTips = { showTipsOverlay = true },
                                 onReopenOnboarding = { reopenOnboarding = true }
                             )
@@ -664,6 +681,7 @@ private fun HaydiNamazaRoot(
     initialTab: String?,
     onConsumedTabNav: () -> Unit = {},
     onCheckUpdateNow: () -> Unit = {},
+    onSelectLanguage: (String) -> Unit = {},
     onShowTips: () -> Unit = {},
     onReopenOnboarding: () -> Unit
 ) {
@@ -947,23 +965,7 @@ private fun HaydiNamazaRoot(
                     onOpenHelp = { navController.navigate(Routes.HELP) },
                     onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                     onCheckUpdate = onCheckUpdateNow,
-                    onSelectLanguage = { lang ->
-                                scope.launch {
-                                    val changed = prefs.appLanguage != lang
-                                    vm.prefsRepo.setAppLanguage(lang)
-                                    com.haydinamaza.app.service.LocaleHelper.applyAppLocale(this@MainActivity, lang)
-                                    if (lang == "az") {
-                                        if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
-                                            vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
-                                        }
-                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI)
-                                    } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
-                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
-                                    }
-                                    com.haydinamaza.app.widget.WidgetUpdater.updateAll(this@MainActivity)
-                                    if (changed) showLangCityDialog = true
-                                }
-                            },
+                    onSelectLanguage = onSelectLanguage,
                     onShowTips = {
                         navigateTopLevel(Routes.HOME)
                         onShowTips()
@@ -1067,23 +1069,7 @@ private fun HaydiNamazaRoot(
                     onOpenHelp = { navController.navigate(Routes.HELP) },
                     onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                     onCheckUpdate = onCheckUpdateNow,
-                    onSelectLanguage = { lang ->
-                                scope.launch {
-                                    val changed = prefs.appLanguage != lang
-                                    vm.prefsRepo.setAppLanguage(lang)
-                                    com.haydinamaza.app.service.LocaleHelper.applyAppLocale(this@MainActivity, lang)
-                                    if (lang == "az") {
-                                        if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
-                                            vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
-                                        }
-                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI)
-                                    } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
-                                        vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
-                                    }
-                                    com.haydinamaza.app.widget.WidgetUpdater.updateAll(this@MainActivity)
-                                    if (changed) showLangCityDialog = true
-                                }
-                            },
+                    onSelectLanguage = onSelectLanguage,
                     onShowTips = {
                         navigateTopLevel(Routes.HOME)
                         onShowTips()

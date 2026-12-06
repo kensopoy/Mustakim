@@ -1151,7 +1151,6 @@ fun OnboardingScreen(
 @Composable
 private fun OnboardingRadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = LocalHaydiColors.current
-    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1178,7 +1177,6 @@ private fun OnboardingRadioRow(label: String, selected: Boolean, onClick: () -> 
 @Composable
 private fun PermissionStepButton(title: String, granted: Boolean, onClick: () -> Unit) {
     val c = LocalHaydiColors.current
-    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     Row(
         modifier = Modifier
             .fillMaxWidth()
