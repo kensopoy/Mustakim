@@ -282,7 +282,7 @@ fun ZikirScreen(
                             onToggleSound = { enabled ->
                                 onUpdateZikirSettings(prefs.zikirShowArabic, prefs.zikirShowTransliteration, prefs.zikirVibrationEnabled, prefs.zikirKeepScreenOn, enabled, prefs.zikirAutoIntervalSec)
                             },
-                            onSelectZikirmatikStyle = onSelectZikirmatikStyle
+                            onSelectStyle = onSelectZikirmatikStyle
                         )
 
                         ZikirInnerTab.ZIKIR_SETTINGS -> ZikirInternalSettingsView(
@@ -1051,7 +1051,7 @@ private fun ZikirInternalSettingsView(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(if (sel) c.gold.copy(alpha = 0.14f) else Color.Transparent)
-                        .clickable { onSelectStyle(st) }
+                        .clickable { onSelectZikirmatikStyle(st) }
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
