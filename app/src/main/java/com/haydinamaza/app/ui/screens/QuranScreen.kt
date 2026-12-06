@@ -237,6 +237,7 @@ fun QuranScreen(
             val total = if (initialOpenMushaf == QuranMushafType.KELIME_MEALI) 605 else 604
             val p = if (prefs.quranLastMushafType == initialOpenMushaf.key) prefs.quranLastPage else 1
             activePdfPageIndex = QuranCatalog.mushafPageToPdfIndex(p, total)
+            refreshTick++
             mainCategory = QuranMainCategory.READ
             selectedMushaf = initialOpenMushaf
             onConsumedInitialOpen()

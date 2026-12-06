@@ -259,6 +259,7 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 },
+                                onShowTips = { showTipsOverlay = true },
                                 onReopenOnboarding = { reopenOnboarding = true }
                             )
                         }
@@ -613,6 +614,7 @@ private fun HaydiNamazaRoot(
     initialTab: String?,
     onConsumedTabNav: () -> Unit = {},
     onCheckUpdateNow: () -> Unit = {},
+    onShowTips: () -> Unit = {},
     onReopenOnboarding: () -> Unit
 ) {
     val navController = rememberNavController()
@@ -998,7 +1000,9 @@ private fun HaydiNamazaRoot(
                         onClick = {
                             pendingOpenMushaf = doneMushaf
                             onClearMushafNotice()
-                            navigateTopLevel(Routes.QURAN)
+                            if (currentRoute != Routes.QURAN) {
+                                navigateTopLevel(Routes.QURAN)
+                            }
                         }
                     ) {
                         Text("Göster", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
