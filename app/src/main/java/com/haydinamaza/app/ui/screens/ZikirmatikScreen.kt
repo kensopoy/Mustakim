@@ -9,6 +9,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +32,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -344,17 +347,39 @@ fun ZikirmatikScreen(
                                 label = "zikir_halo_scale"
                             )
 
+                            val ringTarget = prefs.zikirmatikTarget.coerceAtLeast(1)
+                            val ringFrac = (prefs.zikirmatikCount.toFloat() / ringTarget.toFloat()).coerceIn(0f, 1f)
+                            val animRing by animateFloatAsState(targetValue = ringFrac, label = "zikirmatikRing")
+                            val ringColor = if (prefs.zikirmatikCount >= ringTarget) Color(0xFF4ADE80) else c.gold
+
                             Box(
-                                modifier = Modifier.size(216.dp),
+                                modifier = Modifier.size(226.dp),
                                 contentAlignment = Alignment.Center
                             ) {
+                                Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
+                                    val strokeW = 7.dp.toPx()
+                                    drawArc(
+                                        color = c.goldBorder.copy(alpha = 0.28f),
+                                        startAngle = 0f,
+                                        sweepAngle = 360f,
+                                        useCenter = false,
+                                        style = Stroke(width = strokeW)
+                                    )
+                                    drawArc(
+                                        color = ringColor,
+                                        startAngle = -90f,
+                                        sweepAngle = animRing * 360f,
+                                        useCenter = false,
+                                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
+                                    )
+                                }
                                 Box(
                                     modifier = Modifier
                                         .size(204.dp)
                                         .scale(haloScale)
                                         .clip(CircleShape)
                                         .background(c.gold.copy(alpha = if (isPressed) 0.28f else 0.10f))
-                                        .border(1.5.dp, c.gold.copy(alpha = if (isPressed) 0.9f else 0.4f), CircleShape)
+                                        .border(1.5.dp, ringColor.copy(alpha = if (isPressed) 0.9f else 0.4f), CircleShape)
                                 )
 
                                 Box(

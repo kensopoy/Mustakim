@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "0.17",
+  "versionCode": 18,
+  "versionName": "0.18",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.17: Uygulama ikonuna uzun basma kısayolları (Kur'an-ı Kerim, Videolar, Kıble, Zikirmatik), iki ülkeli (Türkiye & Azərbaycan) şehir/rayon seçimi, Azerbaycan Qafqaz Müsəlmanları İdarəsi hesaplama yöntemi ve tam Azerbaycan Türkçesi uyumu, kurulumda Cuma sünnetleri onay sorusu."
+  "releaseNotes": "v0.18: Sistem düzeyinde Türkçe/Azərbaycan dili (Per-App Locale, anlık widget/kısayol güncellemesi ve dil değişiminde şehir seçme uyarısı), düzenlenmiş kurulum ekranı ve Ayarlar eşitliği, Zikirmatik dairesel progress bar, konfeti patlamalı zikir geri getirme butonu ve 30 günlük ayet/hadis arşivi."
 }

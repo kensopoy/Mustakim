@@ -31,6 +31,7 @@ class LocationHelper(private val context: Context) {
         val req = LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 10_000L).build()
         val settingsReq = LocationSettingsRequest.Builder()
             .addLocationRequest(req)
+            .setNeedBle(false)
             .setAlwaysShow(true)
             .build()
         val client: SettingsClient = LocationServices.getSettingsClient(context)

@@ -119,6 +119,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: MainViewModel = viewModel()
             val prefs by vm.preferences.collectAsState()
+            var showLangCityDialog by remember { mutableStateOf(false) }
+            var showLangCityPicker by remember { mutableStateOf(false) }
             val homeState by vm.homeState.collectAsState()
             val zikirPlayback by vm.zikirAudioPlayer.state.collectAsState()
             val locationStatus by vm.locationStatus.collectAsState()
@@ -170,6 +172,7 @@ class MainActivity : ComponentActivity() {
                 showSplash = false
             }
 
+            androidx.compose.runtime.CompositionLocalProvider(com.haydinamaza.app.model.LocalAppStrings provides com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)) {
             HaydiNamazaTheme(
                 themeMode = prefs.themeMode,
                 fontScale = prefs.uiFontScale,
@@ -190,7 +193,9 @@ class MainActivity : ComponentActivity() {
                                 onSelectTheme = { mode -> scope.launch { vm.prefsRepo.setThemeMode(mode) } },
                                 onSelectLanguage = { lang ->
                                 scope.launch {
+                                    val changed = prefs.appLanguage != lang
                                     vm.prefsRepo.setAppLanguage(lang)
+                                    com.haydinamaza.app.service.LocaleHelper.applyAppLocale(this@MainActivity, lang)
                                     if (lang == "az") {
                                         if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
                                             vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
@@ -199,6 +204,8 @@ class MainActivity : ComponentActivity() {
                                     } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
                                         vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
                                     }
+                                    com.haydinamaza.app.widget.WidgetUpdater.updateAll(this@MainActivity)
+                                    if (changed) showLangCityDialog = true
                                 }
                             },
                                 onToggleMasterNotif = { scope.launch { vm.prefsRepo.setMasterNotifications(it) } },
@@ -221,6 +228,7 @@ class MainActivity : ComponentActivity() {
                                 onStopAudio = { vm.stopAdhanPreview() },
                                 onSetPeriodicVoiceZikir = { en, mins -> scope.launch { vm.prefsRepo.setPeriodicVoiceZikir(en, mins) } },
                                 onSetDailyLecture = { en -> scope.launch { vm.prefsRepo.setDailyLectureSuggestion(en) } },
+                    onToggleFridaySunnah = { en -> scope.launch { vm.prefsRepo.setFridaySunnahReminderEnabled(en) } },
                                 onSetWidgetOpacity = { scope.launch { vm.prefsRepo.setWidgetOpacity(it) } },
                                 onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                                 onSetWidgetNotifStyle = { scope.launch { vm.prefsRepo.setWidgetNotificationStyle(it) } },
@@ -358,6 +366,35 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    if (showLangCityDialog) {
+                        val s = com.haydinamaza.app.model.LocalAppStrings.current
+                        AlertDialog(
+                            onDismissRequest = { showLangCityDialog = false },
+                            containerColor = LocalHaydiColors.current.cardBg,
+                            title = { Text(s.langSwitchTitle, color = LocalHaydiColors.current.gold, fontWeight = FontWeight.Bold) },
+                            text = { Text(s.langSwitchMsg, color = LocalHaydiColors.current.textPrimary, fontSize = 14.sp) },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        showLangCityDialog = false
+                                        showLangCityPicker = true
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = LocalHaydiColors.current.gold, contentColor = LocalHaydiColors.current.onGold)
+                                ) { Text(s.langSwitchChooseCity, fontWeight = FontWeight.Bold) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { showLangCityDialog = false }) { Text(s.langSwitchLater, color = LocalHaydiColors.current.textSecondary) }
+                            }
+                        )
+                    }
+                    if (showLangCityPicker) {
+                        com.haydinamaza.app.ui.components.CityPickerDialog(
+                            currentCity = prefs.cityName,
+                            onDismiss = { showLangCityPicker = false },
+                            onSelectCityDistrict = { city, dist -> vm.selectCityAndDistrict(city, dist) },
+                            onUseGps = { vm.refreshGpsLocation() }
+                        )
+                    }
                     if (showTipsOverlay) {
                         AppCoachMarksOverlay(
                             lang = prefs.appLanguage,
@@ -899,6 +936,7 @@ private fun HaydiNamazaRoot(
                     onSetVirtueReminder = { en, hrs, mode, speak -> scope.launch { vm.prefsRepo.setZikirVirtueReminder(en, hrs, mode, speak) } },
                     onSetPeriodicVoiceZikir = { en, mins -> scope.launch { vm.prefsRepo.setPeriodicVoiceZikir(en, mins) } },
                     onSetDailyLecture = { en -> scope.launch { vm.prefsRepo.setDailyLectureSuggestion(en) } },
+                    onToggleFridaySunnah = { en -> scope.launch { vm.prefsRepo.setFridaySunnahReminderEnabled(en) } },
                     onSetThemeMode = { scope.launch { vm.prefsRepo.setThemeMode(it) } },
                     onSetAppearance = { scale, hc -> scope.launch { vm.prefsRepo.setUiAppearance(scale, hc) } },
                     onSetVolume = { scope.launch { vm.prefsRepo.setAppAudioVolume(it) } },
@@ -910,7 +948,9 @@ private fun HaydiNamazaRoot(
                     onCheckUpdate = onCheckUpdateNow,
                     onSelectLanguage = { lang ->
                                 scope.launch {
+                                    val changed = prefs.appLanguage != lang
                                     vm.prefsRepo.setAppLanguage(lang)
+                                    com.haydinamaza.app.service.LocaleHelper.applyAppLocale(this@MainActivity, lang)
                                     if (lang == "az") {
                                         if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
                                             vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
@@ -919,6 +959,8 @@ private fun HaydiNamazaRoot(
                                     } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
                                         vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
                                     }
+                                    com.haydinamaza.app.widget.WidgetUpdater.updateAll(this@MainActivity)
+                                    if (changed) showLangCityDialog = true
                                 }
                             },
                     onShowTips = {
@@ -1014,6 +1056,7 @@ private fun HaydiNamazaRoot(
                     onSetVirtueReminder = { en, hrs, mode, speak -> scope.launch { vm.prefsRepo.setZikirVirtueReminder(en, hrs, mode, speak) } },
                     onSetPeriodicVoiceZikir = { en, mins -> scope.launch { vm.prefsRepo.setPeriodicVoiceZikir(en, mins) } },
                     onSetDailyLecture = { en -> scope.launch { vm.prefsRepo.setDailyLectureSuggestion(en) } },
+                    onToggleFridaySunnah = { en -> scope.launch { vm.prefsRepo.setFridaySunnahReminderEnabled(en) } },
                     onSetThemeMode = { scope.launch { vm.prefsRepo.setThemeMode(it) } },
                     onSetAppearance = { scale, hc -> scope.launch { vm.prefsRepo.setUiAppearance(scale, hc) } },
                     onSetVolume = { scope.launch { vm.prefsRepo.setAppAudioVolume(it) } },
@@ -1025,7 +1068,9 @@ private fun HaydiNamazaRoot(
                     onCheckUpdate = onCheckUpdateNow,
                     onSelectLanguage = { lang ->
                                 scope.launch {
+                                    val changed = prefs.appLanguage != lang
                                     vm.prefsRepo.setAppLanguage(lang)
+                                    com.haydinamaza.app.service.LocaleHelper.applyAppLocale(this@MainActivity, lang)
                                     if (lang == "az") {
                                         if (!prefs.cityName.contains("Azərbaycan") && !prefs.cityName.contains("Bak")) {
                                             vm.selectCityAndDistrict(com.haydinamaza.app.model.City(101, "Bakı (Azərbaycan)", 40.4093, 49.8671), "Yasamal")
@@ -1034,6 +1079,8 @@ private fun HaydiNamazaRoot(
                                     } else if (prefs.calculationMethod == com.haydinamaza.app.model.CalculationMethod.AZERBAIJAN_QMI) {
                                         vm.prefsRepo.setCalculationMethod(com.haydinamaza.app.model.CalculationMethod.DIYANET)
                                     }
+                                    com.haydinamaza.app.widget.WidgetUpdater.updateAll(this@MainActivity)
+                                    if (changed) showLangCityDialog = true
                                 }
                             },
                     onShowTips = {

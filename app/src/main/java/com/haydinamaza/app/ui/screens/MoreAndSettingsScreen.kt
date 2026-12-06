@@ -890,7 +890,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
         ) {
-            BrandTitleHeader(title = "Ayarlar", showBack = true, onBack = onBack)
+            BrandTitleHeader(title = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage).settingsTitle, showBack = true, onBack = onBack)
 
             Text(
                 text = "Uygulama tercihlerinizi yönetin.",
@@ -909,7 +909,7 @@ fun SettingsScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         Triple("tr", "🇹🇷", "Türkçe"),
-                        Triple("az", "🇦🇿", "Azərbaycanca")
+                        Triple("az", "🇦🇿", "Azərbaycan dili")
                     ).forEach { (code, flag, label) ->
                         val sel = prefs.appLanguage == code
                         Row(
@@ -989,6 +989,23 @@ fun SettingsScreen(
                     Switch(
                         checked = prefs.dailyLectureSuggestionEnabled,
                         onCheckedChange = onSetDailyLecture,
+                        colors = SwitchDefaults.colors(checkedThumbColor = c.onGold, checkedTrackColor = c.gold)
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            GoldCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.EventAvailable, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text(s.obFridayQuestion, color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                        Text(s.obFridaySubtitle, color = c.textSecondary, fontSize = 11.sp)
+                    }
+                    Switch(
+                        checked = prefs.fridaySunnahReminderEnabled,
+                        onCheckedChange = onToggleFridaySunnah,
                         colors = SwitchDefaults.colors(checkedThumbColor = c.onGold, checkedTrackColor = c.gold)
                     )
                 }

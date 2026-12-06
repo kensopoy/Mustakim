@@ -368,6 +368,52 @@ object ZikirCatalog {
         val source: String
     )
 
+
+    val dailyZikirVirtues30: List<ZikirVirtueReminder> = listOf(
+        ZikirVirtueReminder("Bakara Sûresi, 152", "Siz beni zikredin (anın) ki, ben de sizi anayım. Bana şükredin, sakın nankörlük etmeyin.", "Kur'ân-ı Kerîm • Bakara, 152"),
+        ZikirVirtueReminder("Ra'd Sûresi, 28", "Bilesiniz ki, kalpler ancak Allah'ı zikretmekle (anmakla) huzur bulur.", "Kur'ân-ı Kerîm • Ra'd, 28"),
+        ZikirVirtueReminder("Ahzâb Sûresi, 41-42", "Ey iman edenler! Allah'ı çokça zikredin. O'nu sabah akşam tesbih edin.", "Kur'ân-ı Kerîm • Ahzâb, 41-42"),
+        ZikirVirtueReminder("Ankebût Sûresi, 45", "Elbette Allah'ı zikretmek (namaz ve anmak) en büyük ibadettir.", "Kur'ân-ı Kerîm • Ankebût, 45"),
+        ZikirVirtueReminder("Tâhâ Sûresi, 14", "Beni anmak için dosdoğru namaz kıl.", "Kur'ân-ı Kerîm • Tâhâ, 14"),
+        ZikirVirtueReminder("A'râf Sûresi, 205", "Rabbini içinden yalvararak ve korkarak, yüksek olmayan bir sesle sabah akşam zikret.", "Kur'ân-ı Kerîm • A'râf, 205"),
+        ZikirVirtueReminder("Cum'a Sûresi, 10", "Allah'ı çokça zikredin ki kurtuluşa eresiniz.", "Kur'ân-ı Kerîm • Cum'a, 10"),
+        ZikirVirtueReminder("Diri ile Ölü Misali", "Rabbini zikreden ile zikretmeyen kimsenin misali, diri ile ölünün misali gibidir.", "Sahîh-i Buhârî, 6407"),
+        ZikirVirtueReminder("Kulum Beni Andıkça", "Allah Teâlâ buyurur ki: Ben kulumun beni zannettiği gibiyim ve beni zikrettiği sürece onunla beraberim.", "Sahîh-i Buhârî, 7405; Sahîh-i Müslim, 2675"),
+        ZikirVirtueReminder("En Hayırlı Amel", "Size amellerinizin en hayırlısını, Rabbinizin katında en temiz olanını, derecenizi en çok yükseltenini haber vereyim mi? Allah'ı zikretmektir.", "Sünen-i Tirmizî, 3377"),
+        ZikirVirtueReminder("Dilde Hafif, Mizanda Ağır", "Dile hafif, mizanda ağır, Rahmân'a sevgili iki söz vardır: Subhanallahi ve bihamdihi, Subhanallahil-Azim.", "Sahîh-i Buhârî, 6406"),
+        ZikirVirtueReminder("Müferridûn Öne Geçti", "Müferridûn öne geçti! Onlar Allah'ı çokça zikreden erkekler ve Allah'ı çokça zikreden kadınlardır.", "Sahîh-i Müslim, 2676"),
+        ZikirVirtueReminder("Cennetin Hazinesi", "Lâ havle ve lâ kuvvete illâ billâh demek cennet hazinelerinden bir hazinedir.", "Sahîh-i Buhârî, 4205"),
+        ZikirVirtueReminder("Dünyadan Daha Hayırlı", "Subhanallah, Elhamdulillah, La ilahe illallah ve Allahu Ekber demem, üzerine güneşin doğduğu her şeyden benim için daha sevimlidir.", "Sahîh-i Müslim, 2695"),
+        ZikirVirtueReminder("Dilin Zikirle Islak Olsun", "Dilin her daim Allah'ın zikriyle ıslak (yaş) olsun.", "Sünen-i Tirmizî, 3375"),
+        ZikirVirtueReminder("Meleklerin Kuşattığı Meclis", "Bir topluluk Allah'ı zikretmek üzere oturursa melekler onları kuşatır, rahmet onları kaplar ve üzerlerine sekînet iner.", "Sahîh-i Müslim, 2700"),
+        ZikirVirtueReminder("Cennet Bahçeleri", "Cennet bahçelerine uğradığınızda oradan faydalanın. Cennet bahçeleri zikir halkalarıdır.", "Sünen-i Tirmizî, 3510"),
+        ZikirVirtueReminder("Günahların Bağışlanması", "Kim günde yüz defa 'Subhanallahi ve bihamdihi' derse, deniz köpüğü kadar bile olsa günahları bağışlanır.", "Sahîh-i Buhârî, 6405"),
+        ZikirVirtueReminder("En Faziletli Zikir", "Zikrin en faziletlisi 'Lâ ilâhe illallâh', duanın en faziletlisi 'Elhamdülillâh'tır.", "Sünen-i Tirmizî, 3383"),
+        ZikirVirtueReminder("Mîzanı Dolduran Söz", "Elhamdulillah sözü mîzanı (sevap terazisini) doldurur; Subhanallah ve Elhamdulillah ise göklerle yerin arasını doldurur.", "Sahîh-i Müslim, 223"),
+        ZikirVirtueReminder("Günde Yüz İstiğfar", "Ey insanlar! Allah'a tövbe edin; zira ben günde yüz defa Allah'a tövbe ve istiğfar ediyorum.", "Sahîh-i Müslim, 2702"),
+        ZikirVirtueReminder("On Salavata Yüz Rahmet", "Kim bana bir defa salavat getirirse, Allah ona on rahmet eder, on günahını siler ve onu on derece yükseltir.", "Sünen-i Nesâî, 1297"),
+        ZikirVirtueReminder("Cennette Hurma Ağacı", "Kim 'Subhanallahil-Azim ve bihamdihi' derse, onun için cennette bir hurma ağacı dikilir.", "Sünen-i Tirmizî, 3464"),
+        ZikirVirtueReminder("Kalbin Cilası", "Her şeyin bir cilası vardır; kalplerin cilası da Allah'ı zikretmektir.", "Beyhakî, Şuabü'l-Îmân"),
+        ZikirVirtueReminder("İnsanın Kurtuluşu", "Âdemoğlu, Allah'ın azabından kendisini Allah'ı zikretmekten daha çok kurtaracak bir amel işlememiştir.", "Sünen-i İbn Mâce, 3790"),
+        ZikirVirtueReminder("Gündüz ve Gece Koruma", "Sabah ve akşam İhlâs, Felak ve Nâs sûrelerini üçer defa okumak seni her şerden korur.", "Sünen-i Ebû Dâvûd, 5082"),
+        ZikirVirtueReminder("Şeytana Karşı Kalkan", "Günde yüz defa 'La ilahe illallahu vahdehu la şerike leh...' diyen kimse akşama kadar şeytandan korunur.", "Sahîh-i Buhârî, 3293"),
+        ZikirVirtueReminder("En Büyük Zikir: Sabır ve Şükür", "Müminin hali ne hoştur! Hayırla karşılaşırsa şükreder hayır olur, darlıkla karşılaşırsa sabreder yine hayır olur.", "Sahîh-i Müslim, 2999"),
+        ZikirVirtueReminder("Gafletten Uzak Kalp", "Allah'ı zikredenler arasında O'nu gizlice anıp gözleri yaşaran kimse kıyamette Arş'ın gölgesindedir.", "Sahîh-i Buhârî, 660"),
+        ZikirVirtueReminder("Zikrin Bereketi", "Evlerinizde Allah'ı anın; içinde Allah zikredilen ev ile zikredilmeyen evin misali diri ile ölü gibidir.", "Sahîh-i Müslim, 779")
+    )
+
+    fun virtueForCycleDay(context: android.content.Context): ZikirVirtueReminder {
+        val sp = context.getSharedPreferences("mustakim_virtue_cycle", android.content.Context.MODE_PRIVATE)
+        val idx = sp.getInt("idx", 0)
+        return dailyZikirVirtues30[idx % dailyZikirVirtues30.size]
+    }
+
+    fun advanceVirtueCycleDay(context: android.content.Context) {
+        val sp = context.getSharedPreferences("mustakim_virtue_cycle", android.content.Context.MODE_PRIVATE)
+        val idx = (sp.getInt("idx", 0) + 1) % dailyZikirVirtues30.size
+        sp.edit().putInt("idx", idx).apply()
+    }
+
     val virtueReminders: List<ZikirVirtueReminder> = listOf(
         ZikirVirtueReminder("Zikrin Fazileti — Kalbin Hayatı", "Rabbini zikreden ile zikretmeyen kimsenin misali, diri ile ölünün misali gibidir.", "Sahîh-i Buhârî, 6407"),
         ZikirVirtueReminder("Mizanda Ağır İki Kelime", "Dile hafif, mizanda ağır, Rahmân'a sevgili iki kelime: 'Subhanallahi ve bihamdihi, Subhanallahil-azim.'", "Sahîh-i Buhârî, 6406; Müslim, 2694"),

@@ -86,6 +86,7 @@ fun OnboardingScreen(
     onFinish: () -> Unit
 ) {
     val c = LocalHaydiColors.current
+    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     val context = LocalContext.current
     var step by remember { mutableIntStateOf(0) }
     var acceptedLegalTerms by remember { mutableStateOf(prefs.onboardingCompleted) }
@@ -297,7 +298,7 @@ fun OnboardingScreen(
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf(
                                     Triple("tr", "🇹🇷", "Türkçe"),
-                                    Triple("az", "🇦🇿", "Azərbaycanca")
+                                    Triple("az", "🇦🇿", "Azərbaycan dili")
                                 ).forEach { (code, flag, label) ->
                                     val sel = prefs.appLanguage == code
                                     Row(
@@ -326,10 +327,10 @@ fun OnboardingScreen(
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))
-                            Text("1. Şehir ve İlçe Seçimi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(s.obStep1Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "Namaz vakitlerinin ve kıble açısının doğru hesaplanması için bulunduğunuz il ve ilçeyi seçin.",
+                                text = s.obStep1Desc,
                                 color = c.textSecondary,
                                 fontSize = 13.sp
                             )
@@ -395,6 +396,29 @@ fun OnboardingScreen(
                                 Text("Benim İçin Seç (Hızlı Kurulum)", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                             }
                         }
+                        GoldCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(s.obCalcMethodTitle, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Spacer(Modifier.height(6.dp))
+                            CalculationMethod.entries.forEach { m ->
+                                val sel = prefs.calculationMethod == m
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (sel) c.gold.copy(alpha = 0.16f) else Color.Transparent)
+                                        .clickable { onSetCalculationMethod(m) }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = sel,
+                                        onClick = { onSetCalculationMethod(m) },
+                                        colors = RadioButtonDefaults.colors(selectedColor = c.gold, unselectedColor = c.textSecondary)
+                                    )
+                                    Text(m.displayName, color = if (sel) c.gold else c.textPrimary, fontSize = 12.5.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal)
+                                }
+                            }
+                        }
                     }
 
                     1 -> {
@@ -402,7 +426,7 @@ fun OnboardingScreen(
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))
-                            Text("2. İzinler ve Vakit Bildirimleri", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(s.obStep2Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Spacer(Modifier.height(6.dp))
                             PermissionStepButton(
                                 title = "Bildirim İzni",
@@ -608,7 +632,7 @@ fun OnboardingScreen(
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))
-                            Text("3. Ses Ayarları ve Dil Seçimi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(s.obStep3Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Spacer(Modifier.height(10.dp))
                             Text("Ses Düzeyi: %${(prefs.appAudioVolume * 100).roundToInt()}", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
                             Slider(
@@ -680,7 +704,7 @@ fun OnboardingScreen(
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.Palette, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))
-                            Text("4. Görünüm ve Widget Araçları", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(s.obStep4Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Spacer(Modifier.height(8.dp))
                             Text("Tema", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             ThemeMode.entries.forEach { mode ->
@@ -815,7 +839,7 @@ fun OnboardingScreen(
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.height(6.dp))
-                            Text("5. Zikir Ayarları Hatırlatması", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            Text(s.obStep5Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
@@ -1001,22 +1025,6 @@ fun OnboardingScreen(
 
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Text("Cuma Günü Sünnetleri ve Faziletleri", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "Gusül, güzel koku, erken gitme, Kehf Sûresi, salavat, icabet saati ve hutbe âdâbı (ayet ve sahih hadislerle 11 amel).",
-                                color = c.textSecondary,
-                                fontSize = 12.sp
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedButton(
-                                onClick = { showFridayDialog = true },
-                                modifier = Modifier.fillMaxWidth(),
-                                border = BorderStroke(1.dp, c.gold)
-                            ) {
-                                Icon(Icons.Filled.EventAvailable, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Cuma Sünnetlerini ve Vakitlerini Gör", color = c.gold, fontSize = 12.sp)
-                            }
                         }
 
 
@@ -1104,7 +1112,7 @@ fun OnboardingScreen(
                         modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp),
                         border = BorderStroke(1.dp, c.goldBorder)
                     ) {
-                        Text("Geri", color = c.textPrimary)
+                        Text(s.obBack, color = c.textPrimary)
                     }
                 }
                 val canAdvance = when (step) {
@@ -1143,6 +1151,7 @@ fun OnboardingScreen(
 @Composable
 private fun OnboardingRadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = LocalHaydiColors.current
+    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1169,6 +1178,7 @@ private fun OnboardingRadioRow(label: String, selected: Boolean, onClick: () -> 
 @Composable
 private fun PermissionStepButton(title: String, granted: Boolean, onClick: () -> Unit) {
     val c = LocalHaydiColors.current
+    val s = com.haydinamaza.app.model.AppStrings.forLang(prefs.appLanguage)
     Row(
         modifier = Modifier
             .fillMaxWidth()

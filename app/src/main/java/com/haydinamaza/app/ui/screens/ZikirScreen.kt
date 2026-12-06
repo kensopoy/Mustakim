@@ -540,28 +540,48 @@ private fun CategoryItemsView(
         }
 
         if (visibleItems.isEmpty() && items.isNotEmpty() && category.id != "after_prayer") {
+            val virtue = remember(category.id) { com.haydinamaza.app.data.ZikirCatalog.virtueForCycleDay(context) }
+            val s = com.haydinamaza.app.model.LocalAppStrings.current
             Box(
                 modifier = Modifier.fillMaxSize().padding(24.dp),
                 contentAlignment = Alignment.Center
             ) {
+                ConfettiBurstCanvas(modifier = Modifier.size(300.dp))
                 Button(
                     onClick = {
+                        com.haydinamaza.app.data.ZikirCatalog.advanceVirtueCycleDay(context)
                         items.forEach { onUpdateCount(it.id, 0) }
                         restoreAllHidden()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
-                    shape = RoundedCornerShape(18.dp),
-                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 18.dp)
+                    shape = RoundedCornerShape(20.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(30.dp))
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null, modifier = Modifier.size(32.dp))
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Elhamdulillah zikirler tamamlandı, tekrar geri getir",
+                            text = s.restoreZikirBtn,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 14.5.sp,
                             textAlign = TextAlign.Center
                         )
+                        Spacer(Modifier.height(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(c.onGold.copy(alpha = 0.12f))
+                                .padding(10.dp)
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                                Text(virtue.title, color = c.onGold, fontWeight = FontWeight.Bold, fontSize = 12.sp, textAlign = TextAlign.Center)
+                                Spacer(Modifier.height(3.dp))
+                                Text("“${virtue.message}”", color = c.onGold.copy(alpha = 0.9f), fontSize = 11.5.sp, textAlign = TextAlign.Center, lineHeight = 16.sp)
+                                Spacer(Modifier.height(2.dp))
+                                Text(virtue.source, color = c.onGold.copy(alpha = 0.72f), fontSize = 10.sp, textAlign = TextAlign.Center)
+                            }
+                        }
                     }
                 }
             }
@@ -1394,6 +1414,79 @@ private fun AfterPrayerTesbihatCard() {
             ) {
                 Text("Sıfırla", color = if (completed) doneGreen else c.gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
             }
+        }
+        if (completed) {
+            val ctx = LocalContext.current
+            val virtue = remember(completed) { com.haydinamaza.app.data.ZikirCatalog.virtueForCycleDay(ctx) }
+            val s = com.haydinamaza.app.model.LocalAppStrings.current
+            Spacer(Modifier.height(12.dp))
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                ConfettiBurstCanvas(modifier = Modifier.size(260.dp))
+                Button(
+                    onClick = {
+                        com.haydinamaza.app.data.ZikirCatalog.advanceVirtueCycleDay(ctx)
+                        stepIdx = 0
+                        stepCount = 0
+                        completed = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(14.dp)
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(s.restoreZikirBtn, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(6.dp))
+                        Text("“${virtue.message}” (${virtue.source})", color = c.onGold.copy(alpha = 0.85f), fontSize = 11.sp, textAlign = TextAlign.Center, lineHeight = 15.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun ConfettiBurstCanvas(modifier: Modifier = Modifier) {
+    val progress = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.tween(durationMillis = 1500)
+        )
+    }
+    val p = progress.value
+    if (p >= 1f) return
+    val colors = remember {
+        listOf(
+            Color(0xFFE9B83F),
+            Color(0xFF4ADE80),
+            Color(0xFF38BDF8),
+            Color(0xFFF472B6),
+            Color(0xFFFFFFFF),
+            Color(0xFFFBBF24)
+        )
+    }
+    val particles = remember {
+        List(34) { idx ->
+            val angle = (idx * 360f / 34f) + ((idx % 3) * 7f)
+            val speed = 0.45f + (idx % 5) * 0.14f
+            Triple(angle, speed, colors[idx % colors.size])
+        }
+    }
+    Canvas(modifier = modifier) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val maxR = size.minDimension * 0.55f
+        particles.forEachIndexed { idx, (deg, speed, col) ->
+            val rad = Math.toRadians(deg.toDouble())
+            val dist = maxR * speed * p
+            val x = cx + (kotlin.math.cos(rad) * dist).toFloat()
+            val y = cy + (kotlin.math.sin(rad) * dist).toFloat() + (p * p * 36f)
+            val alpha = (1f - p).coerceIn(0f, 1f)
+            val r = (5.dp.toPx() * (1f - p * 0.4f)).coerceAtLeast(2f)
+            drawCircle(color = col.copy(alpha = alpha), radius = r, center = androidx.compose.ui.geometry.Offset(x, y))
         }
     }
 }
