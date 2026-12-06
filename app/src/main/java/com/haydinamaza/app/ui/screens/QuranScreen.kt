@@ -207,6 +207,7 @@ fun QuranScreen(
     onConsumedInitialOpen: () -> Unit = {},
     onStartBackgroundDownload: (QuranMushafType, String) -> Unit = { _, _ -> },
     onOpenQuranAudio: () -> Unit = {},
+    onOpenQuranPro: () -> Unit = {},
     onBack: () -> Unit,
     onSaveProgress: (String, Int) -> Unit,
     onMarkReadToday: () -> Unit,
@@ -336,6 +337,29 @@ fun QuranScreen(
                                     Text("Kur'ân Oku", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                     Spacer(Modifier.height(2.dp))
                                     Text("Mushaf seçenekleri, Sûreler, Cüzler ve Yer İmleri", color = c.textSecondary, fontSize = 12.5.sp)
+                                }
+                                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
+                            }
+                        }
+                    }
+                    item {
+                        GoldCard(modifier = Modifier.fillMaxWidth(), onClick = onOpenQuranPro) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(c.gold.copy(alpha = 0.22f))
+                                        .border(1.2.dp, c.gold, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Filled.AutoStories, contentDescription = null, tint = c.gold, modifier = Modifier.size(24.dp))
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Dijital Kur'ân & Meal (Gelişmiş)", color = c.gold, fontWeight = FontWeight.ExtraBold, fontSize = 15.5.sp)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text("Ayet/Meal liste, Tecvid, Kelime analizi, Hatim takibi ve Sesli oynatıcı", color = c.textSecondary, fontSize = 12.sp)
                                 }
                                 Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = c.gold)
                             }

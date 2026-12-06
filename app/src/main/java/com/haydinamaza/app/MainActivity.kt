@@ -76,6 +76,7 @@ private object Routes {
     const val TIMES = "times"
     const val ZIKIR = "zikir"
     const val QURAN = "quran"
+    const val QURAN_PRO = "quran_pro"
     const val QURAN_AUDIO_TEST = "quran_audio_test"
     const val LIBRARY = "library"
     const val MORE = "more"
@@ -910,6 +911,10 @@ private fun HaydiNamazaRoot(
                 QuranAudioTestScreen(vm = quranAudioVm, onBack = { goBack() })
             }
 
+            composable(Routes.QURAN_PRO) {
+                com.haydinamaza.app.quranpro.QuranProScreen(onBackToApp = { goBack() })
+            }
+
             composable(Routes.QURAN) {
                 QuranScreen(
                     prefs = prefs,
@@ -918,6 +923,7 @@ private fun HaydiNamazaRoot(
                     onConsumedInitialOpen = { pendingOpenMushaf = null },
                     onStartBackgroundDownload = onStartMushafDownload,
                     onOpenQuranAudio = { navController.navigate(Routes.QURAN_AUDIO_TEST) },
+                    onOpenQuranPro = { navController.navigate(Routes.QURAN_PRO) },
                     onBack = { goBack() },
                     onSaveProgress = { mushafType, page -> scope.launch { vm.prefsRepo.setQuranProgress(mushafType, page) } },
                     onMarkReadToday = { scope.launch { vm.prefsRepo.markQuranReadToday() } },
