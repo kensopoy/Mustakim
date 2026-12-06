@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "0.22",
+  "versionCode": 23,
+  "versionName": "0.23",
   "apkUrl": "https://github.com/kensopoy/Mustakim/releases/latest/download/Mustakim.apk",
-  "releaseNotes": "v0.22: Zikirmatik ve Dokunarak Zikret ekranlarına 5 İslami stilli (Nûr Sütunu, Altın Kandil, Sidre Çerçevesi, Mihrâb-ı Tesbîh, Fecr Dalgası) Tam Ekran Modu eklendi; Ayarlar > Zikirmatik Temaları'na eklendi; Dijital Kur'an bölümü Müstakim Lacivert & Altın temasına geçirildi ve yatay Mushaf modunda dokununca açılıp gizlenen barlar eklendi; Tesbihat altındaki 4 Zikri Geri Getir bölümü kaldırıldı."
+  "releaseNotes": "v0.23: Sabah ve Akşam Zikirleri yenilendi (kaybolmadan yeşil/sarı okundu geçişi); Zikrin Faziletleri tam sayfa ve filtreli kartlara dönüştürüldü; Dokunarak Zikret ekranı büyütülüp ikon-only alt menü eklendi; Tesbîh-i Kebîr stili ve tam ekran stil seçimi düzeltildi; Yaklaşan Dini Günler 5 ve 1 gün önce Hicri/Miladi Toast bildirimi eklendi; Yatay Mushaf gerçek tam ekran ve Kur'an alt/üst yerleşimi sıkılaştırıldı."
 }

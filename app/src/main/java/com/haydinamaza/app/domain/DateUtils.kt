@@ -65,7 +65,6 @@ object DateUtils {
         val hijriYear = islamicNow.get(IslamicCalendar.YEAR)
 
         val candidates = listOf(
-            Triple("Aşure Günü", 0, 10),
             Triple("Ramazan Başlangıcı", 8, 1),
             Triple("Ramazan Bayramı (1. Gün)", 9, 1),
             Triple("Arefe Günü", 11, 9),
@@ -92,5 +91,56 @@ object DateUtils {
             )
         }
         return results.sortedBy { it.first }.map { it.second }
+    }
+
+    data class UpcomingReligiousToast(
+        val day: ReligiousDay,
+        val daysLeft: Int
+    )
+
+    fun getUpcomingReligiousToast(): UpcomingReligiousToast? {
+        val now = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val islamicNow = IslamicCalendar().apply { timeInMillis = now.timeInMillis }
+        val hijriYear = islamicNow.get(IslamicCalendar.YEAR)
+
+        val candidates = listOf(
+            Triple("Ramazan Başlangıcı", 8, 1),
+            Triple("Kadir Gecesi", 8, 27),
+            Triple("Ramazan Bayramı (1. Gün)", 9, 1),
+            Triple("Arefe Günü", 11, 9),
+            Triple("Kurban Bayramı (1. Gün)", 11, 10)
+        )
+        val sdf = SimpleDateFormat("d MMMM yyyy", trLocale)
+        var best: UpcomingReligiousToast? = null
+        for ((title, month, day) in candidates) {
+            var targetYear = hijriYear
+            val cal = IslamicCalendar(targetYear, month, day)
+            if (cal.timeInMillis < now.timeInMillis) targetYear += 1
+            val finalCal = IslamicCalendar(targetYear, month, day).apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val diffDays = ((finalCal.timeInMillis - now.timeInMillis) / 86_400_000L).toInt()
+            if (diffDays in 1..5) {
+                if (best == null || diffDays < best.daysLeft) {
+                    best = UpcomingReligiousToast(
+                        day = ReligiousDay(
+                            title = title,
+                            hijriDate = "$day ${hijriMonthsTr[month]} $targetYear",
+                            gregorianDate = sdf.format(Date(finalCal.timeInMillis))
+                        ),
+                        daysLeft = diffDays
+                    )
+                }
+            }
+        }
+        return best
     }
 }

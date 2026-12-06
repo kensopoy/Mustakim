@@ -299,7 +299,7 @@ class MainActivity : ComponentActivity() {
                                     if (changed) showLangCityDialog = true
                                 }
                             },
-                                onShowTips = { showTipsOverlay = true },
+                                onShowTips = {},
                                 onReopenOnboarding = { reopenOnboarding = true }
                             )
                         }
@@ -415,7 +415,7 @@ class MainActivity : ComponentActivity() {
                             onUseGps = { vm.refreshGpsLocation() }
                         )
                     }
-                    if (showTipsOverlay) {
+                    if (false) {
                         AppCoachMarksOverlay(
                             lang = prefs.appLanguage,
                             onDismiss = { showTipsOverlay = false }
@@ -822,16 +822,19 @@ private fun HaydiNamazaRoot(
 
     val isAlertPlaying by AlertSilenceManager.isPlayingFlow.collectAsState()
 
+    val isLandscapeNow = androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isCompactNavRoute = currentRoute in setOf(Routes.QURAN, Routes.QURAN_PRO, Routes.ZIKIR, Routes.ZIKIRMATIK)
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = LocalHaydiColors.current.bgTop,
+        contentWindowInsets = if (isLandscapeNow && currentRoute == Routes.QURAN_PRO) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
-            val isLandscapeNow = androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
             if (!isLandscapeNow) {
             FixedBottomNavBar(
                 tabs = bottomTabs,
                 currentRoute = currentRoute,
                 seenNewBadges = prefs.seenNewBadges,
+                iconsOnly = isCompactNavRoute,
                 onSelect = { route ->
                     bottomTabs.firstOrNull { it.route == route }?.badgeKey?.let { key ->
                         scope.launch { vm.prefsRepo.markNewBadgeSeen(key) }
@@ -907,7 +910,8 @@ private fun HaydiNamazaRoot(
                     onToggleSelectedZikir = { id -> scope.launch { vm.prefsRepo.toggleSelectedZikirId(id) } },
                     onToggleSelectedCategory = { ids, sel -> scope.launch { vm.prefsRepo.toggleSelectedCategoryIds(ids, sel) } },
                     onPlayVirtueAudio = { idx -> vm.voiceAnnouncer.playRawByName("v_rem_$idx", prefs.appAudioVolume) },
-                    onStopVirtueAudio = { vm.voiceAnnouncer.stop() }
+                    onStopVirtueAudio = { vm.voiceAnnouncer.stop() },
+                    onSelectZikirmatikStyle = { st -> scope.launch { vm.prefsRepo.setZikirmatikStyle(st) } }
                 )
             }
 
@@ -1039,7 +1043,8 @@ private fun HaydiNamazaRoot(
                     onDecrement = { scope.launch { vm.prefsRepo.decrementZikirmatik() } },
                     onResetSession = { scope.launch { vm.prefsRepo.resetZikirmatikSession() } },
                     onSelectConfig = { label, target -> scope.launch { vm.prefsRepo.setZikirmatikConfig(label, target) } },
-                    onToggleSound = { enabled -> scope.launch { vm.prefsRepo.setZikirmatikSoundEnabled(enabled) } }
+                    onToggleSound = { enabled -> scope.launch { vm.prefsRepo.setZikirmatikSoundEnabled(enabled) } },
+                    onSelectStyle = { st -> scope.launch { vm.prefsRepo.setZikirmatikStyle(st) } }
                 )
             }
 
@@ -1207,6 +1212,7 @@ private fun FixedBottomNavBar(
     tabs: List<BottomTab>,
     currentRoute: String,
     seenNewBadges: Set<String> = emptySet(),
+    iconsOnly: Boolean = false,
     onSelect: (String) -> Unit
 ) {
     val c = LocalHaydiColors.current
@@ -1222,7 +1228,7 @@ private fun FixedBottomNavBar(
             .background(c.navBg)
             .border(0.8.dp, c.goldBorder)
             .navigationBarsPadding()
-            .padding(vertical = 8.dp, horizontal = 6.dp),
+            .padding(vertical = if (iconsOnly) 3.dp else 8.dp, horizontal = 6.dp),
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1241,9 +1247,10 @@ private fun FixedBottomNavBar(
                 } else if (tab.icon != null) {
                     Icon(tab.icon, contentDescription = tab.label, tint = if (selected) c.gold else c.textSecondary, modifier = Modifier.size(23.dp))
                 }
-                Spacer(Modifier.height(2.dp))
-
-                Text(tab.label, color = if (selected) c.gold else c.textSecondary, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (!iconsOnly) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(tab.label, color = if (selected) c.gold else c.textSecondary, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

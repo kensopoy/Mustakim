@@ -1,6 +1,9 @@
 package com.haydinamaza.app.quranpro
 
 import android.app.Activity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.compose.ui.platform.LocalConfiguration
@@ -129,6 +132,20 @@ fun QuranProScreen(
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
+    DisposableEffect(isFullscreenMushaf) {
+        val window = activity?.window
+        if (window != null && isFullscreenMushaf) {
+            val ctrl = WindowCompat.getInsetsController(window, window.decorView)
+            ctrl.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            ctrl.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose {
+            if (window != null) {
+                val ctrl = WindowCompat.getInsetsController(window, window.decorView)
+                ctrl.show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
     DisposableEffect(state.activeSurah, state.settings.keepScreenOn) {
         if (state.activeSurah != null && state.settings.keepScreenOn) {
             activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -146,6 +163,7 @@ fun QuranProScreen(
 
     Scaffold(
         containerColor = pal.bg,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (state.activeSurah == null && !isFullscreenMushaf) {
                 NavigationBar(containerColor = pal.card, tonalElevation = 2.dp) {
@@ -824,7 +842,7 @@ private fun QuranProReaderView(
         // Top Bar (yatay Mushaf modunda gizli; dokununca/kaydırınca açılır)
         if (!isMushafLandscape) {
         Row(
-            modifier = Modifier.fillMaxWidth().background(pal.card).padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().background(pal.card).padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri", tint = pal.accent) }
@@ -856,8 +874,8 @@ private fun QuranProReaderView(
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { if (isMushafLandscape) showLandscapeControls = !showLandscapeControls }.padding(horizontal = if (isLandscapeReader) 12.dp else 16.dp),
-                    contentPadding = PaddingValues(top = if (isLandscapeReader) 16.dp else 12.dp, bottom = if (isLandscapeReader) 16.dp else 12.dp)
+                    modifier = Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { if (isMushafLandscape) showLandscapeControls = !showLandscapeControls }.padding(horizontal = if (isLandscapeReader) 0.dp else 12.dp),
+                    contentPadding = PaddingValues(top = if (isLandscapeReader) 0.dp else 8.dp, bottom = if (isLandscapeReader) 0.dp else 8.dp)
                 ) {
                     val pages = bundle.ayahs.groupBy { it.page }
                     pages.forEach { (pageNo, pageAyahs) ->
@@ -865,10 +883,10 @@ private fun QuranProReaderView(
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = pal.card),
                                 border = BorderStroke(1.dp, pal.border),
-                                shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                                shape = RoundedCornerShape(if (isLandscapeReader) 0.dp else 16.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = if (isLandscapeReader) 0.dp else 6.dp)
                             ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
+                                Column(modifier = Modifier.padding(horizontal = if (isLandscapeReader) 8.dp else 14.dp, vertical = if (isLandscapeReader) 6.dp else 14.dp)) {
                                     Text("Sayfa $pageNo", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(8.dp))
                                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -981,7 +999,7 @@ private fun QuranProReaderView(
         if (!isMushafLandscape) {
         Surface(color = pal.card, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = { vm.playPrevAyah() }) {

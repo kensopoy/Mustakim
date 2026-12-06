@@ -274,47 +274,59 @@ fun FullscreenZikirmatikOverlay(
                     contentAlignment = Alignment.Center
                 ) {
                     when (prefs.zikirmatikStyle) {
-                        ZikirmatikStyle.NUR_SUTUNU -> {
-                            // 1. Nûr Sütunu: Dikey kapsül içinde aşağıdan yukarıya dolan ince sütun
+                        ZikirmatikStyle.TESBIH_KEBIR -> {
+                            // 1. Tesbîh-i Kebîr: Tam ekran geniş tesbih taneli dokunma alanı
                             Box(
                                 modifier = Modifier
-                                    .fillMaxHeight(0.92f)
-                                    .widthIn(min = 210.dp, max = 260.dp)
-                                    .clip(RoundedCornerShape(130.dp))
-                                    .background(Brush.verticalGradient(listOf(activeAccentLight.copy(alpha = 0.90f), activeAccent, activeAccent.copy(alpha = 0.78f))))
-                                    .border(2.5.dp, activeAccentLight, RoundedCornerShape(130.dp)),
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(32.dp))
+                                    .background(Brush.radialGradient(listOf(activeAccent.copy(alpha = 0.28f), Color(0xFF0A1429))))
+                                    .border(2.dp, activeAccent.copy(alpha = 0.75f), RoundedCornerShape(32.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
+                                Canvas(modifier = Modifier.fillMaxSize().padding(18.dp)) {
+                                    val beadCount = activeTarget.coerceIn(12, 33)
+                                    val litBeads = (animProgress * beadCount).toInt()
+                                    val cx = size.width / 2f
+                                    val cy = size.height / 2f
+                                    val rx = size.width * 0.44f
+                                    val ry = size.height * 0.43f
+                                    for (i in 0 until beadCount) {
+                                        val angle = Math.toRadians(-90.0 + (360.0 * i / beadCount))
+                                        val bx = cx + (rx * cos(angle)).toFloat()
+                                        val by = cy + (ry * sin(angle)).toFloat()
+                                        val isLit = i < litBeads
+                                        drawCircle(
+                                            color = if (isLit) activeAccentLight else activeAccent.copy(alpha = 0.18f),
+                                            radius = if (isLit) 7.5.dp.toPx() else 4.5.dp.toPx(),
+                                            center = Offset(bx, by)
+                                        )
+                                    }
+                                }
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxHeight(0.68f)
-                                        .width(16.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF0A1429).copy(alpha = 0.25f)),
-                                    contentAlignment = Alignment.BottomCenter
+                                        .fillMaxWidth(0.76f)
+                                        .aspectRatio(1f)
+                                        .clip(CircleShape)
+                                        .background(Brush.radialGradient(listOf(activeAccentLight, activeAccent, activeAccent.copy(alpha = 0.85f))))
+                                        .border(3.dp, activeAccentLight, CircleShape),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .fillMaxHeight(animProgress)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(Color.White.copy(alpha = 0.92f))
-                                    )
-                                }
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = displayCount.toString(),
-                                        color = Color(0xFF0A1429),
-                                        fontSize = numFontSize,
-                                        fontWeight = FontWeight.ExtraBold
-                                    )
-                                    Text(
-                                        text = if (isCycleDone) "TAMAMLANDI ✓" else "DOKUN",
-                                        color = Color(0xFF0A1429).copy(alpha = 0.80f),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        letterSpacing = 1.5.sp
-                                    )
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = displayCount.toString(),
+                                            color = Color(0xFF0A1429),
+                                            fontSize = numFontSize,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Text(
+                                            text = if (isCycleDone) "TAMAMLANDI ✓" else "DOKUN",
+                                            color = Color(0xFF0A1429).copy(alpha = 0.80f),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            letterSpacing = 1.8.sp
+                                        )
+                                    }
                                 }
                             }
                         }

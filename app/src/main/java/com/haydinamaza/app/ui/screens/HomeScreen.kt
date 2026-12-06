@@ -246,19 +246,19 @@ fun HomeScreen(
             }
 
             if (hasAvailableUpdate) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(Color(0xFF2B1215))
-                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                        .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.70f), RoundedCornerShape(10.dp))
                         .clickable(onClick = onClickUpdateIcon)
                         .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.SystemUpdate, contentDescription = "Güncelle", tint = Color(0xFFF87171), modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.ErrorOutline, contentDescription = "Güncelle", tint = Color(0xFFF87171), modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
                         text = "Güncelleme Geldi! | Hayırlı Olsun!",
@@ -275,6 +275,47 @@ fun HomeScreen(
                         modifier = Modifier.size(28.dp)
                     ) {
                         Icon(Icons.Filled.Close, contentDescription = "Kapat", tint = Color(0xFFF87171), modifier = Modifier.size(18.dp))
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+
+            val upcomingRelToast = remember(state.hijriDate) { com.haydinamaza.app.domain.DateUtils.getUpcomingReligiousToast() }
+            var dismissedRelToast by remember(upcomingRelToast?.day?.title) { mutableStateOf(false) }
+            if (upcomingRelToast != null && !dismissedRelToast) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF0E261B))
+                        .border(1.dp, c.gold.copy(alpha = 0.75f), RoundedCornerShape(10.dp))
+                        .clickable { onOpenCalendar() }
+                        .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = c.gold, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Yaklaşan Dini Gün: ${upcomingRelToast.day.title} (${upcomingRelToast.daysLeft} Gün Kaldı)",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.5.sp
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "${upcomingRelToast.day.hijriDate} • ${upcomingRelToast.day.gregorianDate}",
+                            color = c.goldLight,
+                            fontSize = 11.5.sp
+                        )
+                    }
+                    IconButton(
+                        onClick = { dismissedRelToast = true },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Kapat", tint = c.gold, modifier = Modifier.size(18.dp))
                     }
                 }
                 Spacer(Modifier.height(10.dp))

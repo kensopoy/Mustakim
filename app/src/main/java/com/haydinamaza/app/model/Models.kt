@@ -206,7 +206,7 @@ data class ZikirItem(
 
 
 enum class ZikirmatikStyle(val displayName: String, val subtitle: String) {
-    NUR_SUTUNU("Nûr Sütunu", "Dikey kapsül içinde nurlu ilerleme sütunu"),
+    TESBIH_KEBIR("Tesbîh-i Kebîr", "Geniş tesbih taneleriyle çevrili büyük dokunma alanı"),
     ALTIN_KANDIL("Altın Kandil", "Tam ekran aşağıdan yukarıya sıvı altın dolgu"),
     SIDRE_HALKASI("Sidre Çerçevesi", "Koyu cam yüzey ve kenar boyunca akan ışık"),
     MIHRAB_INCI("Mihrâb-ı Tesbîh", "Mihrap kemerinde parlayan tesbih taneleri"),

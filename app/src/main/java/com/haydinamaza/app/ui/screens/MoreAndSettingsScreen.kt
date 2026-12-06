@@ -986,7 +986,6 @@ fun SettingsScreen(
             Text(s.secLanguageApp, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
             TwoColumnIconGrid(
                 items = listOf(
-                    GridTileItem("Nasıl Kullanılır?", icon = Icons.Filled.Lightbulb) { onShowTips() },
                     GridTileItem("Kurulum Sihirbazı", icon = Icons.Filled.Tune) { onRestartOnboarding() },
                     GridTileItem("Güncelleme Kontrol", icon = Icons.Filled.SystemUpdate) { onCheckUpdate() },
                     GridTileItem("Yardım & Görüş", icon = Icons.Filled.HelpOutline) { onOpenHelp() },

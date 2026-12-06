@@ -481,16 +481,7 @@ fun OnboardingScreen(
                                     ) { Text("${min}dk", color = if (sel) c.gold else c.textPrimary, fontSize = 11.sp) }
                                 }
                             }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Hesaplama Yöntemi", color = c.textSecondary, fontSize = 12.sp)
-                            Spacer(Modifier.height(4.dp))
-                            CalculationMethod.entries.filter { it != CalculationMethod.AZERBAIJAN_QMI }.forEach { method ->
-                                OnboardingRadioRow(
-                                    label = method.displayName,
-                                    selected = prefs.calculationMethod == method,
-                                    onClick = { onSetCalculationMethod(method) }
-                                )
-                            }
+
                         }
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -525,7 +516,7 @@ fun OnboardingScreen(
                             HorizontalDivider(color = c.divider, modifier = Modifier.padding(vertical = 8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Cuma vaktinde Cuma namazı sünnetleri ile ilgili bilgi görmek ister misiniz?", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                    Text("Mübarek Cuma'nın bereketini sünnetlerle yaşayın: Cuma vaktinde Peygamber Efendimizin (ﷺ) sünnetlerini hatırlamamı ister misiniz?", color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                     Text("Perşembe akşamından Cuma akşamına kadar ana sayfada göster ve hatırlat", color = c.textSecondary, fontSize = 11.5.sp)
                                 }
                                 Spacer(Modifier.width(8.dp))
