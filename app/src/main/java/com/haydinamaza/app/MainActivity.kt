@@ -233,6 +233,7 @@ class MainActivity : ComponentActivity() {
                                 onSetWidgetOpacity = { scope.launch { vm.prefsRepo.setWidgetOpacity(it) } },
                                 onSetAccentColor = { scope.launch { vm.prefsRepo.setAccentColorHex(it) } },
                                 onSetWidgetNotifStyle = { scope.launch { vm.prefsRepo.setWidgetNotificationStyle(it) } },
+                                onToggleOngoingPrayerNotif = { scope.launch { vm.prefsRepo.setOngoingPrayerNotification(it) } },
                                 onToggleSection = { k, en -> scope.launch { vm.prefsRepo.setSectionEnabled(k, en) } },
                                 onSetEnabledSections = { keys -> scope.launch { vm.prefsRepo.setEnabledSections(keys) } },
                                 onOpenWidgetsAfterFinish = { openWidgetsAfterOnboarding = true },
@@ -716,6 +717,26 @@ private fun HaydiNamazaRoot(
                     launchSingleTop = true
                 }
             }
+            "pin_widget_vertical" -> {
+                onConsumedTabNav()
+                val pinned = com.haydinamaza.app.widget.WidgetUpdater.requestPinWidget(context, com.haydinamaza.app.widget.WidgetType.VERTICAL)
+                if (!pinned) {
+                    navController.navigate(Routes.WIDGETS) {
+                        popUpTo(Routes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            }
+            "pin_widget_wide" -> {
+                onConsumedTabNav()
+                val pinned = com.haydinamaza.app.widget.WidgetUpdater.requestPinWidget(context, com.haydinamaza.app.widget.WidgetType.WIDE)
+                if (!pinned) {
+                    navController.navigate(Routes.WIDGETS) {
+                        popUpTo(Routes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            }
             "quran" -> {
                 onConsumedTabNav()
                 navController.navigate(Routes.QURAN) {
@@ -822,8 +843,13 @@ private fun HaydiNamazaRoot(
 
     val isAlertPlaying by AlertSilenceManager.isPlayingFlow.collectAsState()
 
+    var zikirShowNavLabels by remember { mutableStateOf(false) }
     val isLandscapeNow = androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val isCompactNavRoute = currentRoute in setOf(Routes.QURAN, Routes.QURAN_PRO, Routes.ZIKIR, Routes.ZIKIRMATIK)
+    val isCompactNavRoute = when (currentRoute) {
+        Routes.ZIKIR -> !zikirShowNavLabels
+        Routes.ZIKIRMATIK -> true
+        else -> false
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = LocalHaydiColors.current.bgTop,
@@ -911,7 +937,8 @@ private fun HaydiNamazaRoot(
                     onToggleSelectedCategory = { ids, sel -> scope.launch { vm.prefsRepo.toggleSelectedCategoryIds(ids, sel) } },
                     onPlayVirtueAudio = { idx -> vm.voiceAnnouncer.playRawByName("v_rem_$idx", prefs.appAudioVolume) },
                     onStopVirtueAudio = { vm.voiceAnnouncer.stop() },
-                    onSelectZikirmatikStyle = { st -> scope.launch { vm.prefsRepo.setZikirmatikStyle(st) } }
+                    onSelectZikirmatikStyle = { st -> scope.launch { vm.prefsRepo.setZikirmatikStyle(st) } },
+                    onShowBottomNavLabels = { show -> zikirShowNavLabels = show }
                 )
             }
 

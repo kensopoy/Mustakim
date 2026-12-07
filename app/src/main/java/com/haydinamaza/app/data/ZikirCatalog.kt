@@ -443,20 +443,18 @@ object ZikirCatalog {
 
     fun advanceVirtueCycleDay(context: android.content.Context): ZikirVirtueReminder {
         val sp = context.getSharedPreferences("mustakim_virtue_cycle", android.content.Context.MODE_PRIVATE)
-        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-        val savedDate = sp.getString("order_date", "")
-        var orderStr = sp.getString("order_list", null)
-        var pos = sp.getInt("order_pos", 0)
-        if (savedDate != today || orderStr.isNullOrBlank()) {
-            val shuffled = (dailyZikirVirtues30.indices).shuffled(java.util.Random(System.currentTimeMillis()))
-            orderStr = shuffled.joinToString(",")
-            pos = 0
-            sp.edit().putString("order_date", today).putString("order_list", orderStr).putInt("order_pos", 0).apply()
+        val now = System.currentTimeMillis()
+        val threeDaysMs = 3L * 24L * 60L * 60L * 1000L
+        val eligible = dailyZikirVirtues30.indices.filter { idx ->
+            val lastShown = sp.getLong("shown_ts_$idx", 0L)
+            now - lastShown >= threeDaysMs
         }
-        val indices = orderStr.split(",").mapNotNull { it.toIntOrNull() }.ifEmpty { dailyZikirVirtues30.indices.toList() }
-        val chosenIdx = indices[pos % indices.size]
-        val nextPos = (pos + 1) % indices.size
-        sp.edit().putInt("order_pos", nextPos).putInt("idx", chosenIdx).apply()
+        val chosenIdx = if (eligible.isNotEmpty()) {
+            eligible.random(kotlin.random.Random(now))
+        } else {
+            dailyZikirVirtues30.indices.minByOrNull { sp.getLong("shown_ts_$it", 0L) } ?: 0
+        }
+        sp.edit().putLong("shown_ts_$chosenIdx", now).putInt("idx", chosenIdx).apply()
         return dailyZikirVirtues30[chosenIdx]
     }
 
@@ -477,6 +475,33 @@ object ZikirCatalog {
         ZikirVirtueReminder("En Hayırlı ve Temiz Amel", "Size amellerinizin en hayırlısını ve Rabbiniz katında en temiz olanını haber vereyim mi? O, Allah Teâlâ'yı çokça zikretmektir.", "Sünen-i Tirmizî, 3377"),
         ZikirVirtueReminder("Kulum Beni Andıkça Onunlayım", "Allah Teâlâ buyurur: 'Ben kulumun beni zannettiği gibiyim; beni andığı zaman onunla beraberim.'", "Sahîh-i Buhârî, 7405; Müslim, 2675"),
         ZikirVirtueReminder("En Faziletli Zikir ve Dua", "Zikrin en faziletlisi 'La ilahe illallah', duanın en faziletlisi ise 'Elhamdulillah'tır.", "Sünen-i Tirmizî, 3383; İbn Mâce, 3800"),
+        ZikirVirtueReminder("Meş'ar-i Harâm'da Zikir", "Arafat'tan indiğiniz zaman Meş'ar-i Harâm'da Allah'ı zikredin; sizi doğru yola ilettiği gibi siz de O'nu anın.", "Bakara Sûresi, 2:198"),
+        ZikirVirtueReminder("Hac Menâsikinden Sonra Zikir", "Hac ibadetlerinizi bitirdiğinizde, atalarınızı andığınız gibi, hatta ondan daha kuvvetli bir şekilde Allah'ı anın.", "Bakara Sûresi, 2:200"),
+        ZikirVirtueReminder("Sayılı Günlerde Zikir", "Sayılı günlerde Allah'ı zikredin.", "Bakara Sûresi, 2:203"),
+        ZikirVirtueReminder("Akşam Sabah Tesbih", "Rabbini çokça an; akşam ve sabah O'nu tesbih et.", "Âl-i İmrân Sûresi, 3:41"),
+        ZikirVirtueReminder("Ayakta, Otururken ve Yan Yatarken Zikir", "Onlar ayakta dururken, otururken ve yanları üzerine yatarken Allah'ı anarlar; göklerin ve yerin yaratılışı üzerinde tefekkür ederler.", "Âl-i İmrân Sûresi, 3:191"),
+        ZikirVirtueReminder("Namazdan Sonra Her Hâlde Zikir", "Namazı kıldığınızda gerek ayakta, gerek otururken ve gerek yan yatarken Allah'ı zikredin.", "Nisâ Sûresi, 4:103"),
+        ZikirVirtueReminder("Mü'minlerin Kalbinin Ürpermesi", "Mü'minler ancak o kimselerdir ki, Allah anıldığı zaman kalpleri ürperir, O'nun ayetleri kendilerine okunduğunda imanları artar.", "Enfâl Sûresi, 8:2"),
+        ZikirVirtueReminder("Sebat ve Çokça Zikir", "Ey iman edenler! Bir toplulukla karşılaştığınızda sebat edin ve Allah'ı çokça anın ki kurtuluşa eresiniz.", "Enfâl Sûresi, 8:45"),
+        ZikirVirtueReminder("En Güzel İsimlerle Zikir ve Dua", "En güzel isimler Allah'ındır. O hâlde O'na o güzel isimlerle dua edin.", "A'râf Sûresi, 7:180"),
+        ZikirVirtueReminder("Unuttuğunda Rabbini An", "Unuttuğun zaman Rabbini an ve 'Umarım Rabbim beni bundan daha doğru bir yola iletir' de.", "Kehf Sûresi, 18:24"),
+        ZikirVirtueReminder("Zikir İçin Namaz Kılmak", "Şüphesiz ben Allah'ım; benden başka ilah yoktur. Bana kulluk et ve beni anmak için namaz kıl.", "Tâhâ Sûresi, 20:14"),
+        ZikirVirtueReminder("Çokça Tesbih ve Zikir", "Seni çokça tesbih edelim ve Seni çokça analım diye...", "Tâhâ Sûresi, 20:33-34"),
+        ZikirVirtueReminder("Zikirden Yüz Çevirmenin Sonucu", "Kim benim zikrimden yüz çevirirse, şüphesiz onun için dar bir geçim vardır ve kıyamet günü onu kör olarak haşrederiz.", "Tâhâ Sûresi, 20:124"),
+        ZikirVirtueReminder("Güneş Doğmadan ve Batmadan Tesbih", "Güneşin doğmasından ve batmasından önce Rabbini hamd ile tesbih et; gecenin bir kısmında ve gündüzün etrafında da tesbih et ki hoşnut olasın.", "Tâhâ Sûresi, 20:130"),
+        ZikirVirtueReminder("Mescitlerde Allah'ın Adının Anılması", "Allah'ın yüceltilmesine ve içlerinde adının anılmasına izin verdiği evlerde, sabah akşam O'nu tesbih eden öyle kimseler vardır ki ticaret ve alışveriş onları Allah'ı anmaktan alıkoymaz.", "Nûr Sûresi, 24:36-37"),
+        ZikirVirtueReminder("Allah'ı Çokça Ananlar İçin Güzel Örnek", "Andolsun, Allah'ın Resûlünde sizin için; Allah'a ve ahiret gününe kavuşmayı umanlar ve Allah'ı çokça ananlar için güzel bir örnek vardır.", "Ahzâb Sûresi, 33:21"),
+        ZikirVirtueReminder("Kur'an ve Zikirle Kalplerin Yumuşaması", "Sonra onların derileri ve kalpleri Allah'ın zikrine karşı yumuşar.", "Zümer Sûresi, 39:23"),
+        ZikirVirtueReminder("Akşam ve Sabah Hamd ile Tesbih", "Sen sabret! Allah'ın vaadi gerçektir. Günahın için bağışlanma dile; akşam ve sabah Rabbini hamd ile tesbih et.", "Mü'min Sûresi, 40:55"),
+        ZikirVirtueReminder("Gündüz ve Gece Tesbih", "Güneşin doğuşundan önce de batışından önce de Rabbini hamd ile tesbih et. Gecenin bir bölümünde ve secdelerin ardından da O'nu tesbih et.", "Kâf Sûresi, 50:39-40"),
+        ZikirVirtueReminder("Kalkarken ve Gece Tesbih", "Rabbinin hükmüne sabret; çünkü sen bizim gözlerimizin önündesin. Kalktığın zaman Rabbini hamd ile tesbih et; gecenin bir kısmında ve yıldızların batışından sonra da O'nu tesbih et.", "Tûr Sûresi, 52:48-49"),
+        ZikirVirtueReminder("Kalplerin Allah'ın Zikriyle Huşu Duyması", "İman edenlerin Allah'ı anma ve O'ndan inen hakikat karşısında kalplerinin ürpermesi zamanı gelmedi mi?", "Hadîd Sûresi, 57:16"),
+        ZikirVirtueReminder("Zikri Unutmanın Tehlikesi", "Şeytan onları hâkimiyeti altına almış, kendilerine Allah'ı anmayı unutturmuştur.", "Mücâdele Sûresi, 58:19"),
+        ZikirVirtueReminder("Cuma Namazı ve Allah'ın Zikri", "Ey iman edenler! Cuma günü namaz için çağrı yapıldığında Allah'ı anmaya koşun... Namaz kılınınca yeryüzüne dağılın, Allah'ın lütfundan arayın ve Allah'ı çokça anın ki kurtuluşa eresiniz.", "Cum'a Sûresi, 62:9-10"),
+        ZikirVirtueReminder("Malların ve Evlatların Zikre Engel Olmaması", "Ey iman edenler! Mallarınız ve çocuklarınız sizi Allah'ı anmaktan alıkoymasın. Kim bunu yaparsa işte onlar ziyana uğrayanlardır.", "Münâfikûn Sûresi, 63:9"),
+        ZikirVirtueReminder("Rabbinin Adını Anıp O'na Yönelmek", "Rabbinin adını an ve bütün gönlünle O'na yönel.", "Müzzemmil Sûresi, 73:8"),
+        ZikirVirtueReminder("Sabah Akşam İsimle Zikir", "Sabah akşam Rabbinin adını an. Gecenin bir kısmında O'na secde et ve gece boyunca O'nu tesbih et.", "İnsân Sûresi, 76:25-26"),
+        ZikirVirtueReminder("Arınıp Rabbinin Adını Anan Kurtulur", "Arınan ve Rabbinin adını anıp namaz kılan kimse mutlaka kurtuluşa ermiştir.", "A'lâ Sûresi, 87:14-15"),
         ZikirVirtueReminder("On Köle Azat Etme Sevabı", "Kim günde yüz defa 'La ilahe illallahu vahdehu la şerike leh...' derse, ona on köle azat etmiş gibi sevap verilir ve yüz iyilik yazılır.", "Sahîh-i Buhârî, 3293; Müslim, 2691"),
         ZikirVirtueReminder("Zikir Meclislerine Rahmet", "Bir topluluk Allah'ı zikretmek üzere oturursa, melekler onları kuşatır, rahmet onları kaplar ve üzerlerine sekînet iner.", "Sahîh-i Müslim, 2700"),
         ZikirVirtueReminder("Dünyadan Daha Hayırlı Söz", "Subhanallah, Elhamdulillah, La ilahe illallah ve Allahu Ekber demem, üzerine güneşin doğduğu her şeyden benim için daha sevimlidir.", "Sahîh-i Müslim, 2695"),

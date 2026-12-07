@@ -79,6 +79,7 @@ fun OnboardingScreen(
     onSetWidgetOpacity: (Float) -> Unit = {},
     onSetAccentColor: (Long) -> Unit = {},
     onSetWidgetNotifStyle: (WidgetNotificationStyle) -> Unit = {},
+    onToggleOngoingPrayerNotif: (Boolean) -> Unit = {},
     onOpenWidgetsAfterFinish: () -> Unit = {},
     onToggleSection: (String, Boolean) -> Unit = { _, _ -> },
     onSetEnabledSections: (Set<String>) -> Unit = {},
@@ -598,69 +599,119 @@ fun OnboardingScreen(
                     }
 
                     3 -> {
+                        // Kategori 1: Kilit Ekranı & Sürekli Vakit Bildirimi + Alt Alta 2 Küçük Önizleme
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Filled.Palette, contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
-                            Spacer(Modifier.height(6.dp))
-                            Text(s.obStep4Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Text("Tema", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            ThemeMode.entries.forEach { mode ->
-                                OnboardingRadioRow(
-                                    label = mode.displayName,
-                                    selected = prefs.themeMode == mode,
-                                    onClick = { onSelectTheme(mode) }
-                                )
-                            }
-                            Spacer(Modifier.height(6.dp))
-                            Text("Yazı Ölçeği: ${(prefs.uiFontScale * 100).roundToInt()}%", color = c.textPrimary, fontSize = 13.sp)
-                            Slider(
-                                value = prefs.uiFontScale,
-                                onValueChange = { onSetAppearance(it, prefs.highContrastEnabled) },
-                                valueRange = 0.85f..1.25f,
-                                colors = SliderDefaults.colors(thumbColor = c.gold, activeTrackColor = c.gold)
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Yüksek Kontrast", color = c.textPrimary, modifier = Modifier.weight(1f), fontSize = 13.5.sp)
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = c.gold, modifier = Modifier.size(26.dp))
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Kilit Ekranı & Sürekli Vakit Bildirimi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = "Widget'lar kilit ekranı uyumludur (destekleyen cihazlarda kilit ekranına da eklenebilir) ve arka planda dakika dakika güncellenir. Ayrıca aşağıdaki seçenekle kilit ekranı bildiriminde 6 vakti sürekli gösterebilirsiniz.",
+                                        color = c.textSecondary,
+                                        fontSize = 11.5.sp
+                                    )
+                                }
+                                Spacer(Modifier.width(8.dp))
                                 Switch(
-                                    checked = prefs.highContrastEnabled,
-                                    onCheckedChange = { onSetAppearance(prefs.uiFontScale, it) },
+                                    checked = prefs.ongoingPrayerNotificationEnabled,
+                                    onCheckedChange = onToggleOngoingPrayerNotif,
                                     colors = SwitchDefaults.colors(checkedThumbColor = c.onGold, checkedTrackColor = c.gold)
                                 )
                             }
-                        }
 
+                            Spacer(Modifier.height(10.dp))
 
-                        GoldCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Ana Tema Rengi", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                ThemeAccentPalette.swatches.chunked(4).forEach { rowSwatches ->
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        rowSwatches.forEach { (name, argb) ->
-                                            val sel = prefs.accentColorHex == argb
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .aspectRatio(1f)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(Color(argb))
-                                                    .border(if (sel) 2.5.dp else 1.dp, if (sel) Color.White else Color.White.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-                                                    .clickable { onSetAccentColor(argb) },
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                if (sel) Icon(Icons.Filled.Check, contentDescription = name, tint = Color.White, modifier = Modifier.size(18.dp))
-                                            }
+                            // Önizleme 1 (Üst): Kilit Ekranı Görünümü
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0A1429), Color(0xFF132442))))
+                                    .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Kilit Ekranı Önizlemesi", color = c.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("09:41", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(c.cardElevated.copy(alpha = 0.9f))
+                                        .border(1.dp, c.gold.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+                                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(Icons.Filled.Mosque, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("Öğle Vaktine 1 sa 12 dk", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
+                                        Text("İmsak 05:42 • Güneş 07:10 • Öğle 12:51", color = c.textSecondary, fontSize = 10.sp)
+                                    }
+                                }
+                            }
+
+                            Spacer(Modifier.height(6.dp))
+
+                            // Önizleme 2 (Alt): Bildirim Paneli Aşağı Kaydırıldığında Açılan Görünüm
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(Color(0xFF0D1B33))
+                                    .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            ) {
+                                Text("Bildirim Paneli Aşağı Kaydırılınca (6 Vakit)", color = c.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(c.cardElevated)
+                                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    listOf("İmsak
+05:42", "Güneş
+07:10", "Öğle
+12:51", "İkindi
+15:24", "Akşam
+17:48", "Yatsı
+19:12").forEachIndexed { idx, txt ->
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(if (idx == 2) c.gold.copy(alpha = 0.22f) else Color.Transparent)
+                                                .padding(vertical = 3.dp)
+                                        ) {
+                                            val parts = txt.split("
+")
+                                            Text(parts[0], color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                            Text(parts[1], color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
                                         }
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Seçilen Tema Rengi — Bu renk uygulamanın ana temasında kullanılacak.", color = c.textSecondary, fontSize = 11.5.sp)
                         }
 
+                        // Kategori 2: Widget Araçları, Stili ve Opaklık (Birbirine Yakın Widget Ayarları)
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Widget & Kilit Ekranı Bildirim Stili", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
-                            Spacer(Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.Widgets, contentDescription = null, tint = c.gold)
+                                Spacer(Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Widget Araçları & Bildirim Stili", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                                    Text("İkon Süre, Geniş Yatay ve Elastik Dikey Vakit Listesi widget'ları ve ortak tasarım stili.", color = c.textSecondary, fontSize = 11.5.sp)
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
                             WidgetNotificationStyle.entries.forEach { st ->
                                 OnboardingRadioRow(
                                     label = st.label,
@@ -668,36 +719,24 @@ fun OnboardingScreen(
                                     onClick = { onSetWidgetNotifStyle(st) }
                                 )
                             }
-                        }
-
-                        GoldCard(modifier = Modifier.fillMaxWidth()) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.Widgets, contentDescription = null, tint = c.gold)
-                                Spacer(Modifier.width(10.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Widget Araçları (3 Farklı Boyut)", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text("İkon Süre, Geniş Yatay ve 4x6/4x7/5x9 Elastik Dikey Vakit Listesi widget'larını ekleyebilirsiniz.", color = c.textSecondary, fontSize = 12.sp)
-                                }
-                            }
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(8.dp))
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF1E3A5F), Color(0xFF2D1B4E), Color(0xFF0F292E))))
-                                    .padding(12.dp),
+                                    .padding(10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(8.dp))
                                         .background(c.cardElevated.copy(alpha = prefs.widgetOpacity))
-                                        .border(1.2.dp, c.gold, RoundedCornerShape(14.dp))
+                                        .border(1.2.dp, c.gold, RoundedCornerShape(8.dp))
                                         .padding(10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text("Örnek Widget Önizleme", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
                                         Text("Öğle namazına 1 saat 12 dk kaldı", color = c.goldLight, fontSize = 11.5.sp)
@@ -729,6 +768,67 @@ fun OnboardingScreen(
                             ) {
                                 Text("Kurulumu Bitir ve Widget Ekleme Ekranını Aç", color = c.gold, fontSize = 12.sp)
                             }
+                        }
+
+                        // Kategori 3: Görünüm & Yazı Ölçeği
+                        GoldCard(modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Filled.Palette, contentDescription = null, tint = c.gold, modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.height(6.dp))
+                            Text(s.obStep4Title, color = c.gold, fontWeight = FontWeight.Bold, fontSize = 16.5.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Text("Tema", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            ThemeMode.entries.forEach { mode ->
+                                OnboardingRadioRow(
+                                    label = mode.displayName,
+                                    selected = prefs.themeMode == mode,
+                                    onClick = { onSelectTheme(mode) }
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text("Yazı Ölçeği: ${(prefs.uiFontScale * 100).roundToInt()}%", color = c.textPrimary, fontSize = 13.sp)
+                            Slider(
+                                value = prefs.uiFontScale,
+                                onValueChange = { onSetAppearance(it, prefs.highContrastEnabled) },
+                                valueRange = 0.85f..1.25f,
+                                colors = SliderDefaults.colors(thumbColor = c.gold, activeTrackColor = c.gold)
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Yüksek Kontrast", color = c.textPrimary, modifier = Modifier.weight(1f), fontSize = 13.5.sp)
+                                Switch(
+                                    checked = prefs.highContrastEnabled,
+                                    onCheckedChange = { onSetAppearance(prefs.uiFontScale, it) },
+                                    colors = SwitchDefaults.colors(checkedThumbColor = c.onGold, checkedTrackColor = c.gold)
+                                )
+                            }
+                        }
+
+                        // En Alt: Renk Paleti (Ana Tema Rengi)
+                        GoldCard(modifier = Modifier.fillMaxWidth()) {
+                            Text("Ana Tema Rengi (Renk Paleti)", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ThemeAccentPalette.swatches.chunked(4).forEach { rowSwatches ->
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        rowSwatches.forEach { (name, argb) ->
+                                            val sel = prefs.accentColorHex == argb
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .aspectRatio(1f)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(Color(argb))
+                                                    .border(if (sel) 2.5.dp else 1.dp, if (sel) Color.White else Color.White.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                                                    .clickable { onSetAccentColor(argb) },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (sel) Icon(Icons.Filled.Check, contentDescription = name, tint = Color.White, modifier = Modifier.size(18.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Text("Seçilen Tema Rengi — Bu renk uygulamanın ana temasında kullanılacak.", color = c.textSecondary, fontSize = 11.5.sp)
                         }
                     }
 

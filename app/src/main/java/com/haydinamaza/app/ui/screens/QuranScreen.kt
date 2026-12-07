@@ -468,7 +468,7 @@ fun QuranScreen(
                 // 3. 5 Ana Mushaf & Meal Seçeneği (Pastel Renk Tonlarıyla)
                 item {
                     Text(
-                        text = "Mushaf & Meal Seçenekleri",
+                        text = if (activeMealOnly) "Meal & Tefsîr Seçenekleri" else "Mushaf Seçenekleri",
                         color = c.gold,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
@@ -476,13 +476,18 @@ fun QuranScreen(
                     )
                 }
 
-                val mushafCards = listOf(
-                    Triple(QuranMushafType.MEDINE_MUSHAFI, Color(0xFF2B4C7E), Icons.Filled.MenuBook),
-                    Triple(QuranMushafType.HAFIZ_OSMAN, Color(0xFF34568B), Icons.Filled.HistoryEdu),
-                    Triple(QuranMushafType.TECVIDLI_MEDINE, Color(0xFF23406E), Icons.Filled.Palette),
-                    Triple(QuranMushafType.TURKCE_MUSHAF, Color(0xFF3D5E94), Icons.Filled.AutoStories),
-                    Triple(QuranMushafType.KELIME_MEALI, Color(0xFF1E3A5F), Icons.Filled.Translate)
-                )
+                val mushafCards = if (activeMealOnly) {
+                    listOf(
+                        Triple(QuranMushafType.TURKCE_MUSHAF, Color(0xFF3D5E94), Icons.Filled.AutoStories),
+                        Triple(QuranMushafType.KELIME_MEALI, Color(0xFF1E3A5F), Icons.Filled.Translate)
+                    )
+                } else {
+                    listOf(
+                        Triple(QuranMushafType.MEDINE_MUSHAFI, Color(0xFF2B4C7E), Icons.Filled.MenuBook),
+                        Triple(QuranMushafType.HAFIZ_OSMAN, Color(0xFF34568B), Icons.Filled.HistoryEdu),
+                        Triple(QuranMushafType.TECVIDLI_MEDINE, Color(0xFF23406E), Icons.Filled.Palette)
+                    )
+                }
 
                 items(mushafCards) { (type, pastelAccent, icon) ->
                     val hasAsset = remember(type, refreshTick) { isMushafAvailable(context, type.assetFileName) }

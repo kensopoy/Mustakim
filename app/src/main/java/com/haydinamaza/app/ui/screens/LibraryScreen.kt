@@ -95,8 +95,17 @@ fun LibraryScreen(
                             GoldCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
-                                    selectedBook = book
-                                    currentPageNum = 0
+                                    if (!book.pdfUrl.isNullOrBlank()) {
+                                        runCatching {
+                                            val pdfIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(book.pdfUrl)).apply {
+                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            }
+                                            context.startActivity(pdfIntent)
+                                        }
+                                    } else {
+                                        selectedBook = book
+                                        currentPageNum = 0
+                                    }
                                 }
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {

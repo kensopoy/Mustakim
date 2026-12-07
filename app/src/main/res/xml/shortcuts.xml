@@ -1,6 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
+        android:shortcutId="shortcut_widget_vertical"
+        android:enabled="true"
+        android:icon="@drawable/ic_salah_calendar"
+        android:shortcutShortLabel="@string/shortcut_widget_vertical"
+        android:shortcutLongLabel="@string/shortcut_widget_vertical">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.haydinamaza.app"
+            android:targetClass="com.haydinamaza.app.MainActivity">
+            <extra android:name="extra_open_tab" android:value="pin_widget_vertical" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="shortcut_widget_wide"
+        android:enabled="true"
+        android:icon="@drawable/ic_salah_calendar"
+        android:shortcutShortLabel="@string/shortcut_widget_wide"
+        android:shortcutLongLabel="@string/shortcut_widget_wide">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.haydinamaza.app"
+            android:targetClass="com.haydinamaza.app.MainActivity">
+            <extra android:name="extra_open_tab" android:value="pin_widget_wide" />
+        </intent>
+    </shortcut>
+    <shortcut
         android:shortcutId="shortcut_quran"
         android:enabled="true"
         android:icon="@drawable/ic_salah_tasbih"
@@ -11,32 +37,6 @@
             android:targetPackage="com.haydinamaza.app"
             android:targetClass="com.haydinamaza.app.MainActivity">
             <extra android:name="extra_open_tab" android:value="quran" />
-        </intent>
-    </shortcut>
-    <shortcut
-        android:shortcutId="shortcut_lectures"
-        android:enabled="true"
-        android:icon="@drawable/ic_notification_mosque"
-        android:shortcutShortLabel="@string/shortcut_lectures"
-        android:shortcutLongLabel="@string/shortcut_lectures">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.haydinamaza.app"
-            android:targetClass="com.haydinamaza.app.MainActivity">
-            <extra android:name="extra_open_tab" android:value="lectures" />
-        </intent>
-    </shortcut>
-    <shortcut
-        android:shortcutId="shortcut_qibla"
-        android:enabled="true"
-        android:icon="@drawable/ic_salah_adhan"
-        android:shortcutShortLabel="@string/shortcut_qibla"
-        android:shortcutLongLabel="@string/shortcut_qibla">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.haydinamaza.app"
-            android:targetClass="com.haydinamaza.app.MainActivity">
-            <extra android:name="extra_open_tab" android:value="qibla" />
         </intent>
     </shortcut>
     <shortcut

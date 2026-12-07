@@ -9,6 +9,13 @@ import android.media.AudioAttributes
 import android.media.SoundPool
 import android.view.WindowManager
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
@@ -21,6 +28,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +46,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -67,7 +78,6 @@ import kotlinx.coroutines.delay
 
 private enum class ZikirInnerTab(val label: String) {
     CATEGORIES("Kategoriler"),
-    MANUAL("Dokunarak Zikret"),
     ZIKIR_SETTINGS("Ayarlar")
 }
 
@@ -91,7 +101,8 @@ fun ZikirScreen(
     onToggleSelectedCategory: (List<String>, Boolean) -> Unit = { _, _ -> },
     onPlayVirtueAudio: (Int) -> Unit = {},
     onStopVirtueAudio: () -> Unit = {},
-    onSelectZikirmatikStyle: (ZikirmatikStyle) -> Unit = {}
+    onSelectZikirmatikStyle: (ZikirmatikStyle) -> Unit = {},
+    onShowBottomNavLabels: (Boolean) -> Unit = {}
 ) {
     val c = LocalHaydiColors.current
     val context = LocalContext.current
@@ -112,6 +123,14 @@ fun ZikirScreen(
             showZikirVeDualar = false
             searchQuery = ""
         }
+    }
+
+    LaunchedEffect(showZikirVeDualar, selectedCategory, innerTab) {
+        onShowBottomNavLabels(showZikirVeDualar && selectedCategory == null && innerTab == ZikirInnerTab.CATEGORIES)
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { onShowBottomNavLabels(false) }
     }
 
     DisposableEffect(prefs.zikirKeepScreenOn) {
@@ -281,17 +300,6 @@ fun ZikirScreen(
                                 )
                             }
                         }
-                        ZikirInnerTab.MANUAL -> ManualCounterView(
-                            prefs = prefs,
-                            onIncrement = onIncrementZikirmatik,
-                            onDecrement = onDecrementZikirmatik,
-                            onReset = onResetZikirmatik,
-                            onSelectConfig = onSelectZikirConfig,
-                            onToggleSound = { enabled ->
-                                onUpdateZikirSettings(prefs.zikirShowArabic, prefs.zikirShowTransliteration, prefs.zikirVibrationEnabled, prefs.zikirKeepScreenOn, enabled, prefs.zikirAutoIntervalSec)
-                            },
-                            onSelectStyle = onSelectZikirmatikStyle
-                        )
 
                         ZikirInnerTab.ZIKIR_SETTINGS -> ZikirInternalSettingsView(
                             prefs = prefs,
@@ -500,52 +508,85 @@ private fun CategoryItemsView(
     val visibleItems = items
     val done = items.count { (prefs.zikirCounts[it.id] ?: 0) >= it.targetCount }
     val progress = if (items.isNotEmpty()) done.toFloat() / items.size else 0f
-    var memorizeMode by remember { mutableStateOf(false) }
-    var showFourTesbihatCards by remember(category.id) { mutableStateOf(false) }
+    val isKuranHadis = category.id == "kuran_hadis_dualar"
+    val isSabahOrAksam = category.id == "sabah_json" || category.id == "aksam_json"
+    val isAfterPrayer = category.id == "after_prayer"
+    val isFloatingButtonsSection = isSabahOrAksam || isKuranHadis
+    var memorizeMode by remember(category.id) { mutableStateOf(false) }
+    val scrollSp = remember { context.getSharedPreferences("mustakim_zikir_scroll", Context.MODE_PRIVATE) }
+    val savedIndex = remember(category.id) { scrollSp.getInt("idx_${category.id}", 0) }
+    val savedOffset = remember(category.id) { scrollSp.getInt("off_${category.id}", 0) }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = savedIndex,
+        initialFirstVisibleItemScrollOffset = savedOffset
+    )
+    val listScope = rememberCoroutineScope()
+    LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, category.id) {
+        if (isFloatingButtonsSection) {
+            scrollSp.edit()
+                .putInt("idx_${category.id}", listState.firstVisibleItemIndex)
+                .putInt("off_${category.id}", listState.firstVisibleItemScrollOffset)
+                .apply()
+        }
+    }
+
+    var controlsVisible by remember(category.id) { mutableStateOf(false) }
+    var lastInteractionMs by remember(category.id) { mutableLongStateOf(0L) }
+    var upBtnPressed by remember(category.id) { mutableStateOf(false) }
+    var resetBtnPressed by remember(category.id) { mutableStateOf(false) }
+    LaunchedEffect(controlsVisible, lastInteractionMs) {
+        if (controlsVisible) {
+            delay(500L)
+            controlsVisible = false
+            upBtnPressed = false
+            resetBtnPressed = false
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = if (done == items.size) "Bölüm Tamamlandı ✓" else "İlerleme: $done / ${items.size}",
-                    color = if (done == items.size) Color(0xFF4ADE80) else c.gold,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-                val isKuranHadis = category.id == "kuran_hadis_dualar"
-                if (!isKuranHadis) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (memorizeMode) c.gold else c.cardElevated)
-                        .border(1.dp, c.gold, RoundedCornerShape(14.dp))
-                        .clickable { memorizeMode = !memorizeMode }
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (memorizeMode) Icons.Filled.VisibilityOff else Icons.Filled.Psychology,
-                        contentDescription = null,
-                        tint = if (memorizeMode) c.onGold else c.gold,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
+        if (!isAfterPrayer) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (memorizeMode) "Ezber Modu Açık" else "Ezber Modu",
-                        color = if (memorizeMode) c.onGold else c.gold,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold
+                        text = if (done == items.size) "Bölüm Tamamlandı ✓" else "İlerleme: $done / ${items.size}",
+                        color = if (done == items.size) Color(0xFF4ADE80) else c.gold,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
                     )
+                    if (!isKuranHadis && !isSabahOrAksam) {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (memorizeMode) c.gold else c.cardElevated)
+                                .border(1.dp, c.gold, RoundedCornerShape(14.dp))
+                                .clickable { memorizeMode = !memorizeMode }
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = if (memorizeMode) Icons.Filled.VisibilityOff else Icons.Filled.Psychology,
+                                contentDescription = null,
+                                tint = if (memorizeMode) c.onGold else c.gold,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = if (memorizeMode) "Ezber Modu Açık" else "Ezber Modu",
+                                color = if (memorizeMode) c.onGold else c.gold,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
-                }
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
+                    color = if (done == items.size) Color(0xFF4ADE80) else c.gold,
+                    trackColor = c.cardElevated
+                )
             }
-            Spacer(Modifier.height(6.dp))
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
-                color = if (done == items.size) Color(0xFF4ADE80) else c.gold,
-                trackColor = c.cardElevated
-            )
         }
 
         if (visibleItems.isEmpty() && items.isNotEmpty() && category.id != "after_prayer") {
@@ -595,9 +636,28 @@ private fun CategoryItemsView(
                 }
             }
         } else {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .pointerInput(category.id, isFloatingButtonsSection) {
+                        if (!isFloatingButtonsSection) return@pointerInput
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent(PointerEventPass.Initial)
+                                controlsVisible = true
+                                lastInteractionMs = System.currentTimeMillis()
+                            }
+                        }
+                    }
+            ) {
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(
+                    horizontal = if (isAfterPrayer) 12.dp else 16.dp,
+                    vertical = if (isAfterPrayer) 2.dp else 8.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (category.id == "after_prayer") {
@@ -638,6 +698,73 @@ private fun CategoryItemsView(
                         }
                     )
                 }
+            }
+
+            if (isFloatingButtonsSection) {
+                AnimatedVisibility(
+                    visible = controlsVisible,
+                    enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+                    exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(bottom = 54.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(36.dp)
+                            .height(28.dp)
+                            .alpha(if (resetBtnPressed) 1.0f else 0.40f)
+                            .clip(RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp))
+                            .background(c.cardElevated)
+                            .border(1.dp, c.gold, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp))
+                            .clickable {
+                                resetBtnPressed = true
+                                lastInteractionMs = System.currentTimeMillis()
+                                items.forEach { onUpdateCount(it.id, 0) }
+                                restoreAllHidden()
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Refresh,
+                            contentDescription = "Yeşilleri Sarıya Çevir",
+                            tint = c.gold,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = controlsVisible,
+                    enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                    exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 12.dp, bottom = 10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .alpha(if (upBtnPressed) 1.0f else 0.40f)
+                            .clip(CircleShape)
+                            .background(c.cardElevated)
+                            .border(1.dp, c.gold, CircleShape)
+                            .clickable {
+                                upBtnPressed = true
+                                lastInteractionMs = System.currentTimeMillis()
+                                listScope.launch { listState.animateScrollToItem(0) }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.ArrowUpward,
+                            contentDescription = "Yukarı Çık",
+                            tint = c.gold,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
             }
         }
     }
@@ -1275,7 +1402,7 @@ private val afterPrayerModes = listOf(
     TesbihatMode(
         id = "m1",
         title = "33-33-33 + Tehlil",
-        source = "Kaynak: Sahih Buhârî, Sahih Müslim",
+        source = "",
         steps = listOf(
             TesbihatStep("Subhanallah", 33),
             TesbihatStep("Elhamdulillah", 33),
@@ -1290,7 +1417,7 @@ private val afterPrayerModes = listOf(
     TesbihatMode(
         id = "m2",
         title = "33-33-34",
-        source = "Kaynak: Sahih Müslim",
+        source = "",
         steps = listOf(
             TesbihatStep("Subhanallah", 33),
             TesbihatStep("Elhamdulillah", 33),
@@ -1300,7 +1427,7 @@ private val afterPrayerModes = listOf(
     TesbihatMode(
         id = "m3",
         title = "10-10-10",
-        source = "Kaynak: Sünen Ebû Dâvûd, Sünen Tirmizî, Sünen Nesâî",
+        source = "",
         steps = listOf(
             TesbihatStep("Subhanallah", 10),
             TesbihatStep("Elhamdulillah", 10),
@@ -1310,7 +1437,7 @@ private val afterPrayerModes = listOf(
     TesbihatMode(
         id = "m4",
         title = "25-25-25-25",
-        source = "Kaynak: Sünen Tirmizî (rivayetin sıhhati hakkında hadis âlimleri arasında farklı değerlendirmeler bulunmaktadır)",
+        source = "",
         steps = listOf(
             TesbihatStep("Subhanallah", 25),
             TesbihatStep("Elhamdulillah", 25),
@@ -1412,107 +1539,108 @@ private fun AfterPrayerTesbihatCard() {
                     Text(s.detail, color = c.goldLight, fontSize = 11.5.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 10.dp, bottom = 4.dp))
                 }
             }
-            Spacer(Modifier.height(4.dp))
-            Text(mode.source, color = c.textSecondary, fontSize = 10.5.sp)
+
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(126.dp)
-                    .clip(CircleShape)
-                    .clickable(enabled = !completed) {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        val nextCount = stepCount + 1
-                        if (nextCount >= currentStep.target) {
-                            if (stepIdx + 1 < mode.steps.size) {
-                                stepIdx++
-                                stepCount = 0
-                            } else {
-                                stepCount = currentStep.target
-                                completed = true
-                            }
-                        } else {
-                            stepCount = nextCount
-                        }
-                    }
-            ) {
-                Canvas(modifier = Modifier.fillMaxSize().padding(4.dp)) {
-                    val strokeW = 7.dp.toPx()
-                    drawArc(
-                        color = if (completed) doneGreen.copy(alpha = 0.25f) else c.goldBorder.copy(alpha = 0.35f),
-                        startAngle = 0f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        style = Stroke(width = strokeW)
-                    )
-                    drawArc(
-                        color = if (completed) doneGreen else c.gold,
-                        startAngle = -90f,
-                        sweepAngle = animProgress * 360f,
-                        useCenter = false,
-                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(104.dp)
-                        .clip(CircleShape)
-                        .background(if (completed) Color(0xFF1F4D3A) else c.gold)
-                        .padding(horizontal = 4.dp, vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    val circleLabel = if (completed) "Tamamlandı ✓" else currentStep.zikir
-                    val circleFontSize = when {
-                        circleLabel.length >= 13 -> 9.5.sp
-                        circleLabel.length >= 11 -> 10.5.sp
-                        else -> 12.sp
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = circleLabel,
-                            color = if (completed) doneGreen else c.onGold,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = circleFontSize,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        if (!completed) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = "$stepCount / ${currentStep.target}",
-                                color = c.onGold,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp
-                            )
-                        }
-                    }
-                }
-            }
-
-            OutlinedButton(
-                onClick = {
+        Spacer(Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0xFF283344))
+                .border(1.dp, Color(0xFF475569), RoundedCornerShape(10.dp))
+                .clickable {
                     stepIdx = 0
                     stepCount = 0
                     completed = false
                 },
-                border = BorderStroke(1.dp, if (completed) doneGreen else c.goldBorder),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.defaultMinSize(minHeight = 44.dp)
-            ) {
-                Text("Sıfırla", color = if (completed) doneGreen else c.gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+            contentAlignment = Alignment.Center
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Refresh, contentDescription = null, tint = Color(0xFFCBD5E1), modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Sıfırla", color = Color(0xFFE2E8F0), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
+
+        Spacer(Modifier.height(8.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(5.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(c.goldBorder.copy(alpha = 0.25f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(animProgress)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(if (completed) doneGreen else c.gold)
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(138.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(
+                    if (completed) Brush.verticalGradient(listOf(Color(0xFF1F4D3A), Color(0xFF143628)))
+                    else Brush.verticalGradient(listOf(c.goldLight, c.gold, c.goldDark))
+                )
+                .border(2.dp, if (completed) doneGreen else c.goldLight, RoundedCornerShape(18.dp))
+                .clickable(enabled = !completed) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    val nextCount = stepCount + 1
+                    if (nextCount >= currentStep.target) {
+                        if (stepIdx + 1 < mode.steps.size) {
+                            stepIdx++
+                            stepCount = 0
+                        } else {
+                            stepCount = currentStep.target
+                            completed = true
+                        }
+                    } else {
+                        stepCount = nextCount
+                    }
+                }
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = if (completed) "Tamamlandı ✓" else currentStep.zikir,
+                    color = if (completed) doneGreen else c.onGold,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp,
+                    textAlign = TextAlign.Center
+                )
+                if (!completed) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "$stepCount / ${currentStep.target}",
+                        color = c.onGold,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 26.sp
+                    )
+                    Text(
+                        text = "DOKUN",
+                        color = c.onGold.copy(alpha = 0.78f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.5.sp
+                    )
+                }
+            }
+        }
+
         if (completed) {
             val ctx = LocalContext.current
-            val virtue = remember(completed) { com.haydinamaza.app.data.ZikirCatalog.virtueForCycleDay(ctx) }
+            val virtue = remember(completed, selectedModeIdx) { com.haydinamaza.app.data.ZikirCatalog.advanceVirtueCycleDay(ctx) }
             val s = com.haydinamaza.app.model.LocalAppStrings.current
             Spacer(Modifier.height(12.dp))
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -1671,15 +1799,6 @@ private fun VirtuesFullPageView(
                     Text(v.source, color = c.textSecondary, fontSize = 12.sp)
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = { onPlayVirtueAudio(idx % ZikirCatalog.virtueReminders.size) },
-                            border = BorderStroke(1.dp, c.goldBorder),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = c.gold, modifier = Modifier.size(15.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Dinle", color = c.gold, fontSize = 11.5.sp)
-                        }
                         OutlinedButton(
                             onClick = {
                                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager

@@ -16,7 +16,8 @@ data class BookItem(
     val author: String,
     val subtitle: String,
     val chapters: List<BookChapter>,
-    val pages: List<BookPage>
+    val pages: List<BookPage>,
+    val pdfUrl: String? = null
 )
 
 data class WomenTopicItem(
@@ -30,6 +31,15 @@ data class WomenTopicItem(
 object BookCatalog {
 
     val books: List<BookItem> = listOf(
+        BookItem(
+            id = "sirk_nedir_musrik_kimdir",
+            title = "Şirk Nedir Müşrik Kimdir?",
+            author = "İman Mescidi",
+            subtitle = "PDF Kitap • Şirk ve Tevhîd Risalesi",
+            chapters = emptyList(),
+            pages = emptyList(),
+            pdfUrl = "http://imanmescidi.com/pdf/sirk_nedir_musrik_kimdir.pdf"
+        ),
         BookItem(
             id = "tevhid_kelimesi",
             title = "Tevhîd Kelimesi: Lâ İlâhe İllallah",

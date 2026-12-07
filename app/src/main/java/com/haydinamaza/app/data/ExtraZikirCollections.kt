@@ -1293,15 +1293,6 @@ object ExtraZikirCollections {
             targetCount = 1
         ),
         ZikirItem(
-            id = "khd_122",
-            title = "Günde Yüz Defa Okunan Tevhid Zikri",
-            arabicText = "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
-            transliteration = "Lâ ilâhe illallâhu vahdehû lâ şerîke leh, lehul mulku ve lehul hamdu ve huve alâ kulli şey'in kadîr.",
-            turkishMeaning = "Allah'tan başka hiçbir ilâh yoktur, sadece O vardır. O tektir ve ortağı yoktur. Mülk O'nundur, hamd de O'na mahsustur. O her şeye kadirdir. (Buhârî, Ezân, 155)",
-            sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.56)",
-            targetCount = 1
-        ),
-        ZikirItem(
             id = "khd_123",
             title = "Büyük ve Küçük Günahların Bağışlanması Duası",
             arabicText = "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ دِقَّهُ وَجِلَّهُ وَأَوَّلَهُ وَآخِرَهُ وَعَلَانِيَتَهُ وَسِرَّهُ",

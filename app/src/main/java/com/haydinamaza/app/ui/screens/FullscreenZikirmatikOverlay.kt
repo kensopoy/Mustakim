@@ -252,6 +252,27 @@ fun FullscreenZikirmatikOverlay(
                             tint = activeAccent
                         )
                     }
+                    Spacer(Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(activeAccent.copy(alpha = 0.16f))
+                            .border(1.2.dp, activeAccent.copy(alpha = 0.85f), CircleShape)
+                            .clickable {
+                                val allStyles = ZikirmatikStyle.entries
+                                val nextIdx = (allStyles.indexOf(prefs.zikirmatikStyle) + 1) % allStyles.size
+                                onSelectStyle(allStyles[nextIdx])
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Palette,
+                            contentDescription = "Stil Değiştir",
+                            tint = activeAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(if (compactScreen) 6.dp else 10.dp))

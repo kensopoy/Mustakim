@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Müstakim</string>
-    <string name="shortcut_quran">Qurani-Kərim</string>
-    <string name="shortcut_lectures">Videolar</string>
-    <string name="shortcut_qibla">Qiblə</string>
-    <string name="shortcut_zikirmatik">Zikrmatik</string>
-</resources>

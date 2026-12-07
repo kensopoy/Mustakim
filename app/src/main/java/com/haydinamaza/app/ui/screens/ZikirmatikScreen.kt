@@ -289,14 +289,13 @@ fun ZikirmatikScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = 24.dp),
+                        .padding(bottom = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     GoldCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -304,61 +303,100 @@ fun ZikirmatikScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Filled.Today, contentDescription = null, tint = c.gold, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.Today, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Bugün Çekilen Toplam Zikir", color = c.textSecondary, fontSize = 13.sp)
+                                Text("Bugün Çekilen Toplam Zikir", color = c.textSecondary, fontSize = 12.5.sp)
                             }
                             Text(
                                 text = prefs.zikirmatikDailyTotal.toString(),
                                 color = c.gold,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 20.sp
+                                fontSize = 18.sp
                             )
                         }
                     }
 
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(4.dp))
 
                     GoldCard(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
+                            .weight(1f)
+                            .padding(horizontal = 12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxSize(),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             val isFreeMode = prefs.zikirmatikTarget <= 0 || prefs.zikirmatikLabel == "Serbest Zikir"
                             if (!isFreeMode) {
-                                Text(prefs.zikirmatikLabel, color = c.goldLight, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text(prefs.zikirmatikLabel, color = c.goldLight, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                 val rem = (prefs.zikirmatikTarget - (prefs.zikirmatikCount % prefs.zikirmatikTarget)).let {
                                     if (prefs.zikirmatikCount > 0 && prefs.zikirmatikCount % prefs.zikirmatikTarget == 0) 0 else it
                                 }
                                 Text(
                                     text = if (rem == 0) "Hedef: ${prefs.zikirmatikTarget} • Tamamlandı ✓" else "Hedef: ${prefs.zikirmatikTarget} • Kalan: $rem",
                                     color = c.textSecondary,
-                                    fontSize = 13.sp
+                                    fontSize = 12.5.sp
                                 )
                             } else {
-                                Text("Serbest Zikret • Sınırsız", color = c.textSecondary, fontSize = 13.sp)
+                                Text("Serbest Zikret • Sınırsız", color = c.textSecondary, fontSize = 12.5.sp)
                             }
 
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(Modifier.height(8.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                OutlinedButton(
+                                    onClick = onResetSession,
+                                    border = BorderStroke(1.dp, c.goldBorder),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Filled.Refresh, contentDescription = null, tint = c.gold, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text("Sıfırla", color = c.textPrimary, fontSize = 11.sp, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = onDecrement,
+                                    border = BorderStroke(1.dp, c.goldBorder),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(Icons.Filled.Remove, contentDescription = "Azalt", tint = c.gold, modifier = Modifier.size(16.dp))
+                                }
+                                OutlinedButton(
+                                    onClick = { showTargetDialog = true },
+                                    border = BorderStroke(1.dp, c.goldBorder),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Filled.Flag, contentDescription = null, tint = c.gold, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text("Hedef", color = c.textPrimary, fontSize = 11.sp, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = { showFullscreen = true },
+                                    border = BorderStroke(1.dp, c.gold),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.weight(1.1f)
+                                ) {
+                                    Icon(Icons.Filled.Fullscreen, contentDescription = "Tam Ekran", tint = c.gold, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text("Tam Ekran", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
+                                }
+                            }
 
                             val interactionSource = remember { MutableInteractionSource() }
                             val isPressed by interactionSource.collectIsPressedAsState()
                             val btnScale by animateFloatAsState(
-                                targetValue = if (isPressed) 0.90f else 1.0f,
+                                targetValue = if (isPressed) 0.96f else 1.0f,
                                 animationSpec = spring(
                                     dampingRatio = Spring.DampingRatioMediumBouncy,
                                     stiffness = Spring.StiffnessMedium
                                 ),
                                 label = "zikir_btn_scale"
-                            )
-                            val haloScale by animateFloatAsState(
-                                targetValue = if (isPressed) 1.12f else 1.0f,
-                                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy),
-                                label = "zikir_halo_scale"
                             )
 
                             val ringTarget = prefs.zikirmatikTarget.coerceAtLeast(1)
@@ -376,130 +414,90 @@ fun ZikirmatikScreen(
                                 }
                             }
 
-                            Box(
-                                modifier = Modifier.size(226.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
-                                    val strokeW = 7.dp.toPx()
-                                    drawArc(
-                                        color = c.goldBorder.copy(alpha = 0.28f),
-                                        startAngle = 0f,
-                                        sweepAngle = 360f,
-                                        useCenter = false,
-                                        style = Stroke(width = strokeW)
-                                    )
-                                    drawArc(
-                                        color = ringColor,
-                                        startAngle = -90f,
-                                        sweepAngle = animRing * 360f,
-                                        useCenter = false,
-                                        style = Stroke(width = strokeW, cap = StrokeCap.Round)
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .size(204.dp)
-                                        .scale(haloScale)
-                                        .clip(CircleShape)
-                                        .background(c.gold.copy(alpha = if (isPressed) 0.28f else 0.10f))
-                                        .border(1.5.dp, ringColor.copy(alpha = if (isPressed) 0.9f else 0.4f), CircleShape)
-                                )
-
-                                Box(
-                                    modifier = Modifier
-                                        .size(176.dp)
-                                        .scale(btnScale)
-                                        .clip(CircleShape)
-                                        .background(
-                                            Brush.radialGradient(
-                                                listOf(c.goldLight, c.gold, c.goldDark)
-                                            )
-                                        )
-                                        .border(3.dp, c.goldLight, CircleShape)
-                                        .clickable(
-                                            interactionSource = interactionSource,
-                                            indication = null
-                                        ) {
-                                            if (prefs.zikirVibrationEnabled) {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            }
-                                            if (prefs.zikirmatikSoundEnabled) {
-                                                soundPoolHolder.first.play(
-                                                    soundPoolHolder.second,
-                                                    prefs.appAudioVolume,
-                                                    prefs.appAudioVolume,
-                                                    1,
-                                                    0,
-                                                    1.0f
-                                                )
-                                            }
-                                            onIncrement()
-                                        },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = prefs.zikirmatikCount.toString(),
-                                            color = c.onGold,
-                                            fontSize = 54.sp,
-                                            fontWeight = FontWeight.ExtraBold
-                                        )
-                                        Text(
-                                            text = "DOKUN",
-                                            color = c.onGold.copy(alpha = 0.78f),
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            letterSpacing = 1.5.sp
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(Modifier.height(18.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                OutlinedButton(onClick = onResetSession, border = BorderStroke(1.dp, c.goldBorder)) {
-                                    Icon(Icons.Filled.Refresh, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Sıfırla", color = c.textPrimary, fontSize = 12.sp)
-                                }
-                                OutlinedButton(onClick = onDecrement, border = BorderStroke(1.dp, c.goldBorder)) {
-                                    Icon(Icons.Filled.Remove, contentDescription = "Azalt", tint = c.gold, modifier = Modifier.size(16.dp))
-                                }
-                                OutlinedButton(onClick = { showTargetDialog = true }, border = BorderStroke(1.dp, c.goldBorder), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
-                                    Icon(Icons.Filled.Flag, contentDescription = null, tint = c.gold, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Hedef", color = c.textPrimary, fontSize = 11.5.sp)
-                                }
-                                OutlinedButton(onClick = { showFullscreen = true }, border = BorderStroke(1.dp, c.gold), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
-                                    Icon(Icons.Filled.Fullscreen, contentDescription = "Tam Ekran", tint = c.gold, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Tam Ekran", color = c.gold, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
-                                }
-                            }
                             if (isCycleDone && completedVirtue != null) {
-                                Spacer(Modifier.height(12.dp))
+                                Spacer(Modifier.height(6.dp))
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(RoundedCornerShape(12.dp))
                                         .background(Color(0xFF102A24))
-                                        .border(1.dp, Color(0xFF4ADE80).copy(alpha = 0.65f), RoundedCornerShape(14.dp))
-                                        .padding(12.dp)
+                                        .border(1.dp, Color(0xFF4ADE80).copy(alpha = 0.65f), RoundedCornerShape(12.dp))
+                                        .padding(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
-                                    Text("✓ ${completedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Spacer(Modifier.height(4.dp))
-                                    Text("\"${completedVirtue!!.message}\"", color = c.textPrimary, fontSize = 12.5.sp, lineHeight = 18.sp)
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(completedVirtue!!.source, color = c.textSecondary, fontSize = 11.sp)
+                                    Text("✓ ${completedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    Text(""${completedVirtue!!.message}"", color = c.textPrimary, fontSize = 11.5.sp, lineHeight = 16.sp, maxLines = 3)
                                 }
                             }
+
+                            Spacer(Modifier.height(10.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(c.goldBorder.copy(alpha = 0.25f))
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth(animRing)
+                                        .fillMaxHeight()
+                                        .clip(RoundedCornerShape(3.dp))
+                                        .background(ringColor)
+                                )
+                            }
+
                             Spacer(Modifier.height(8.dp))
-                            GoldSweepCanvas(modifier = Modifier.fillMaxWidth().height(24.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f)
+                                    .scale(btnScale)
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(c.goldLight, c.gold, c.goldDark)
+                                        )
+                                    )
+                                    .border(2.5.dp, if (isCycleDone) Color(0xFF4ADE80) else c.goldLight, RoundedCornerShape(22.dp))
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null
+                                    ) {
+                                        if (prefs.zikirVibrationEnabled) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                        if (prefs.zikirmatikSoundEnabled) {
+                                            soundPoolHolder.first.play(
+                                                soundPoolHolder.second,
+                                                prefs.appAudioVolume,
+                                                prefs.appAudioVolume,
+                                                1,
+                                                0,
+                                                1.0f
+                                            )
+                                        }
+                                        onIncrement()
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = prefs.zikirmatikCount.toString(),
+                                        color = c.onGold,
+                                        fontSize = 68.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Text(
+                                        text = "DOKUN",
+                                        color = c.onGold.copy(alpha = 0.80f),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 2.sp
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -539,64 +537,7 @@ fun ZikirArchiveReportView(prefs: AppPreferences) {
             }
         }
 
-        item {
-            Text(
-                text = "Tarih ve Gün Bazlı Arşiv",
-                color = c.gold,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-            )
-        }
 
-        if (prefs.zikirArchive.isEmpty()) {
-            item {
-                GoldCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Henüz arşivlenmiş zikir kaydı bulunmuyor. Zikir çektikçe tarih ve gün bazlı kayıtlarınız burada listelenecektir.",
-                        color = c.textSecondary,
-                        fontSize = 13.sp
-                    )
-                }
-            }
-        } else {
-            items(prefs.zikirArchive, key = { it.dateKey }) { entry ->
-                GoldCard(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(entry.dayDisplay, color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            if (entry.breakdown.isNotEmpty()) {
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = entry.breakdown.entries.joinToString(" • ") { "${it.key}: ${it.value}" },
-                                    color = c.textSecondary,
-                                    fontSize = 12.sp
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(c.gold.copy(alpha = 0.18f))
-                                .border(1.dp, c.goldBorder, RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = "${entry.totalCount}",
-                                color = c.gold,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 15.sp
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 

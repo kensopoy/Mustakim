@@ -117,6 +117,7 @@ fun QuranProScreen(
     val context = LocalContext.current
     var activeTab by remember { mutableStateOf(ProTab.HOME) }
     var isMushafMode by remember { mutableStateOf(false) }
+    var showReaderSettings by remember { mutableStateOf(false) }
 
     // Keep Screen On & Mushaf Landscape Orientation support
     val activity = context as? Activity
@@ -157,7 +158,15 @@ fun QuranProScreen(
         }
     }
 
-    BackHandler(enabled = state.activeSurah != null) {
+    LaunchedEffect(state.activeSurah) {
+        if (state.activeSurah == null) showReaderSettings = false
+    }
+
+    BackHandler(enabled = showReaderSettings) {
+        showReaderSettings = false
+    }
+
+    BackHandler(enabled = !showReaderSettings && state.activeSurah != null) {
         vm.closeSurah()
     }
 
@@ -200,19 +209,27 @@ fun QuranProScreen(
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             val activeSurah = state.activeSurah
             if (activeSurah != null) {
-                QuranProReaderView(
-                    bundle = activeSurah,
-                    state = state,
-                    pal = pal,
-                    isMushafMode = isMushafMode,
-                    onToggleMode = { isMushafMode = !isMushafMode },
-                    onBack = { vm.closeSurah() },
-                    onOpenSettings = {
-                        vm.closeSurah()
-                        activeTab = ProTab.SETTINGS
-                    },
-                    vm = vm
-                )
+                if (showReaderSettings) {
+                    QuranProSettingsTab(
+                        settings = state.settings,
+                        pal = pal,
+                        onUpdate = { fn -> vm.updateSettings(fn) },
+                        onBack = { showReaderSettings = false }
+                    )
+                } else {
+                    QuranProReaderView(
+                        bundle = activeSurah,
+                        state = state,
+                        pal = pal,
+                        isMushafMode = isMushafMode,
+                        onToggleMode = { isMushafMode = !isMushafMode },
+                        onBack = { vm.closeSurah() },
+                        onOpenSettings = {
+                            showReaderSettings = true
+                        },
+                        vm = vm
+                    )
+                }
             } else {
                 when (activeTab) {
                     ProTab.HOME -> QuranProHomeTab(
@@ -379,7 +396,6 @@ private fun QuranProHomeTab(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Kur'ân-ı Kerîm", color = pal.accent, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                    Text("Sade ve Huzurlu Okuma Alanı", color = pal.textSecondary, fontSize = 12.sp)
                 }
             }
         }
@@ -886,7 +902,7 @@ private fun QuranProReaderView(
                                 shape = RoundedCornerShape(if (isLandscapeReader) 0.dp else 16.dp),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = if (isLandscapeReader) 0.dp else 6.dp)
                             ) {
-                                Column(modifier = Modifier.padding(horizontal = if (isLandscapeReader) 8.dp else 14.dp, vertical = if (isLandscapeReader) 6.dp else 14.dp)) {
+                                Column(modifier = Modifier.padding(horizontal = if (isLandscapeReader) 8.dp else 12.dp, vertical = if (isLandscapeReader) 6.dp else 14.dp)) {
                                     Text("Sayfa $pageNo", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Spacer(Modifier.height(8.dp))
                                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -906,7 +922,7 @@ private fun QuranProReaderView(
                                             fontSize = state.settings.arabicFontSizeSp.sp,
                                             lineHeight = (state.settings.arabicFontSizeSp * 1.7f).sp,
                                             color = pal.textPrimary,
-                                            textAlign = TextAlign.Right,
+                                            textAlign = TextAlign.Justify,
                                             modifier = Modifier.fillMaxWidth()
                                         )
                                     }
@@ -1202,13 +1218,21 @@ private fun QuranProBookmarksTab(
 private fun QuranProSettingsTab(
     settings: QuranProSettings,
     pal: ProPalette,
-    onUpdate: ((QuranProSettings) -> QuranProSettings) -> Unit
+    onUpdate: ((QuranProSettings) -> QuranProSettings) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Okuma ve Oynatıcı Ayarları", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Geri Dön", tint = pal.accent)
+                }
+            }
+            Text("Okuma ve Oynatıcı Ayarları", color = pal.accent, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
 
         Card(colors = CardDefaults.cardColors(containerColor = pal.card), border = BorderStroke(1.dp, pal.border)) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

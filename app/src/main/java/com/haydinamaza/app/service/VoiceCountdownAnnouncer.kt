@@ -64,15 +64,15 @@ class VoiceCountdownAnnouncer(context: Context) {
         val seq = mutableListOf<Int>()
         if (pRes != 0) seq.add(pRes)
 
-        if (totalMin <= 60L) {
-            // 60 dakika ve altı: doğrudan dakika olarak söylenir (ör. "60 dakika kaldı")
-            val mInt = totalMin.toInt().coerceIn(1, 60)
+        if (totalMin < 60L) {
+            // 59 dakika ve altı: doğrudan dakika olarak söylenir (ör. "56 dakika kaldı")
+            val mInt = totalMin.toInt().coerceIn(1, 59)
             val mRes = appContext.resources.getIdentifier("num_$mInt", "raw", appContext.packageName)
             val dkRes = appContext.resources.getIdentifier("unit_dk_kaldi", "raw", appContext.packageName)
             if (mRes != 0) seq.add(mRes)
             if (dkRes != 0) seq.add(dkRes)
         } else {
-            // 60 dakikanın üzeri: önce saat, sonra dakika (ör. "1 saat 10 dakika kaldı")
+            // 60 dakika ve üzeri: saat ve varsa dakika (ör. "1 saat kaldı" veya "1 saat 10 dakika kaldı")
             val hours = (totalMin / 60L).toInt().coerceIn(1, 23)
             val mins = (totalMin % 60L).toInt().coerceIn(0, 59)
             val hRes = appContext.resources.getIdentifier("num_$hours", "raw", appContext.packageName)
@@ -129,7 +129,9 @@ class VoiceCountdownAnnouncer(context: Context) {
                     setDataSource(appContext, uri)
                     prepare()
                     setVolume(vol, vol)
-                    setOnCompletionListener {
+                    setOnCompletionListener { finishedMp ->
+                        runCatching { finishedMp.release() }
+                        if (mediaPlayer === finishedMp) mediaPlayer = null
                         playAt(index + 1)
                     }
                     setOnErrorListener { _, _, _ ->
