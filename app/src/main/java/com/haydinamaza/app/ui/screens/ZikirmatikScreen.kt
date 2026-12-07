@@ -425,7 +425,7 @@ fun ZikirmatikScreen(
                                         .padding(horizontal = 10.dp, vertical = 8.dp)
                                 ) {
                                     Text("✓ ${completedVirtue!!.title}", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Text(""${completedVirtue!!.message}"", color = c.textPrimary, fontSize = 11.5.sp, lineHeight = 16.sp, maxLines = 3)
+                                    Text("“${completedVirtue!!.message}”", color = c.textPrimary, fontSize = 11.5.sp, lineHeight = 16.sp, maxLines = 3)
                                 }
                             }
 
