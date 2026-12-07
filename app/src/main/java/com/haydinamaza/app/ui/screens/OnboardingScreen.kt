@@ -686,8 +686,8 @@ fun OnboardingScreen(
                                                 .padding(vertical = 3.dp)
                                         ) {
                                             val parts = txt.split("\n")
-                                            Text(parts[0], color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                            Text(parts[1], color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
+                                            Text(p0, color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                            Text(p1, color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
                                         }
                                     }
                                 }
