@@ -131,7 +131,8 @@ class MainActivity : ComponentActivity() {
             val initialTab by pendingTabFlow.collectAsState()
             val initialVideoId by pendingVideoIdFlow.collectAsState()
             val quranDownload by vm.quranDownload.collectAsState()
-            val scope = rememberCoroutineScope()
+            val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
 
             var reopenOnboarding by remember { mutableStateOf(false) }
                         val tipsSp = remember { getSharedPreferences("mustakim_tips", MODE_PRIVATE) }
