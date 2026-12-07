@@ -667,34 +667,18 @@ fun OnboardingScreen(
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
                                 Text("Bildirim Paneli Aşağı Kaydırılınca (6 Vakit)", color = c.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.height(4.dp))
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(c.cardElevated)
-                                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    listOf(\"İmsak\n05:42\", \"Güneş\n07:10\", \"Öğle\n12:51\", \"İkindi\n15:24\", \"Akşam\n17:48\", \"Yatsı\n19:12\").forEachIndexed { idx, txt ->
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .background(if (idx == 2) c.gold.copy(alpha = 0.22f) else Color.Transparent)
-                                                .padding(vertical = 3.dp)
-                                        ) {
-                                            val parts = txt.split("\n")
-                                            Text(p0, color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                            Text(p1, color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Kategori 2: Widget Araçları, Stili ve Opaklık (Birbirine Yakın Widget Ayarları)
+Spacer(Modifier.height(4.dp))
+Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.cardElevated).padding(horizontal = 6.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+listOf("İmsak" to "05:42", "Güneş" to "07:10", "Öğle" to "12:51", "İkindi" to "15:24", "Akşam" to "17:48", "Yatsı" to "19:12").forEachIndexed { idx, pair ->
+Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).clip(RoundedCornerShape(6.dp)).background(if (idx == 2) c.gold.copy(alpha = 0.22f) else Color.Transparent).padding(vertical = 3.dp)) {
+Text(pair.first, color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+Text(pair.second, color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
+}
+}
+}
+}
+}
+// Kategori 2: Widget Araçları, Stili ve Opaklık (Birbirine Yakın Widget Ayarları)
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Filled.Widgets, contentDescription = null, tint = c.gold)
