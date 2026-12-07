@@ -3,6 +3,6 @@
     <string name="app_name">Müstakim</string>
     <string name="shortcut_widget_vertical">Dikey Namaz Vakti Ekle</string>
     <string name="shortcut_widget_wide">Yatay Namaz Vakti Ekle</string>
-    <string name="shortcut_quran">Kur'an-ı Kerim</string>
+    <string name="shortcut_quran">Kur\'an-ı Kerim</string>
     <string name="shortcut_zikirmatik">Zikirmatik</string>
 </resources>
