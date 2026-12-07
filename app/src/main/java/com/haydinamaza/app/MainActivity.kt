@@ -691,6 +691,7 @@ private fun HaydiNamazaRoot(
     onShowTips: () -> Unit = {},
     onReopenOnboarding: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val navController = rememberNavController()
     val quranAudioVm: QuranAudioViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     val quranAudioState by quranAudioVm.uiState.collectAsState()
