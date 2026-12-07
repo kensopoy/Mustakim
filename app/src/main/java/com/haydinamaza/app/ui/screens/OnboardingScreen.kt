@@ -676,13 +676,7 @@ fun OnboardingScreen(
                                         .padding(horizontal = 6.dp, vertical = 6.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    listOf("İmsak
-05:42", "Güneş
-07:10", "Öğle
-12:51", "İkindi
-15:24", "Akşam
-17:48", "Yatsı
-19:12").forEachIndexed { idx, txt ->
+                                    listOf(\"İmsak\n05:42\", \"Güneş\n07:10\", \"Öğle\n12:51\", \"İkindi\n15:24\", \"Akşam\n17:48\", \"Yatsı\n19:12\").forEachIndexed { idx, txt ->
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             modifier = Modifier
@@ -691,8 +685,7 @@ fun OnboardingScreen(
                                                 .background(if (idx == 2) c.gold.copy(alpha = 0.22f) else Color.Transparent)
                                                 .padding(vertical = 3.dp)
                                         ) {
-                                            val parts = txt.split("
-")
+                                            val parts = txt.split("\n")
                                             Text(parts[0], color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                             Text(parts[1], color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
                                         }
