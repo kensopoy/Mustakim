@@ -269,7 +269,7 @@ fun WidgetsSetupScreen(
                 Button(
                     onClick = {
                         if (!WidgetUpdater.requestPinWidget(context, WidgetType.COMPACT)) {
-                            Toast.makeText(context, "Ana ekrana basılı tutup Widget menüsünden 'Müstakim (İkon Süre)' seçin.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Ana ekrana basılı tutup Widget menüsünden 'Mustakim (İkon Süre)' seçin.", Toast.LENGTH_LONG).show()
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -321,7 +321,7 @@ fun WidgetsSetupScreen(
                 Button(
                     onClick = {
                         if (!WidgetUpdater.requestPinWidget(context, WidgetType.WIDE)) {
-                            Toast.makeText(context, "Ana ekrana basılı tutup Widget menüsünden 'Müstakim (Geniş Vakitler)' seçin.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Ana ekrana basılı tutup Widget menüsünden 'Mustakim (Geniş Vakitler)' seçin.", Toast.LENGTH_LONG).show()
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -398,7 +398,7 @@ fun WidgetsSetupScreen(
                 Button(
                     onClick = {
                         if (!WidgetUpdater.requestPinWidget(context, WidgetType.VERTICAL)) {
-                            Toast.makeText(context, "Ana ekrana basılı tutup Widget menüsünden 'Müstakim (Dikey Vakit Listesi)' seçin.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Ana ekrana basılı tutup Widget menüsünden 'Mustakim (Dikey Vakit Listesi)' seçin.", Toast.LENGTH_LONG).show()
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),

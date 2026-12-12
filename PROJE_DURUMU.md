@@ -1,9 +1,9 @@
-# Müstakim — Proje Durumu ve Hafıza Özeti
+# Mustakim — Proje Durumu ve Hafıza Özeti
 
 Bu dosya, uzun bir aradan sonra veya yeni bir sohbette projeye kaldığı yerden birebir devam edilebilmesi için hazırlanmış kalıcı proje özetidir.
 
 ## 1. Temel Kimlik ve Teknik Bilgiler
-- **Uygulama Adı:** Müstakim
+- **Uygulama Adı:** Mustakim
 - **Paket / Application ID:** `com.haydinamaza.app`
 - **GitHub Deposu:** `kensopoy/Mustakim`
 - **Teknoloji:** Android, Kotlin, Jetpack Compose (Material 3)
@@ -12,7 +12,7 @@ Bu dosya, uzun bir aradan sonra veya yeni bir sohbette projeye kaldığı yerden
 
 ## 2. Görsel Tasarım ve Tema Kuralları
 - **Ana Renk Paleti:** Koyu Lacivert (`#0B192E` / Navy) ve Sıcak Altın (`#E5B84B` / Gold); tamamlanan öğelerde Yeşil, okunmayan/sıfırlanan öğelerde Sarı vurgular.
-- **Mushaf & Dijital Kur'ân-ı Kerîm:** Müstakim Lacivert & Altın temasına uyumlu (`themeMigratedToNavyV22`); yatay tam ekran Mushaf modunda sistem barları gizlenebilir.
+- **Mushaf & Dijital Kur'ân-ı Kerîm:** Mustakim Lacivert & Altın temasına uyumlu (`themeMigratedToNavyV22`); yatay tam ekran Mushaf modunda sistem barları gizlenebilir.
 - **Zikirmatik Tam Ekran Stilleri:** 5 İslâmî stil (*Tesbîh-i Kebîr* dahil).
 - **Sesli Kalan Süre:** Kesinlikle TTS kullanılmaz; `Orus` sesli `res/raw/*.mp3` kayıtları kullanılır.
 
@@ -29,3 +29,15 @@ Bu dosya, uzun bir aradan sonra veya yeni bir sohbette projeye kaldığı yerden
 - **v0.22:** `FullscreenZikirmatikOverlay.kt`, `WorldCities.kt` (100+ dünya şehri & `timeZoneId`), `QuranPro` lacivert-altın uyumu, gerçek widget önizleme PNG'leri, otomatik GitHub Release.
 - **v0.23:** Sabah ve Akşam Zikirleri (`sabah_zikirleri.json` / `aksam_zikirleri.json`, kalıcı Yeşil ↔ Sarı durumu), Zikir Faziletleri tam sayfa + filtre, Dokunarak Zikret büyük alt buton, ikon-only kompakt alt bar, kenarsız yatay Mushaf, Aşure Günü kaldırma & yaklaşan dini gün Toast bildirimi (1–5 gün önce, Hicri + Miladi).
 - **v0.24 (Bekleyen Notlar — `NOTLAR-v0.24.md`):** Mushaf sağ/sol eşit kenar boşluğu, Zikirmatik Arşiv sadeleştirmesi, Kur'an Ayarlar geri dönüş & kesilmeme, Meal/Tefsîr ve Kur'an Oku sadeleştirmeleri, Kur'an & Sabah/Akşam alt bar isimleri, 2 bağımsız otomatik gizlenen yüzen buton (`↑` ve `↻`) + kaldığı satır hafızası, Namaz Sonrası Tesbihat üst alan/kaynak temizliği + geniş alt buton + 3 gün ayet/hadis tekrar engeli, Dokunarak Zikret kaldırma, Zikirmatik yatay kare alt buton & tam ekran palet ikonu, *Şirk Nedir Müşrik Kimdir?* PDF kitabı, Tevhid zikri kaldırma, tüm widget'larda hafif radius + büyük orantılı yazı, Onboarding 4. adım düzenlemesi & 2 önizleme görseli, Ezber Modu kaldırmaları, Zikrin Faziletleri Dinle butonları kaldırma & tüm zikir ayetleri, Sesli kalan süre tam cümle düzeltmesi, uygulama ikonu kısayolları (Dikey/Yatay widget) ve logo büyütme.
+
+## v0.25 Güncellemeleri (`versionCode = 25`, `versionName = "0.25"`)
+- **Uygulama Adı (`Mustakim`)**: Tüm XML, manifest, bildirim, karşılama, ayarlar, paylaşım, Kur'an PDF/ayar metinlerinde `Müstakim` → `Mustakim` olarak güncellendi.
+- **Dijital Kur'ân ve Meal (Gelişmiş) (`Routes.QURAN_PRO`)**: En alttaki `FixedBottomNavBar` yalnızca ikon (`iconsOnly = true`) yapıldı; üstündeki orta navigasyon (*Ana Sayfa, Sureler, Yer İmleri, Ayarlar*) `52.dp` kompakt satırla ikon + yazı korunarak alt bara sıfır yaslandı.
+- **Mushaf Modu Sesli Takip & Ayet Vurgusu (`QuranProScreen.kt`)**: Oynatıcı aktif ayetin bulunduğu Mushaf sayfasına otomatik kaydırır ve okunan ayeti doğrudan Mushaf metni içinde vurgular.
+- **Kitaplar Dahili PDF Okuyucu (`LibraryScreen.kt`)**: PDF bağlantılı kitaplar (*Şirk Nedir Müşrik Kimdir?*) harici tarayıcı yerine uygulama içine önbelleğe indirilip dahili `PdfRenderer` okuyucusunda yakınlaştırma desteğiyle açılır.
+- **Sabah/Akşam Zikirleri & Dualar (`ZikirScreen.kt` & `AppPreferencesRepository.kt`)**: Yüzen butonlar 1 saniyede gizlenir, varsayılan opaklık `%65`, yenileme (`↻`) çubuğu yukarı kaydırılıp `40x32dp` yapıldı; `kuran_hadis_dualar` içindeki "Okudum" yeşil durumu gün değişiminde sıfırlanmaz, kullanıcı `↻` ile sıfırlayana kadar kalıcıdır.
+- **Kur'an ve Hadislerde Geçen Dualar Ayet/Meal Düzeltmeleri (`ExtraZikirCollections.kt`)**: `khd_1`, `khd_7`, `khd_8`, `khd_15`, `khd_30`, `khd_35`, `khd_43`, `khd_44`, `khd_46`, `khd_49`, `khd_71` eksik Arapça/okunuşları tamamlandı ve `turkce_meal_entegre.sqlite` ile birebir güncellendi.
+- **Sohbetler ve İlmî Dersler (`LecturesScreen.kt`)**: Yalnızca Shorts videoları için tam ekran `SCREEN_ORIENTATION_PORTRAIT` kilitlendi ve `fullscreenView` overlay'e alınarak `YouTubePlayerView` yok edilmesinden kaynaklı beyaz ekran/donma giderildi.
+- **Kilit Ekranı Daraltılmış Bildirim (`notif_ongoing_collapsed.xml` & `AdhanScheduler.kt`)**: Üst Hicri tarih/konum satırı kaldırıldı, yalnızca 6 namaz vakti ve saatleri büyük fontlarla (`12dp`/`14.5dp`) daraltılmış alanı dolduracak şekilde büyütüldü.
+- **Ezan/Zikir Bildirimi & Donanım Tuşlarıyla Susturma (`AdhanAlarmReceiver.kt`, `PeriodicVoiceZikirReceiver.kt`, `AlertSilenceManager.kt`, `MainActivity.kt`)**: Çalma anındaki "Sustur" butonlu bildirim kaldırıldı; `VOLUME_UP`, `VOLUME_DOWN`, `POWER` (`ACTION_SCREEN_OFF`/`ACTION_SCREEN_ON`) ve `dispatchKeyEvent` ile anında susturma güçlendirildi.
+- **Sesli Kalan Süre (`VoiceCountdownAnnouncer.kt`)**: `59` dakika ve altında yalnızca dakika, `60` dakika ve üzeri saat+dakika söylenir (yalnızca `Orus` `res/raw` MP3'leri, sıfır TTS).

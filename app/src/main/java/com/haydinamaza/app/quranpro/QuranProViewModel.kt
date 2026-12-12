@@ -385,7 +385,7 @@ class QuranProViewModel(application: Application) : AndroidViewModel(application
                     textSize = 28f
                     textAlign = Paint.Align.CENTER
                 }
-                canvas.drawText("Müstakim Kur'ân-ı Kerîm", w / 2f, h - 90f, footPaint)
+                canvas.drawText("Mustakim Kur'ân-ı Kerîm", w / 2f, h - 90f, footPaint)
 
                 val outFile = File(appCtx.cacheDir, "ayet_kart_${System.currentTimeMillis()}.png")
                 FileOutputStream(outFile).use { bmp.compress(Bitmap.CompressFormat.PNG, 95, it) }

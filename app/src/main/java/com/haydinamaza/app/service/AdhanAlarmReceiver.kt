@@ -44,47 +44,14 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val (channelId, title, text) = when {
             isSunrise -> Triple(AdhanScheduler.CHANNEL_REMINDER, "Güneş Doğuşu Hatırlatması", "Güneş doğuşu vakti girdi.")
             isReminder -> Triple(AdhanScheduler.CHANNEL_REMINDER, "$prayerName Vaktine $remMin Dakika Kaldı", "$prayerName namazı için hazırlanabilirsiniz.")
-            else -> Triple(AdhanScheduler.CHANNEL_ADHAN, "$prayerName Vakti Girdi", "Müstakim $prayerName vakti girdi.")
+            else -> Triple(AdhanScheduler.CHANNEL_ADHAN, "$prayerName Vakti Girdi", "Mustakim $prayerName vakti girdi.")
         }
 
         val canNotify = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         } else true
 
-        if (canNotify) {
-            val notifId = (prayerName + isReminder + isSunrise).hashCode()
-            val silencePi = AlertSilenceManager.createSilencePendingIntent(context, requestCode = 9901)
-            val openIntent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            val contentPi = PendingIntent.getActivity(context, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val promptIntent = Intent(context, PrayerSilentPromptActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra("prayer_name", prayerName)
-                putExtra("is_reminder", isReminder)
-                putExtra("rem_min", remMin)
-            }
-            val fullScreenPi = PendingIntent.getActivity(context, notifId and 0x7FFF, promptIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val builder = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(R.drawable.ic_notification_mosque)
-                .setContentTitle(title)
-                .setContentText(if (!isSunrise) "$text Uygulamayı sessize almak ister misiniz?" else text)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setAutoCancel(true)
-                .setContentIntent(contentPi)
-                .apply { if (!AlertSilenceManager.isSilentPromptHidden(context)) setFullScreenIntent(fullScreenPi, true) }
-                .setDeleteIntent(silencePi)
-                .addAction(android.R.drawable.ic_lock_silent_mode, "Sustur", silencePi)
-
-            if (!isSunrise) {
-                builder.addAction(0, "30 dk Sessiz", PrayerSilentHelper.createActionPendingIntent(context, 30, 9941))
-                builder.addAction(0, "1 Saat Sessiz", PrayerSilentHelper.createActionPendingIntent(context, 60, 9942))
-            }
-
-            NotificationManagerCompat.from(context).notify(notifId, builder.build())
-        }
+        // Bildirim ve Sustur aksiyonu kullanıcı isteğiyle tamamen kaldırıldı (donanım tuşlarıyla susturulur).
 
         WidgetUpdater.updateAll(context.applicationContext)
 
@@ -118,16 +85,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                     NotificationSoundMode.VOICE_COUNTDOWN -> {
                         val announcer = VoiceCountdownAnnouncer(context.applicationContext)
                         AlertSilenceManager.beginSession(context.applicationContext, notificationId = notifId, announcer = announcer)
-                        if (!AlertSilenceManager.isSilentPromptHidden(context)) {
-                            runCatching {
-                                context.startActivity(Intent(context, PrayerSilentPromptActivity::class.java).apply {
-                                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                    putExtra("prayer_name", prayerName)
-                                    putExtra("is_reminder", isReminder)
-                                    putExtra("rem_min", remMin)
-                                })
-                            }
-                        }
+
                         var completed = false
                         when {
                             isSunrise -> announcer.announcePrayerEntered("Güneş", prefs.appAudioVolume) { completed = true }
@@ -157,16 +115,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
                             onComplete = { completed = true }
                         )
                         if (started) {
-                            if (!AlertSilenceManager.isSilentPromptHidden(context)) {
-                                runCatching {
-                                    context.startActivity(Intent(context, PrayerSilentPromptActivity::class.java).apply {
-                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                        putExtra("prayer_name", prayerName)
-                                        putExtra("is_reminder", isReminder)
-                                        putExtra("rem_min", remMin)
-                                    })
-                                }
-                            }
+
                             val maxWaitMs = 30_000L
                             var waited = 0L
                             while (!completed && !AlertSilenceManager.isSilenced && waited < maxWaitMs) {

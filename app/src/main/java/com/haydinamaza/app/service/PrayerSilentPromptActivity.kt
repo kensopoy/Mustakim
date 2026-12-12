@@ -97,7 +97,7 @@ object PrayerSilentHelper {
         AlertSilenceManager.silenceAll(appCtx)
         AppPreferencesRepository(appCtx).setAppSoundQuickMode(AppSoundQuickMode.SILENT_ALL)
 
-        // Yalnızca Müstakim uygulaması geçici olarak sessize alınır; telefonun sistem zil moduna dokunulmaz.
+        // Yalnızca Mustakim uygulaması geçici olarak sessize alınır; telefonun sistem zil moduna dokunulmaz.
 
         val alarmManager = appCtx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val restorePi = PendingIntent.getBroadcast(

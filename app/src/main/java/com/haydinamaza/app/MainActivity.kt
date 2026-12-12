@@ -101,12 +101,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (AlertSilenceManager.isPlayingFlow.value &&
-            (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_MUTE)
+            (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_MUTE || keyCode == KeyEvent.KEYCODE_POWER)
         ) {
             AlertSilenceManager.silenceAll(applicationContext)
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && AlertSilenceManager.isPlayingFlow.value &&
+            (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_MUTE || event.keyCode == KeyEvent.KEYCODE_POWER)
+        ) {
+            AlertSilenceManager.silenceAll(applicationContext)
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -131,8 +141,7 @@ class MainActivity : ComponentActivity() {
             val initialTab by pendingTabFlow.collectAsState()
             val initialVideoId by pendingVideoIdFlow.collectAsState()
             val quranDownload by vm.quranDownload.collectAsState()
-            val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = rememberCoroutineScope()
+            val scope = rememberCoroutineScope()
 
             var reopenOnboarding by remember { mutableStateOf(false) }
                         val tipsSp = remember { getSharedPreferences("mustakim_tips", MODE_PRIVATE) }
@@ -339,7 +348,7 @@ class MainActivity : ComponentActivity() {
                                         )
                                     } else {
                                         Text(
-                                            text = "Müstakim v${upd.versionName} APK dosyası tarayıcınız üzerinden indirilecektir. İndirme tamamlandığında dokunarak kurabilirsiniz.",
+                                            text = "Mustakim v${upd.versionName} APK dosyası tarayıcınız üzerinden indirilecektir. İndirme tamamlandığında dokunarak kurabilirsiniz.",
                                             color = LocalHaydiColors.current.textPrimary,
                                             fontSize = 13.5.sp,
                                             lineHeight = 19.sp
@@ -648,7 +657,7 @@ private fun SplashScreenView() {
             )
             Spacer(Modifier.height(22.dp))
             Text(
-                text = "Müstakim",
+                text = "Mustakim",
                 color = c.textPrimary,
                 fontSize = 30.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -849,7 +858,7 @@ private fun HaydiNamazaRoot(
     val isLandscapeNow = androidx.compose.ui.platform.LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val isCompactNavRoute = when (currentRoute) {
         Routes.ZIKIR -> !zikirShowNavLabels
-        Routes.ZIKIRMATIK -> true
+        Routes.ZIKIRMATIK, Routes.QURAN_PRO -> true
         else -> false
     }
     Scaffold(

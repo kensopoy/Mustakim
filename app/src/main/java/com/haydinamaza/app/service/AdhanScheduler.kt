@@ -305,10 +305,6 @@ object AdhanScheduler {
         val ncT = listOf(R.id.nc_t0, R.id.nc_t1, R.id.nc_t2, R.id.nc_t3, R.id.nc_t4, R.id.nc_t5)
         val collapsed = RemoteViews(context.packageName, R.layout.notif_ongoing_collapsed).apply {
             setInt(R.id.notif_col_root, "setBackgroundResource", bgRes)
-            setTextViewText(R.id.notif_col_headline, if (isGlass) remStr else "$nextToWord: $remStr")
-            setTextColor(R.id.notif_col_headline, primaryText)
-            setTextViewText(R.id.notif_col_city, if (isGlass) "${DateUtils.formatHijri(now)} • ${prefs.cityName}" else prefs.cityName)
-            setTextColor(R.id.notif_col_city, if (isGlass) Color.WHITE else accentText)
             if (isLight) {
                 setInt(R.id.notif_col_grid, "setBackgroundResource", R.drawable.widget_pill_light)
             } else {

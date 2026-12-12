@@ -521,9 +521,10 @@ fun LecturesScreen(
         }
     }
 
-    DisposableEffect(fullscreenView) {
+    val isShortActive = activeVideo?.isShort == true || activeTab == LectureTab.SHORTS
+    DisposableEffect(fullscreenView, isShortActive) {
         val act = context as? Activity
-        if (fullscreenView != null) {
+        if (fullscreenView != null && !isShortActive) {
             act?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
             act?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -544,13 +545,7 @@ fun LecturesScreen(
         }
     }
 
-    if (fullscreenView != null) {
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            AndroidView(factory = { fullscreenView!! }, modifier = Modifier.fillMaxSize())
-        }
-        return
-    }
-
+    Box(modifier = Modifier.fillMaxSize()) {
     ScreenBackground {
         Column(modifier = Modifier.fillMaxSize()) {
             BrandTitleHeader(
@@ -943,8 +938,17 @@ fun LecturesScreen(
             }
         }
     }
+    if (fullscreenView != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        ) {
+            AndroidView(factory = { fullscreenView!! }, modifier = Modifier.fillMaxSize())
+        }
+    }
+    }
 }
-
 @Composable
 private fun LectureActionPill(
     label: String,

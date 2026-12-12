@@ -22,7 +22,7 @@ class HaydiFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         val data = remoteMessage.data
-        val title = data["title"] ?: remoteMessage.notification?.title ?: "Müstakim"
+        val title = data["title"] ?: remoteMessage.notification?.title ?: "Mustakim"
         val body = data["body"] ?: data["message"] ?: remoteMessage.notification?.body ?: ""
         val explicitUrl = data["youtube_url"] ?: data["url"] ?: data["link"]
         val detectedUrl = explicitUrl ?: extractUrlFromText(body)

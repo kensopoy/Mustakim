@@ -175,13 +175,33 @@ fun QuranProScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (state.activeSurah == null && !isFullscreenMushaf) {
-                NavigationBar(containerColor = pal.card, tonalElevation = 2.dp) {
-                    ProTab.entries.forEach { tab ->
-                        val selected = activeTab == tab
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { activeTab = tab },
-                            icon = {
+                Surface(
+                    color = pal.card,
+                    tonalElevation = 2.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ProTab.entries.forEach { tab ->
+                            val selected = activeTab == tab
+                            val tint = if (selected) pal.accent else pal.textSecondary
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .padding(horizontal = 4.dp, vertical = 4.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (selected) pal.accent.copy(alpha = 0.14f) else Color.Transparent)
+                                    .clickable { activeTab = tab },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
                                 Icon(
                                     imageVector = when (tab) {
                                         ProTab.HOME -> Icons.Filled.Home
@@ -189,18 +209,20 @@ fun QuranProScreen(
                                         ProTab.BOOKMARKS -> Icons.Filled.Bookmark
                                         ProTab.SETTINGS -> Icons.Filled.Settings
                                     },
-                                    contentDescription = tab.label
+                                    contentDescription = tab.label,
+                                    tint = tint,
+                                    modifier = Modifier.size(19.dp)
                                 )
-                            },
-                            label = { Text(tab.label, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = pal.accent,
-                                selectedTextColor = pal.accent,
-                                indicatorColor = pal.accent.copy(alpha = 0.14f),
-                                unselectedIconColor = pal.textSecondary,
-                                unselectedTextColor = pal.textSecondary
-                            )
-                        )
+                                Spacer(Modifier.height(1.dp))
+                                Text(
+                                    text = tab.label,
+                                    color = tint,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -392,7 +414,7 @@ private fun QuranProHomeTab(
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = onBackToApp) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Müstakim'e Dön", tint = pal.accent)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Mustakim'e Dön", tint = pal.accent)
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Kur'ân-ı Kerîm", color = pal.accent, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -693,12 +715,23 @@ private fun QuranProReaderView(
         }
     }
 
-    // Auto-scroll when playing ayah changes
-    LaunchedEffect(state.playingAyahNumberInSurah) {
+    val mushafPages = remember(bundle.ayahs) { bundle.ayahs.groupBy { it.page }.entries.toList() }
+
+    // Auto-scroll when playing ayah changes (supports both Mushaf pages and List mode)
+    LaunchedEffect(state.playingAyahNumberInSurah, isMushafMode) {
         val target = state.playingAyahNumberInSurah ?: return@LaunchedEffect
-        val idx = bundle.ayahs.indexOfFirst { it.numberInSurah == target }
-        if (idx >= 0) {
-            listState.animateScrollToItem(idx)
+        if (isMushafMode) {
+            val pageIdx = mushafPages.indexOfFirst { (_, pageAyahs) ->
+                pageAyahs.any { it.numberInSurah == target }
+            }
+            if (pageIdx >= 0) {
+                listState.animateScrollToItem(pageIdx)
+            }
+        } else {
+            val idx = bundle.ayahs.indexOfFirst { it.numberInSurah == target }
+            if (idx >= 0) {
+                listState.animateScrollToItem(idx)
+            }
         }
     }
 
@@ -741,7 +774,7 @@ private fun QuranProReaderView(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         "Zümrüt & Altın (Gece)",
-                        "Lacivert & Altın (Müstakim)",
+                        "Lacivert & Altın (Mustakim)",
                         "Krem Kağıt & Zümrüt",
                         "Osmanlı Bordo & Altın"
                     ).forEachIndexed { idx, label ->
@@ -893,12 +926,13 @@ private fun QuranProReaderView(
                     modifier = Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { if (isMushafLandscape) showLandscapeControls = !showLandscapeControls }.padding(horizontal = if (isLandscapeReader) 0.dp else 12.dp),
                     contentPadding = PaddingValues(top = if (isLandscapeReader) 0.dp else 8.dp, bottom = if (isLandscapeReader) 0.dp else 8.dp)
                 ) {
-                    val pages = bundle.ayahs.groupBy { it.page }
-                    pages.forEach { (pageNo, pageAyahs) ->
+                    mushafPages.forEach { (pageNo, pageAyahs) ->
                         item(key = "page_$pageNo") {
+                            val pageHasActiveAyah = state.playingAyahNumberInSurah != null &&
+                                pageAyahs.any { it.numberInSurah == state.playingAyahNumberInSurah }
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = pal.card),
-                                border = BorderStroke(1.dp, pal.border),
+                                border = BorderStroke(if (pageHasActiveAyah) 1.5.dp else 1.dp, if (pageHasActiveAyah) pal.accent else pal.border),
                                 shape = RoundedCornerShape(if (isLandscapeReader) 0.dp else 16.dp),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = if (isLandscapeReader) 0.dp else 6.dp)
                             ) {
@@ -908,12 +942,24 @@ private fun QuranProReaderView(
                                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                                         val combined = buildAnnotatedString {
                                             pageAyahs.forEach { a ->
+                                                val isPlayingAyah = state.playingAyahNumberInSurah == a.numberInSurah
+                                                val activeStyle = if (isPlayingAyah) {
+                                                    androidx.compose.ui.text.SpanStyle(
+                                                        background = pal.activeAyahBg,
+                                                        color = pal.accent,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
+                                                } else {
+                                                    androidx.compose.ui.text.SpanStyle()
+                                                }
+                                                pushStyle(activeStyle)
                                                 if (state.settings.tecvidEnabled) {
                                                     append(QuranProRepository.applyTecvidColors(a.text))
                                                 } else {
                                                     append(a.text)
                                                 }
                                                 append(" ﴿${a.numberInSurah}﴾ ")
+                                                pop()
                                             }
                                         }
                                         Text(

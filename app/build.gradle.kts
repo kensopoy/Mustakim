@@ -23,9 +23,9 @@ android {
         applicationId = "com.haydinamaza.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 24
-        versionName = "0.24"
-        setProperty("archivesBaseName", "Mustakim-v0.23")
+        versionCode = 25
+        versionName = "0.25"
+        setProperty("archivesBaseName", "Mustakim-v0.25")
         buildConfigField("String", "YOUTUBE_API_KEY", "\"$youtubeApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

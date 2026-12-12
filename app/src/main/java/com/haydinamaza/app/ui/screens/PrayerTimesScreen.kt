@@ -286,7 +286,7 @@ private fun exportMonthlyPdf(context: Context, city: String, rows: List<MonthlyR
         val watermarkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 10.5f; isFakeBoldText = true; color = android.graphics.Color.parseColor("#886A7689"); textAlign = Paint.Align.CENTER }
 
         var y = 40f
-        canvas.drawText("Müstakim — $city", 36f, y, titlePaint)
+        canvas.drawText("Mustakim — $city", 36f, y, titlePaint)
         y += 16f
         canvas.drawText("Aylık Namaz Vakitleri Çizelgesi", 36f, y, subPaint)
         y += 10f
@@ -311,7 +311,7 @@ private fun exportMonthlyPdf(context: Context, city: String, rows: List<MonthlyR
 
         // Alt orta filigran (watermark)
         canvas.drawLine(180f, 800f, 415f, 800f, linePaint)
-        canvas.drawText("Müstakim Uygulamasından alınmıştır", 595f / 2f, 818f, watermarkPaint)
+        canvas.drawText("Mustakim Uygulamasından alınmıştır", 595f / 2f, 818f, watermarkPaint)
         doc.finishPage(page)
 
         val file = File(context.cacheDir, "Mustakim-Aylik-Vakitler.pdf")

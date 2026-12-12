@@ -156,16 +156,21 @@ object AlertSilenceManager {
     private fun registerHardwareListeners(appCtx: Context) {
         unregisterHardwareListeners()
 
-        // 1. Power tuşu (Ekran kapanınca) & Ses tuşları
+        // 1. Power tuşu (Ekran kapanınca veya açılınca) & Ses tuşları
+        val sessionOpenedAt = android.os.SystemClock.elapsedRealtime()
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
-                if (intent.action == Intent.ACTION_SCREEN_OFF || intent.action == "android.media.VOLUME_CHANGED_ACTION") {
-                    silenceAll(appCtx)
+                val act = intent.action
+                if (act == Intent.ACTION_SCREEN_OFF || act == Intent.ACTION_SCREEN_ON || act == "android.media.VOLUME_CHANGED_ACTION") {
+                    if (android.os.SystemClock.elapsedRealtime() - sessionOpenedAt > 250L) {
+                        silenceAll(appCtx)
+                    }
                 }
             }
         }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
             addAction("android.media.VOLUME_CHANGED_ACTION")
         }
         runCatching {

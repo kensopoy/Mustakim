@@ -68,21 +68,7 @@ class PeriodicVoiceZikirReceiver : BroadcastReceiver() {
                             ContextCompat.checkSelfPermission(appCtx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                         } else true
 
-                        if (canNotify) {
-                            AdhanScheduler.createNotificationChannels(appCtx)
-                            val silencePi = AlertSilenceManager.createSilencePendingIntent(appCtx, requestCode = 9902)
-                            val notif = NotificationCompat.Builder(appCtx, AdhanScheduler.CHANNEL_ZIKIR)
-                                .setSmallIcon(R.drawable.ic_notification_mosque)
-                                .setContentTitle("Sesli Zikir Hatırlatması")
-                                .setContentText(clipTitle)
-                                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                                .setAutoCancel(true)
-                                .setDeleteIntent(silencePi)
-                                .addAction(android.R.drawable.ic_lock_silent_mode, "Sustur", silencePi)
-                                .build()
-                            NotificationManagerCompat.from(appCtx).notify(notifId, notif)
-                        }
+                        // Sesli zikir bildirimi kaldırıldı (donanım tuşlarıyla susturulur).
 
                         var mp: MediaPlayer? = null
                         var completed = false

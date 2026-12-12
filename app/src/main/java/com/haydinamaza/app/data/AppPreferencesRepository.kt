@@ -113,10 +113,14 @@ class AppPreferencesRepository(private val context: Context) {
         .map { p ->
             val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
             val storedDate = p[Keys.ZIKIR_DATE] ?: todayKey
+            val persistentDuaIds = ZikirCatalog.categories
+                .firstOrNull { it.id == "kuran_hadis_dualar" }
+                ?.items?.map { it.id }?.toSet() ?: emptySet()
+            val rawZikirMap = parseCountsJson(p[Keys.ZIKIR_COUNTS_JSON] ?: "{}")
             val zikirMap = if (storedDate == todayKey) {
-                parseCountsJson(p[Keys.ZIKIR_COUNTS_JSON] ?: "{}")
+                rawZikirMap
             } else {
-                emptyMap()
+                rawZikirMap.filterKeys { it in persistentDuaIds }
             }
 
             AppPreferences(
@@ -308,10 +312,14 @@ class AppPreferencesRepository(private val context: Context) {
         val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         context.dataStore.edit { prefs ->
             val currentDate = prefs[Keys.ZIKIR_DATE] ?: todayKey
+            val persistentDuaIds = ZikirCatalog.categories
+                .firstOrNull { it.id == "kuran_hadis_dualar" }
+                ?.items?.map { it.id }?.toSet() ?: emptySet()
+            val rawMap = parseCountsJson(prefs[Keys.ZIKIR_COUNTS_JSON] ?: "{}")
             val map = if (currentDate == todayKey) {
-                parseCountsJson(prefs[Keys.ZIKIR_COUNTS_JSON] ?: "{}").toMutableMap()
+                rawMap.toMutableMap()
             } else {
-                mutableMapOf()
+                rawMap.filterKeys { it in persistentDuaIds }.toMutableMap()
             }
             val prevCount = map[zikirId] ?: 0
             val delta = (count - prevCount).coerceAtLeast(0)

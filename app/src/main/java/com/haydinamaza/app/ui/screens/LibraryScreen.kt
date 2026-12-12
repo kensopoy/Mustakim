@@ -4,7 +4,20 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
 import android.widget.Toast
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -18,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -52,6 +66,7 @@ fun LibraryScreen(
     val context = LocalContext.current
 
     var selectedBook by remember { mutableStateOf<BookItem?>(null) }
+    var activePdfBook by remember { mutableStateOf<BookItem?>(null) }
     var currentPageNum by remember { mutableIntStateOf(0) } // 0 = İçindekiler (Başlıklar), 1..N = Sayfa
     var showFontMenu by remember { mutableStateOf(false) }
 
@@ -62,11 +77,11 @@ fun LibraryScreen(
         }
     }
 
-    BackHandler(enabled = selectedBook != null) {
-        if (currentPageNum > 0) {
-            currentPageNum = 0
-        } else {
-            selectedBook = null
+    BackHandler(enabled = activePdfBook != null || selectedBook != null) {
+        when {
+            activePdfBook != null -> activePdfBook = null
+            currentPageNum > 0 -> currentPageNum = 0
+            else -> selectedBook = null
         }
     }
 
@@ -74,17 +89,28 @@ fun LibraryScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             BrandTitleHeader(
                 title = when {
+                    activePdfBook != null -> activePdfBook!!.title
                     selectedBook == null -> "Kitaplık"
                     currentPageNum == 0 -> selectedBook!!.title
                     else -> "Sayfa $currentPageNum / ${selectedBook!!.pages.size}"
                 },
-                showBack = selectedBook != null,
+                showBack = activePdfBook != null || selectedBook != null,
                 onBack = {
-                    if (currentPageNum > 0) currentPageNum = 0 else selectedBook = null
+                    when {
+                        activePdfBook != null -> activePdfBook = null
+                        currentPageNum > 0 -> currentPageNum = 0
+                        else -> selectedBook = null
+                    }
                 }
             )
 
             when {
+                activePdfBook != null -> {
+                    InAppPdfViewer(
+                        book = activePdfBook!!,
+                        modifier = Modifier.weight(1f).fillMaxWidth()
+                    )
+                }
                 selectedBook == null -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -96,12 +122,7 @@ fun LibraryScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
                                     if (!book.pdfUrl.isNullOrBlank()) {
-                                        runCatching {
-                                            val pdfIntent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(book.pdfUrl)).apply {
-                                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                            }
-                                            context.startActivity(pdfIntent)
-                                        }
+                                        activePdfBook = book
                                     } else {
                                         selectedBook = book
                                         currentPageNum = 0
@@ -363,6 +384,214 @@ fun LibraryScreen(
                                 Text("Sonraki →", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun InAppPdfViewer(
+    book: BookItem,
+    modifier: Modifier = Modifier
+) {
+    val c = LocalHaydiColors.current
+    val context = LocalContext.current
+    var pdfFile by remember(book.id) { mutableStateOf<File?>(null) }
+    var isLoading by remember(book.id) { mutableStateOf(true) }
+    var errorMsg by remember(book.id) { mutableStateOf<String?>(null) }
+    var retryKey by remember(book.id) { mutableIntStateOf(0) }
+    var zoomScale by remember(book.id) { mutableFloatStateOf(1.0f) }
+
+    LaunchedEffect(book.id, retryKey) {
+        isLoading = true
+        errorMsg = null
+        val urlStr = book.pdfUrl.orEmpty()
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val dir = File(context.filesDir, "books_pdf").apply { mkdirs() }
+                val target = File(dir, "${book.id}.pdf")
+                if (target.exists() && target.length() > 1024L) {
+                    return@runCatching target
+                }
+                val tmp = File(dir, "${book.id}.tmp")
+                var currentUrl = urlStr
+                var conn: HttpURLConnection? = null
+                for (hop in 0 until 4) {
+                    conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 25_000
+                        instanceFollowRedirects = true
+                        setRequestProperty("User-Agent", "Mustakim/1.0")
+                    }
+                    val code = conn.responseCode
+                    if (code in 300..399) {
+                        val loc = conn.getHeaderField("Location")
+                        conn.disconnect()
+                        if (!loc.isNullOrBlank()) {
+                            currentUrl = loc
+                            continue
+                        }
+                    }
+                    break
+                }
+                val finalConn = conn ?: error("Bağlantı kurulamadı")
+                try {
+                    if (finalConn.responseCode !in 200..299) {
+                        error("PDF indirilemedi (HTTP ${finalConn.responseCode})")
+                    }
+                    finalConn.inputStream.use { input ->
+                        FileOutputStream(tmp).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                    if (tmp.length() < 512L) error("Geçersiz PDF dosyası")
+                    if (target.exists()) target.delete()
+                    tmp.renameTo(target)
+                    target
+                } finally {
+                    finalConn.disconnect()
+                }
+            }
+        }
+        isLoading = false
+        result.onSuccess { pdfFile = it }
+            .onFailure { errorMsg = it.localizedMessage ?: "PDF yüklenemedi" }
+    }
+
+    if (isLoading) {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(color = c.gold)
+                Text("Kitap uygulama içine indiriliyor...", color = c.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        return
+    }
+
+    if (errorMsg != null || pdfFile == null) {
+        Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Filled.PictureAsPdf, contentDescription = null, tint = c.gold, modifier = Modifier.size(44.dp))
+                Text(errorMsg ?: "PDF açılamadı", color = c.textPrimary, fontSize = 14.sp, textAlign = TextAlign.Center)
+                Button(
+                    onClick = { retryKey++ },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.gold, contentColor = c.onGold)
+                ) {
+                    Text("Tekrar Dene", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        return
+    }
+
+    val file = pdfFile!!
+    val holder = remember(file.absolutePath) {
+        runCatching {
+            val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            val renderer = PdfRenderer(pfd)
+            Pair(pfd, renderer)
+        }.getOrNull()
+    }
+
+    DisposableEffect(holder) {
+        onDispose {
+            runCatching { holder?.second?.close() }
+            runCatching { holder?.first?.close() }
+        }
+    }
+
+    if (holder == null) {
+        Box(modifier = modifier.padding(24.dp), contentAlignment = Alignment.Center) {
+            Text("PDF dosyası okunamadı.", color = c.textPrimary, fontSize = 14.sp)
+        }
+        return
+    }
+
+    val renderer = holder.second
+    val totalPages = renderer.pageCount
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val currentPage by remember { derivedStateOf { (listState.firstVisibleItemIndex + 1).coerceIn(1, totalPages.coerceAtLeast(1)) } }
+
+    Column(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(c.cardElevated)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Sayfa $currentPage / $totalPages",
+                color = c.gold,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = { zoomScale = (zoomScale - 0.25f).coerceAtLeast(1.0f) },
+                    modifier = Modifier.size(30.dp)
+                ) {
+                    Icon(Icons.Filled.ZoomOut, contentDescription = "Uzaklaştır", tint = c.textPrimary, modifier = Modifier.size(18.dp))
+                }
+                Text("${(zoomScale * 100).toInt()}%", color = c.textSecondary, fontSize = 12.sp)
+                IconButton(
+                    onClick = { zoomScale = (zoomScale + 0.25f).coerceAtMost(2.5f) },
+                    modifier = Modifier.size(30.dp)
+                ) {
+                    Icon(Icons.Filled.ZoomIn, contentDescription = "Yakınlaştır", tint = c.gold, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth().horizontalScroll(rememberScrollState(), enabled = zoomScale > 1.05f),
+            contentPadding = PaddingValues(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(totalPages) { pageIdx ->
+                val bmpState = produceState<Bitmap?>(initialValue = null, pageIdx, zoomScale) {
+                    value = withContext(Dispatchers.IO) {
+                        runCatching {
+                            synchronized(renderer) {
+                                renderer.openPage(pageIdx).use { page ->
+                                    val scale = (2.0f * zoomScale).coerceAtMost(4.0f)
+                                    val w = (page.width * scale).toInt().coerceAtLeast(1)
+                                    val h = (page.height * scale).toInt().coerceAtLeast(1)
+                                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                                    bmp.eraseColor(AndroidColor.WHITE)
+                                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                    bmp
+                                }
+                            }
+                        }.getOrNull()
+                    }
+                }
+                val bmp = bmpState.value
+                if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = "Sayfa ${pageIdx + 1}",
+                        contentScale = ContentScale.FillWidth,
+                        modifier = Modifier
+                            .width((360 * zoomScale).dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.White)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .width((360 * zoomScale).dp)
+                            .height(480.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(c.cardBg),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = c.gold, modifier = Modifier.size(28.dp))
                     }
                 }
             }

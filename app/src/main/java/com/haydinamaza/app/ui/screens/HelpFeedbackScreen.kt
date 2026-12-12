@@ -110,7 +110,7 @@ fun HelpFeedbackScreen(onBack: () -> Unit) {
                                 Toast.makeText(context, "Lütfen mesajınızı yazın.", Toast.LENGTH_SHORT).show()
                                 return@Button
                             }
-                            val subject = "Müstakim — $selectedTopic"
+                            val subject = "Mustakim — $selectedTopic"
                             val fullBody = buildString {
                                 if (senderName.isNotBlank()) append("Gönderen: $senderName\n\n")
                                 append(messageBody.trim())

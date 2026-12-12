@@ -536,7 +536,7 @@ private fun CategoryItemsView(
     var resetBtnPressed by remember(category.id) { mutableStateOf(false) }
     LaunchedEffect(controlsVisible, lastInteractionMs) {
         if (controlsVisible) {
-            delay(500L)
+            delay(1000L)
             controlsVisible = false
             upBtnPressed = false
             resetBtnPressed = false
@@ -707,13 +707,13 @@ private fun CategoryItemsView(
                     exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(bottom = 54.dp)
+                        .padding(bottom = 64.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .width(36.dp)
-                            .height(28.dp)
-                            .alpha(if (resetBtnPressed) 1.0f else 0.40f)
+                            .width(40.dp)
+                            .height(32.dp)
+                            .alpha(if (resetBtnPressed) 1.0f else 0.65f)
                             .clip(RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp))
                             .background(c.cardElevated)
                             .border(1.dp, c.gold, RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp))
@@ -729,7 +729,7 @@ private fun CategoryItemsView(
                             Icons.Filled.Refresh,
                             contentDescription = "Yeşilleri Sarıya Çevir",
                             tint = c.gold,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -745,7 +745,7 @@ private fun CategoryItemsView(
                     Box(
                         modifier = Modifier
                             .size(30.dp)
-                            .alpha(if (upBtnPressed) 1.0f else 0.40f)
+                            .alpha(if (upBtnPressed) 1.0f else 0.65f)
                             .clip(CircleShape)
                             .background(c.cardElevated)
                             .border(1.dp, c.gold, CircleShape)

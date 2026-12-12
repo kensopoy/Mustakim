@@ -871,7 +871,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             containerColor = c.cardBg,
-            title = { Text("Müstakim Hakkında", color = c.gold, fontWeight = FontWeight.Bold) },
+            title = { Text("Mustakim Hakkında", color = c.gold, fontWeight = FontWeight.Bold) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -882,7 +882,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(12.dp))
                         Column {
-                            Text("Müstakim (v${com.haydinamaza.app.BuildConfig.VERSION_NAME})", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Mustakim (v${com.haydinamaza.app.BuildConfig.VERSION_NAME})", color = c.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Text("Tevhid ve Sünnet İlimlerini Yayma Derneği", color = c.textSecondary, fontSize = 12.sp)
                         }
                     }

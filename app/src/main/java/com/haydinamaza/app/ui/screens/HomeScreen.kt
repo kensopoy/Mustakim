@@ -107,7 +107,7 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 12.dp)
         ) {
-            // 1. Üst Başlık: Yuvarlak Logo + Müstakim + Bildirim & Ayarlar
+            // 1. Üst Başlık: Yuvarlak Logo + Mustakim + Bildirim & Ayarlar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -125,7 +125,7 @@ fun HomeScreen(
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Müstakim",
+                        text = "Mustakim",
                         color = c.textPrimary,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.ExtraBold,

@@ -57,7 +57,7 @@ class VoiceCountdownAnnouncer(context: Context) {
         volume: Float,
         onComplete: () -> Unit = {}
     ) {
-        val totalMin = ((remainingMillis + 59_999L) / 60_000L).coerceAtLeast(1L)
+        val totalMin = (remainingMillis / 60_000L).coerceAtLeast(1L)
 
         val key = prayerSlug(prayerName)
         val pRes = appContext.resources.getIdentifier("p_$key", "raw", appContext.packageName)

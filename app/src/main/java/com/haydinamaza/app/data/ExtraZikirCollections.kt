@@ -205,10 +205,10 @@ object ExtraZikirCollections {
             items = listOf(
         ZikirItem(
             id = "khd_1",
-            title = "Fatiha Sûresi 1-5. Ayetler",
+            title = "Fatiha Sûresi 1-7. Ayetler",
             arabicText = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿•﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿•﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿•﴾ مَالِكِ يَوْمِ الدِّينِ ﴿•﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿•﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿•﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
             transliteration = "Bismillahirrahmânirrahîm. Elhamdu lillâhi rabbil'alemin. Errahmânir'rahim. Mâliki yevmiddin. İyyâke na'budü ve iyyâke neste'în. İhdinessırâtel müstakîm. Sırâtellezine en'amte aleyhim ğayrilmağdûbi aleyhim ve leddâllîn.",
-            turkishMeaning = "Rahmân ve rahîm olan Allah’ın adıyla. Hamd (övme ve övülme), âlemlerin Rabbi Allah’a mahsustur. O, rahmândır ve rahîmdir. Ceza gününün mâlikidir. (Rabbimiz!) Ancak sana kulluk ederiz ve yalnız senden medet umarız. Bize doğru yolu göster. Kendilerine lütuf ve ikramda bulunduğun kimselerin yolunu; gazaba uğramışların ve sapmışların yolunu değil!",
+            turkishMeaning = "Bismillâhirrahmânirrahîm. Hamt, âlemlerin Rabbi olan Allah'a mahsustur. O Rahmân'dır, Rahîm'dir. Din/Hesap gününün sahibidir. Yalnız sana ibadet eder ve yalnız senden yardım dileriz. Bizi doğru yola ilet. Nimet verdiğin kimselerin yoluna. Gazaba uğrayanların ve sapanların değil.",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.1)",
             targetCount = 1
         ),
@@ -262,7 +262,7 @@ object ExtraZikirCollections {
             title = "Bakara Sûresi: 286. Âyet",
             arabicText = "رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
             transliteration = "Rabbenâ lâ tü’âhıznâ in nesiynâ ev ahta’nâ, Rabbenâ ve lâ tahmil ‘aleynâ ısran kemâ hameltehu ‘alelleziyne min kablinâ, Rabbenâ ve lâ tühammilnâ mâ lâ tâkate lenâ bihî, va’fü ‘annâ vağfir lenâ, verhamnâ ente mevlânâ fansurnâ ‘alel kavmil kâfiriyn.",
-            turkishMeaning = "\"...Rabbimiz! Unutursak veya hataya düşersek bizi sorumlu tutma.",
+            turkishMeaning = "“...Rabbimiz, eğer unuttuk veya hata yaptıysak bizi hesaba çekme. Rabbimiz! Bizden öncekilere yüklediğin gibi bize de ağır bir görev yükleme. Rabbimiz! Gücümüzün yetmeyeceğini bize taşıtma. Bizi affet, bizi bağışla ve bize merhamet et. Sen bizim mevlâmızsın. Kâfir topluma karşı bize yardım et.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.3)",
             targetCount = 1
         ),
@@ -271,7 +271,7 @@ object ExtraZikirCollections {
             title = "Âl-i İmrân Sûresi: 8. Âyet",
             arabicText = "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ",
             transliteration = "Rabbenâ lâ tüzığ kulûbenâ ba’de iz hedeytenâ veheb lenâ min ledünke rahmeten, inneke entel vehhâb.",
-            turkishMeaning = "“Rabbimiz! Bizi hidayete erdirdikten sonra kalplerimizi eğriltme.",
+            turkishMeaning = "“Rabbimiz! Bizi doğru yola ilettikten sonra, kalplerimizi eğriltme. Bize katından rahmet bahşet! Şüphesiz sen, bol bol bahşedensin.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.4)",
             targetCount = 1
         ),
@@ -334,7 +334,7 @@ object ExtraZikirCollections {
             title = "Hud Sûresi: 47. Âyet",
             arabicText = "رَبِّ إِنِّي أَعُوذُ بِكَ أَنْ أَسْأَلَكَ مَا لَيْسَ لِي بِهِ عِلْمٌ ۖ وَإِلَّا تَغْفِرْ لِي وَتَرْحَمْنِي أَكُنْ مِنَ الْخَاسِرِينَ",
             transliteration = "Rabbi innî eûzu bike en es'eleke mâ leyse lî bihî ilm(ilmun), ve illâ tagfirlî ve terhamnî ekun minel hâsirîn.",
-            turkishMeaning = "“...Rabbim! Şüphesiz ben senden hakkında bilgim olmayan şeyi istemekten sana sığınırım. Eğer beni bağışlamaz ve bana acımazsan, şüphesiz ziyanat uğrayanlardan olurum.”",
+            turkishMeaning = "“...Rabbim! Şüphesiz ben senden hakkında bilgim olmayan şeyi istemekten sana sığınırım. Eğer beni bağışlamaz ve bana acımazsan, şüphesiz ziyana uğrayanlardan olurum.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.6)",
             targetCount = 1
         ),
@@ -469,7 +469,7 @@ object ExtraZikirCollections {
             title = "Müminun Sûresi: 97-98. Âyetler",
             arabicText = "رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ ﴿•﴾ وَأَعُوذُ بِكَ رَبِّ أَنْ يَحْضُرُونِ",
             transliteration = "...Rabbi eûzu bike min hemezâtiş şeyâtîn. Ve eûzu bike rabbi en yahdurûni.",
-            turkishMeaning = "“...Ey Rabbim!  Şeytanların vesveselerinden sana sığınırım. Ey Rabbim!",
+            turkishMeaning = "“...Rabbim! Şeytanların vesveselerinden sana sığınırım! Rabbim yanımda hazır olmalarından da sana sığınırım.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.11)",
             targetCount = 1
         ),
@@ -512,9 +512,9 @@ object ExtraZikirCollections {
         ZikirItem(
             id = "khd_35",
             title = "Şuara Sûresi: 83-85. Âyetler",
-            arabicText = "رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ",
+            arabicText = "رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ ﴿•﴾ وَاجْعَلْ لِي لِسَانَ صِدْقٍ فِي الْآخِرِينَ ﴿•﴾ وَاجْعَلْنِي مِنْ وَرَثَةِ جَنَّةِ النَّعِيمِ",
             transliteration = "Rabbi heb lî hukmen ve elhıknî bis sâlihîn. Vec’al lî lisâne sıdkın fîl âhırîn. Vec’alnî min veraseti cennetin naîm.",
-            turkishMeaning = "“Ey Rabbim! Bana bir hikmet bahşet ve beni salih kimseler arasına kat.",
+            turkishMeaning = "“Ey Rabbim! Bana bir hikmet bahşet ve beni salih kimseler arasına kat. Sonra gelecekler arasında beni doğrulukla anılanlardan kıl. Beni Naîm Cenneti'nin varislerinden eyle.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.13)",
             targetCount = 1
         ),
@@ -584,9 +584,9 @@ object ExtraZikirCollections {
         ZikirItem(
             id = "khd_43",
             title = "Mümin Sûresi: 7-8. Âyetler",
-            arabicText = "رَبَّنَا وَسِعْتَ كُلَّ شَيْءٍ رَحْمَةً وَعِلْمًا فَاغْفِرْ لِلَّذِينَ تَابُوا وَاتَّبَعُوا سَبِيلَكَ وَقِهِمْ عَذَابَ الْجَحِيمِ",
+            arabicText = "رَبَّنَا وَسِعْتَ كُلَّ شَيْءٍ رَحْمَةً وَعِلْمًا فَاغْفِرْ لِلَّذِينَ تَابُوا وَاتَّبَعُوا سَبِيلَكَ وَقِهِمْ عَذَابَ الْجَحِيمِ ﴿•﴾ رَبَّنَا وَأَدْخِلْهُمْ جَنَّاتِ عَدْنٍ الَّتِي وَعَدْتَهُمْ وَمَنْ صَلَحَ مِنْ آبَائِهِمْ وَأَزْوَاجِهِمْ وَذُرِّيَّاتِهِمْ ۚ إِنَّكَ أَنْتَ الْعَزِيزُ الْحَكِيمُ",
             transliteration = "...Rabbenâ vesi’te kulle şey’in rahmeten ve ilmen fagfir lillezîne tâbû vettebeû sebîleke ve kıhim azâbel cahîm. Rabbenâ ve edhilhum cennâti adninilletî vaadtehum ve men salaha min âbâihim ve ezvâcihim ve zurriyyâtihim inneke entel azîzul hakîm.",
-            turkishMeaning = "“... Ey Rabbimiz! Senin rahmet ve ilmin her şeyi kuşatmıştır. O halde tevbe eden ve senin yoluna gidenleri bağışla, onları cehennem azabından koru! Rabbimiz! Onları da, onların atalarından, zevcelerinden, nesillerinden iyi olanları da kendilerine vâdettiğin Adn cennetlerine koy. Şüphesiz azîz ve hakîm olan sensin!”",
+            turkishMeaning = "“...Rabbimiz rahmetin ve ilmin her şeyi kuşatmıştır. Tevbe edenlere ve senin yolunu izleyenlere mağfiret buyur ve onları cehennem azabından koru. Ey Rabbimiz! Onları da, onların babalarından, eşlerinden ve soylarından iyi olanları da, kendilerine vadettiğin Adn Cennetleri'ne koy. Şüphesiz sen mutlak güç sahibisin, hüküm ve hikmet sahibisin.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.16)",
             targetCount = 1
         ),
@@ -595,7 +595,7 @@ object ExtraZikirCollections {
             title = "Ahkaf Sûresi: 15. Âyet",
             arabicText = "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَصْلِحْ لِي فِي ذُرِّيَّتِي ۖ إِنِّي تُبْتُ إِلَيْكَ وَإِنِّي مِنَ الْمُسْلِمِينَ",
             transliteration = "...Rabbi evzı’nî en eşkure ni’metekelletî en’amte aleyye ve alâ vâlideyye ve en a’mele sâlihan terdâhu ve aslıh lî fî zurriyyetî, innî tubtu ileyke ve innî minel muslimîn.",
-            turkishMeaning = "“...Rabbim! Bana ve ana -babama verdiğin nimete şükretmemi ve razı olacağın yararlı iş yapmamı temin et. Benim için de zürriyetim için de iy iliği devam ettir. Ben sana döndüm. Ve elbette ki ben müslümanlardanım.”",
+            turkishMeaning = "“...Rabbim! Bana ve ana -babama verdiğin nimete şükretmemi ve razı olacağın yararlı iş yapmamı temin et. Benim için de zürriyetim için de iyiliği devam ettir. Ben sana döndüm. Ve elbette ki ben müslümanlardanım.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.16)",
             targetCount = 1
         ),
@@ -611,9 +611,9 @@ object ExtraZikirCollections {
         ZikirItem(
             id = "khd_46",
             title = "Mümtehine Sûresi: 4-5. Âyetler",
-            arabicText = "رَبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ الْمَصِيرُ",
+            arabicText = "رَبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ الْمَصِيرُ ﴿•﴾ رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِلَّذِينَ كَفَرُوا وَاغْفِرْ لَنَا رَبَّنَا ۖ إِنَّكَ أَنْتَ الْعَزِيزُ الْحَكِيمُ",
             transliteration = "..Rabbenâ aleyke tevekkelnâ ve ileyke enebnâ ve ileykel masîr. Rabbenâ lâ tec’alnâ fitneten lillezîne keferû, vagfir lenâ rabbenâ, inneke entel azîzul hakîm.",
-            turkishMeaning = "“...Rabbimiz! Ancak sana dayandık, sana yöneldik. Dönüş de ancak sanadır. Rabbimiz! Bizi, inkâr edenler için deneme konusu kılma, bizi bağışla! Ey Rabbimiz! Yegâne galip ve hikmet sahibi, ancak sensin.”",
+            turkishMeaning = "“...Rabbimiz! Sana dayandık, sana yöneldik ve dönüş sanadır. Rabbimiz! Küfre sapanlar için bizi deneme konusu kılma. Bizi bağışla! Rabbimiz, şüphesiz güçlü ve Hakim sensin!”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.17)",
             targetCount = 1
         ),
@@ -638,9 +638,9 @@ object ExtraZikirCollections {
         ZikirItem(
             id = "khd_49",
             title = "Nuh Sûresi: 28. Âyet",
-            arabicText = "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَنْ دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ",
+            arabicText = "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَنْ دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ وَلَا تَزِدِ الظَّالِمِينَ إِلَّا تَبَارًا",
             transliteration = "Rabbigfirlî ve li vâlideyye ve li men dehale beytiye mu’minen ve lil mu’minîne vel mu’minât(mu’minâti) ve lâ tezidiz zâlimîne illâ tebârâ.",
-            turkishMeaning = "“Rabbim! Beni, ana -babamı, iman etmiş olarak evime girenleri, iman eden erkekleri ve iman eden kadınları bağışla, zalimlerin de ancak helâkini arttır.”",
+            turkishMeaning = "“Rabbim! Beni bağışla! Anamı, babamı ve iman ederek evime giren erkek ve kadın Mü'minleri de. Zalimlerin de ancak helâkini arttır.”",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.19)",
             targetCount = 1
         ),
@@ -836,9 +836,9 @@ object ExtraZikirCollections {
         ZikirItem(
             id = "khd_71",
             title = "Mülkün Sahibi Allah'a Dua (Âl-i İmrân, 26-27)",
-            arabicText = "اللَّهُمَّ مَالِكَ الْمُلْكِ تُؤْتِي الْمُلْكَ مَنْ تَشَاءُ وَتَنْزِعُ الْمُلْكَ مِمَّنْ تَشَاءُ وَتُعِزُّ مَنْ تَشَاءُ وَتُذِلُّ مَنْ تَشَاءُ بِيَدِكَ الْخَيْرُ إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
-            transliteration = "Allâhumme mâlikel mulki tu'til mulke men teşâu ve tenziul mulke mimmen teşâu ve tuizzu men teşâu ve tuzillu men teşâu biyedikel hayr, inneke alâ kulli şey'in kadîr.",
-            turkishMeaning = "Ey mülkün sahibi olan Allah'ım! Sen mülkü dilediğine verirsin, dilediğinden de alırsın. Dilediğini aziz kılar, dilediğini zelil edersin. Hayır yalnız Senin elindedir. Şüphesiz Sen her şeye kadirsin. (Âl-i İmrân, 26)",
+            arabicText = "اللَّهُمَّ مَالِكَ الْمُلْكِ تُؤْتِي الْمُلْكَ مَنْ تَشَاءُ وَتَنْزِعُ الْمُلْكَ مِمَّنْ تَشَاءُ وَتُعِزُّ مَنْ تَشَاءُ وَتُذِلُّ مَنْ تَشَاءُ بِيَدِكَ الْخَيْرُ إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ ﴿•﴾ تُولِجُ اللَّيْلَ فِي النَّهَارِ وَتُولِجُ النَّهَارَ فِي اللَّيْلِ ۖ وَتُخْرِجُ الْحَيَّ مِنَ الْمَيِّتِ وَتُخْرِجُ الْمَيِّتَ مِنَ الْحَيِّ ۖ وَتَرْزُقُ مَنْ تَشَاءُ بِغَيْرِ حِسَابٍ",
+            transliteration = "Allâhumme mâlikel mulki tu'til mulke men teşâu ve tenziul mulke mimmen teşâu ve tuizzu men teşâu ve tuzillu men teşâu biyedikel hayr, inneke alâ kulli şey'in kadîr. Tûlicul leyle fin nehâri ve tûlicun nehâra fil leyli ve tuhricul hayye minel meyyiti ve tuhricul meyyite minel hayyi ve terzuku men teşâu biğayri hisâb.",
+            turkishMeaning = "Ey hakimiyetin yegane maliki Allah’ım! Mülkü dilediğine verirsin, dilediğinden de mülkü çekip alırsın, dilediğini yükseltir/aziz kılarsın, dilediğini de alçaltır/zelil edersin. Bütün hayır senin elindedir, şüphesiz senin her şeye gücün yeter. Geceyi gündüze geçirir, gündüzü de geceye sokarsın. Diriyi ölüden çıkarır, ölüyü de diriden çıkarırsın. Dilediğine de hesapsız rızık verirsin. (Âl-i İmrân, 26-27)",
             sourceCitation = "Kur'an ve Hadislerde Geçen Dualar (s.28)",
             targetCount = 1
         ),

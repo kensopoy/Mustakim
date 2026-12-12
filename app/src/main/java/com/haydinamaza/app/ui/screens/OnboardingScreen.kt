@@ -261,7 +261,7 @@ fun OnboardingScreen(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Müstakim Kurulum",
+                text = "Mustakim Kurulum",
                 color = c.textPrimary,
                 fontSize = 21.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -413,7 +413,7 @@ fun OnboardingScreen(
                                 granted = hasOverlayPerm,
                                 onClick = {
                                     permGuideTitle = "Üzerinde Gösterme İzni"
-                                    permGuideBody = "Açılan listeden SADECE MÜSTAKİM UYGULAMASINI SEÇİN."
+                                    permGuideBody = "Açılan listeden SADECE MUSTAKİM UYGULAMASINI SEÇİN."
                                     permGuideAction = {
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                             runCatching {
@@ -667,18 +667,33 @@ fun OnboardingScreen(
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
                                 Text("Bildirim Paneli Aşağı Kaydırılınca (6 Vakit)", color = c.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-Spacer(Modifier.height(4.dp))
-Row(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(c.cardElevated).padding(horizontal = 6.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-listOf("İmsak" to "05:42", "Güneş" to "07:10", "Öğle" to "12:51", "İkindi" to "15:24", "Akşam" to "17:48", "Yatsı" to "19:12").forEachIndexed { idx, pair ->
-Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).clip(RoundedCornerShape(6.dp)).background(if (idx == 2) c.gold.copy(alpha = 0.22f) else Color.Transparent).padding(vertical = 3.dp)) {
-Text(pair.first, color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-Text(pair.second, color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
-}
-}
-}
-}
-}
-// Kategori 2: Widget Araçları, Stili ve Opaklık (Birbirine Yakın Widget Ayarları)
+                                Spacer(Modifier.height(4.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(c.cardElevated)
+                                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    listOf("İmsak" to "05:42", "Güneş" to "07:10", "Öğle" to "12:51", "İkindi" to "15:24", "Akşam" to "17:48", "Yatsı" to "19:12").forEachIndexed { idx, (pName, pTime) ->
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(if (idx == 2) c.gold.copy(alpha = 0.22f) else Color.Transparent)
+                                                .padding(vertical = 3.dp)
+                                        ) {
+                                            Text(pName, color = if (idx == 2) c.gold else c.textSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                            Text(pTime, color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Kategori 2: Widget Araçları, Stili ve Opaklık (Birbirine Yakın Widget Ayarları)
                         GoldCard(modifier = Modifier.fillMaxWidth()) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Filled.Widgets, contentDescription = null, tint = c.gold)
@@ -963,7 +978,7 @@ Text(pair.second, color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeigh
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "• Müstakim tamamen ücretsiz, reklamsız ve kâr amacı gütmeyen bir hayır uygulamasıdır.\n" +
+                                text = "• Mustakim tamamen ücretsiz, reklamsız ve kâr amacı gütmeyen bir hayır uygulamasıdır.\n" +
                                     "• Uygulama içinde Kur'an Mushafı, meal veya ses dosyası ticari amaçla dağıtılmaz; harici kaynaklardaki PDF dosyaları yalnızca kullanıcının kendi isteğiyle kişisel ibadet ve eğitim amacıyla cihazına indirilir.\n" +
                                     "• 5846 sayılı Fikir ve Sanat Eserleri Kanunu (FSEK) ve uluslararası telif hakları uyarınca, hak sahiplerinin bildirimi halinde ilgili bağlantılar derhal kaldırılır.\n" +
                                     "• Namaz vakitleri ve kıble yönü bilgilendirme amaçlıdır.",
